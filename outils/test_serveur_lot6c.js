@@ -60,7 +60,7 @@ d = r.donnees;
 verif(JSON.stringify(d.tables.Adherents) === JSON.stringify(avant), 'les 40 adhérents réels sont strictement identiques, fiche complétée comprise');
 verif(/40 adhérents réels ont été conservés/.test(r.message), 'message : ' + r.message.split('\n')[1]);
 verif(d.tables.Activites.length === initial.tables.Activites.length && !d.tables.Activites.some(a => a.nom === 'Activité modifiée') && d.tables.Activites.every(a => !a.organisateur), 'activités fictives rechargées (sans organisateur)');
-verif(d.tables.Inscriptions.length === 0 && d.tables.MobilHome.length === 0 && d.tables.Categories.length === 27 && d.tables.Budgets.length === 14, 'pas d\'inscriptions ni de locations fictives ; catégories et budgets rechargés');
+verif(d.tables.Inscriptions.length === 0 && d.tables.MobilHome.length === 0 && d.tables.Categories.length === 28 && d.tables.Budgets.length === 14, 'pas d\'inscriptions ni de locations fictives ; catégories et budgets rechargés');
 verif(d.tables.Recettes.length > 10 && d.tables.Recettes.every(x => x.origine === 'Saisie manuelle' && !x.adherentId) && d.tables.Depenses.every(x => x.origine === 'Saisie manuelle'), 'recettes et dépenses fictives saisies à la main seulement');
 verif(d.avertissements.length === 0, 'aucun avertissement');
 // on peut s'entraîner : inscrire un vrai adhérent à une activité fictive

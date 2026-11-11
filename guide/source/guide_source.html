@@ -21,13 +21,14 @@
   --red: #C0392B;
   --dark: #1C2833;
   --mid: #5D6D7E;
-  --light-bg: #F8F9FA;
+  --light-bg: #ECEEEF;          /* lot 8 : fond moins blanc, comme l'outil */
   --border: #DEE2E6;
   --white: #FFFFFF;
-  --zone-ind: #E3F2FD;  --bord-ind: #2E86C1;
-  --zone-sai: #E8F5E9;  --bord-sai: #27AE60;
-  --zone-lis: #FFF8E1;  --bord-lis: #F39C12;
-  --tuto: #FFFFFF;      --bord-tuto: #D35400;
+  --surface: #F7F6F2;           /* fiches, tutos, captures : blanc cassé */
+  --zone-ind: #DCE9F5;  --bord-ind: #2E86C1;
+  --zone-sai: #DFEDE1;  --bord-sai: #27AE60;
+  --zone-lis: #F6EED6;  --bord-lis: #F39C12;
+  --tuto: #F7F6F2;      --bord-tuto: #D35400;
   --info: #EBF5FB; --attention: #FDEDEC; --auto: #E9F7EF; --astuce: #FEF9E7;
   --haut: 64px;
 }
@@ -68,31 +69,34 @@ img { max-width: 100%; }
 
 /* ---------- Barre du haut + recherche ---------- */
 .contenu { min-width: 0; }
-.barre { position: sticky; top: 0; z-index: 25; background: var(--white); border-bottom: 1px solid var(--border); height: var(--haut);
+.barre { position: sticky; top: 0; z-index: 25; background: var(--surface); border-bottom: 1px solid var(--border); height: var(--haut);
   display: flex; align-items: center; gap: 14px; padding: 0 28px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
 .bouton-menu { display: none; border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 8px 12px; font: inherit; font-weight: 700; color: var(--volet); cursor: pointer; }
 .barre-titre { font-weight: 700; color: var(--primary); white-space: nowrap; }
-.recherche { position: relative; flex: 1; max-width: 640px; margin-left: auto; }
-.recherche input { width: 100%; font: inherit; font-size: 16px; padding: 10px 40px 10px 42px; border: 2px solid var(--border); border-radius: 24px; background: var(--light-bg); outline: none; }
+.recherche { position: relative; flex: 1; max-width: 860px; margin-left: auto; }
+.recherche input { width: 100%; font: inherit; font-size: 17px; padding: 11px 40px 11px 44px; border: 2px solid var(--border); border-radius: 24px; background: var(--light-bg); outline: none; }
 input[type=search]::-webkit-search-cancel-button { display: none; }
 .recherche input:focus { border-color: var(--secondary); background: #fff; }
+.recherche input::placeholder { color: #7B8A97; }
 .recherche .loupe { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--mid); pointer-events: none; }
 .recherche .effacer { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: none; font-size: 20px; color: var(--mid); cursor: pointer; display: none; }
 .resultats { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--border); border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0,0,0,.15); max-height: 70vh; overflow-y: auto; display: none; }
+  box-shadow: 0 14px 40px rgba(0,0,0,.22); max-height: 78vh; overflow-y: auto; display: none; z-index: 60; font-size: 16px; }
+/* lot 8 : la liste des résultats de la barre du haut occupe toute la largeur du contenu, sous la barre */
+.barre .resultats { position: fixed; top: calc(var(--haut) + 4px); left: calc(270px + 24px); right: 24px; max-height: calc(100vh - var(--haut) - 24px); }
 .resultats.ouvert { display: block; }
 .resultats .entete-res { font-size: 13px; color: var(--mid); padding: 10px 16px 6px; border-bottom: 1px solid var(--border); }
-.resultats a { display: block; padding: 10px 16px; text-decoration: none; color: var(--dark); border-bottom: 1px solid #F0F0F0; }
+.resultats a { display: block; padding: 12px 20px; text-decoration: none; color: var(--dark); border-bottom: 1px solid #F0F0F0; }
 .resultats a:hover, .resultats a.choisi { background: #F4F9FD; }
-.resultats .res-titre { font-weight: 700; color: var(--primary); }
+.resultats .res-titre { font-weight: 700; color: var(--primary); font-size: 17px; }
 .resultats .res-rub { font-size: 13px; color: var(--mid); }
-.resultats .res-ext { font-size: 14px; color: #444; margin-top: 2px; }
+.resultats .res-ext { font-size: 15px; color: #333; margin-top: 3px; line-height: 1.5; }
 .resultats mark, .trouve { background: #FDEBD0; color: inherit; padding: 0 1px; border-radius: 2px; }
 .resultats .vide { padding: 14px 16px; color: var(--mid); }
 .puce { display: inline-block; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 1px 7px; border-radius: 10px; margin-right: 6px; vertical-align: 1px; }
 .puce.p-ind { background: var(--zone-ind); color: #1F618D; } .puce.p-sai { background: var(--zone-sai); color: #1E8449; }
 .puce.p-lis { background: var(--zone-lis); color: #9A6A00; } .puce.p-tuto { background: #FBEEE6; color: var(--annot); }
-.puce.p-base { background: #EAECEE; color: #34495E; } .puce.p-glo { background: #F4ECF7; color: #6C3483; }
+.puce.p-base, .puce.p-rub { background: #EAECEE; color: #34495E; } .puce.p-glo { background: #F4ECF7; color: #6C3483; }
 
 /* ---------- Pages ---------- */
 main { max-width: 1060px; margin: 0 auto; padding: 26px 32px 60px; }
@@ -101,7 +105,7 @@ section.rubrique { padding-top: 10px; margin-bottom: 56px; scroll-margin-top: ca
 h1, h2, h3, h4 { line-height: 1.25; color: var(--primary); }
 h2.titre-rub { font-size: 30px; margin: 0 0 6px; display: flex; align-items: center; gap: 12px; border-bottom: 3px solid var(--accent); padding-bottom: 10px; }
 h2.titre-rub .num { background: var(--volet); color: #fff; border-radius: 10px; font-size: 18px; padding: 3px 10px; }
-.resume { font-size: 17.5px; background: #fff; border-left: 5px solid var(--volet); padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 16px 0 22px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+.resume { font-size: 17.5px; background: var(--surface); border-left: 5px solid var(--volet); padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 16px 0 22px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
 .resume strong { color: var(--volet); }
 .zone { border-radius: 14px; padding: 18px 20px 6px; margin: 0 0 26px; }
 .zone.ind { background: var(--zone-ind); } .zone.sai { background: var(--zone-sai); } .zone.lis { background: var(--zone-lis); }
@@ -115,7 +119,7 @@ h3.zone-titre::before { content: ''; width: 12px; height: 12px; border-radius: 5
 .zone > p.zone-intro { margin: -6px 0 14px; color: #34495E; }
 
 /* fiches */
-.fiche { background: #fff; border-radius: 10px; padding: 14px 18px 10px; margin-bottom: 16px; border-top: 4px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.fiche { background: var(--surface); border-radius: 10px; padding: 14px 18px 10px; margin-bottom: 16px; border-top: 4px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,.06); }
 .zone.ind .fiche { border-top-color: var(--bord-ind); }
 .zone.sai .fiche { border-top-color: var(--bord-sai); }
 .zone.lis .fiche { border-top-color: var(--bord-lis); }
@@ -144,7 +148,7 @@ kbd, .bouton { display: inline-block; font: inherit; font-size: 14.5px; font-wei
 .encadre > strong:first-child { display: block; }
 
 /* captures */
-figure.capture { margin: 12px 0 16px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+figure.capture { margin: 12px 0 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
 figure.capture img { display: block; width: 100%; height: auto; border-radius: 6px; cursor: zoom-in; }
 figure.capture.etroite { max-width: 560px; }
 figure.capture.moyenne { max-width: 760px; }
@@ -166,7 +170,8 @@ ol.etapes > li::before { content: counter(e); position: absolute; left: 0; top: 
 .resultat strong:first-child { color: #1E8449; }
 
 /* Accueil */
-.hero { background: linear-gradient(135deg, var(--volet) 0%, #2D7A47 60%, #3E8E57 100%); color: #fff; border-radius: 18px; padding: 30px 32px; margin-bottom: 26px; position: relative; overflow: hidden; }
+.hero { background: linear-gradient(135deg, var(--volet) 0%, #2D7A47 60%, #3E8E57 100%); color: #fff; border-radius: 18px; padding: 30px 32px; margin-bottom: 26px; position: relative; overflow: visible; z-index: 5; }
+.hero .resultats { max-height: 65vh; }   /* lot 8 : les résultats ne sont plus coupés par le bandeau vert */
 .hero h1 { color: #fff; font-size: 34px; margin: 0 0 8px; }
 .hero p { font-size: 18px; margin: 0 0 18px; max-width: 720px; opacity: .95; }
 .hero .recherche { max-width: none; margin: 0; }
@@ -178,7 +183,7 @@ ol.etapes > li::before { content: counter(e); position: absolute; left: 0; top: 
 .lecture div { border-radius: 10px; padding: 10px 12px; font-size: 14.5px; }
 .lecture strong { display: block; font-size: 15.5px; }
 .jeveux { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 26px; }
-.jeveux .bloc { background: #fff; border-radius: 12px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); border-top: 4px solid var(--volet); }
+.jeveux .bloc { background: var(--surface); border-radius: 12px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); border-top: 4px solid var(--volet); }
 .jeveux h3 { margin: 0 0 6px; font-size: 18px; color: var(--volet); }
 .jeveux ul { margin: 0; padding-left: 0; list-style: none; }
 .jeveux li { padding: 3px 0; border-bottom: 1px dashed #EEE; }
@@ -226,6 +231,7 @@ footer.pied { text-align: center; color: var(--mid); font-size: 14px; padding: 2
   .volet.ouvert { transform: none; box-shadow: 4px 0 20px rgba(0,0,0,.3); }
   .bouton-menu { display: inline-block; }
   .barre { padding: 0 12px; gap: 10px; }
+  .barre .resultats { left: 8px; right: 8px; }
   .barre-titre { display: none; }
   main { padding: 18px 16px 50px; }
   dl.grille { grid-template-columns: 1fr; gap: 2px; }
@@ -277,7 +283,7 @@ footer.pied { text-align: center; color: var(--mid); font-size: 14px; padding: 2
     <div class="groupe">Aide</div>
     <a class="nav" href="#glossaire" data-cible="glossaire">📖 Glossaire</a>
   </nav>
-  <div class="volet-pied">Guide correspondant au lot 6c<br>Mis à jour le 22/10/2026</div>
+  <div class="volet-pied">Guide correspondant au lot 8<br>Mis à jour le 11/11/2026</div>
 </aside>
 <div class="voile" id="voile"></div>
 
@@ -347,6 +353,8 @@ footer.pied { text-align: center; color: var(--mid); font-size: 14px; padding: 2
         <li><a href="#tuto-mobilhome">louer un mobil-home à un adhérent</a></li>
         <li><a href="#tuto-fiche-inscription">imprimer la fiche d'inscription</a></li>
         <li><a href="#tuto-annuler-activite">annuler une activité</a></li>
+        <li><a href="#tuto-annonce">programmer l'annonce d'une activité (et sa relance)</a></li>
+        <li><a href="#tuto-reporter">reporter une activité à une autre date</a></li>
       </ul>
     </div>
     <div class="bloc">
@@ -367,6 +375,7 @@ footer.pied { text-align: center; color: var(--mid); font-size: 14px; padding: 2
         <li><a href="#bases-annee">afficher une autre année</a></li>
         <li><a href="#tdb-alertes">comprendre les alertes</a></li>
         <li><a href="#cal-grille">voir le calendrier du mois</a></li>
+        <li><a href="#cal-agendas">ouvrir les agendas Google des Brunants</a></li>
         <li><a href="#tuto-participation">connaître la participation de l'association pour un membre</a></li>
         <li><a href="#bases-actualiser">voir ce qu'un collègue vient de saisir</a></li>
         <li><a href="#bases-sauvegarder">faire une sauvegarde</a></li>
@@ -405,7 +414,7 @@ footer.pied { text-align: center; color: var(--mid); font-size: 14px; padding: 2
     <p>La liste <span class="bouton">Année</span> en haut de page choisit l'année affichée <strong>dans toutes les rubriques</strong> : indicateurs, graphiques, listes, calendrier. Les titres rappellent l'année (« Effectif total 2026 »). Elle propose les années présentes dans les données, plus l'année en cours.</p>
     <p>Chaque information est rattachée à une année selon une règle simple :</p>
     <ul class="serre">
-      <li><strong>Un adhérent</strong> compte dans une année s'il a été adhérent à un moment de cette année : inscrit au plus tard le 31 décembre, et pas parti avant le 1er janvier. Une personne partie en juin 2026 compte donc encore dans 2026.</li>
+      <li><strong>Un adhérent</strong> compte dans l'effectif et la liste s'il est adhérent <strong>aujourd'hui</strong> (année en cours) ou au <strong>31 décembre</strong> (année passée). Une personne qui part ou décède sort tout de suite de l'effectif et de la liste ; elle se retrouve dans les archives.</li>
       <li><strong>Une recette ou une dépense</strong> : l'année de sa date de paiement.</li>
       <li><strong>Une activité</strong> : l'année de sa date de début. Ses inscriptions et ses échéances suivent l'activité.</li>
       <li><strong>Un budget prévisionnel</strong> et <strong>une location de mobil-home</strong> : l'année indiquée (pour le mobil-home, celle de la semaine louée).</li>
@@ -509,7 +518,7 @@ footer.pied { text-align: center; color: var(--mid); font-size: 14px; padding: 2
 <!--SUITE-->
 
 </main>
-<footer class="pied">Guide d'utilisation de l'outil de gestion « Les Brunants » · correspondant au lot 6c · mis à jour le 22/10/2026 · OrdiNovice</footer>
+<footer class="pied">Guide d'utilisation de l'outil de gestion « Les Brunants » · correspondant au lot 8 · mis à jour le 11/11/2026 · OrdiNovice</footer>
 </div>
 </div>
 

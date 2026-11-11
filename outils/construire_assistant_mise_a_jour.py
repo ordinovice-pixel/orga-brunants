@@ -21,6 +21,12 @@ SORTIE = RACINE / f'Assistant_mise_a_jour_Lot{LOT}.html'
 
 # Étapes propres à certains lots (insérées dans la partie « Quand les fichiers sont remplacés »)
 ETAPES_LOT = {
+    '8': {
+        'setup': '''
+        <div class="attention" style="margin-top:8px">Lancez <code>setup</code> en étant connecté au <b>compte Google des Brunants</b> : c'est lui qui enverra les annonces programmées. Dans le journal, vous devez voir : « colonne(s) ajoutée(s) : Envoi de l'annonce programmé le… » (onglet Activites), « colonne « Prix par personne (€) » renommée « Coût pour l'adhérent (€) » » (et les autres libellés), « Catégories : « 7.5 Local et logistique » renommée « 7.5 Intendance » », « sous-catégorie « 7.8 Équipement du club » ajoutée », « Activités : … marquée(s) « déjà annoncée(s) » » et « Annonces programmées et relances des activités vérifiées tous les quarts d'heure ». Si Google demande une autorisation, acceptez-la.</div>''',
+        'fin': '''
+      <li>Faites la <b>checklist</b> du fichier <code>LISEZMOI_Lot8.md</code>, puis prévenez le bureau des changements (liste « Ce qui change pour le bureau » du même fichier). Aucune réinitialisation n'est nécessaire : vos vrais adhérents ne sont pas touchés.</li>'''
+    },
     '6c': {
         'setup': '''
         <div class="attention" style="margin-top:8px">Dans le journal, vous devez voir : « Paramètres : nombre de sauvegardes conservées passé de 12 à 24 », « Catégories : sous-catégorie « 8.3 Dons » ajoutée » et « Catégories : descriptif de 7.2 mis à jour ». Aucune nouvelle autorisation n'est demandée.</div>''',

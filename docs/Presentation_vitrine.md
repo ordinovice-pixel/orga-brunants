@@ -41,8 +41,8 @@ Une **application web sur mesure**, hébergée sur le compte Google gratuit de l
 
 - **Google Apps Script + Google Sheets** : pas d'hébergement, pas d'abonnement, des données lisibles et exportables en Excel.
 - **HTML, CSS et JavaScript sans framework**, **Chart.js** pour les graphiques, **SheetJS** pour lire les fichiers Excel.
-- **Plus de 700 tests automatiques** rejoués à chaque version, grâce à un simulateur des services Google et à des tests dans un vrai navigateur (Playwright).
-- **Un guide d'utilisation illustré** de 16 tutos et 68 captures, en un seul fichier HTML qui fonctionne hors ligne et sur téléphone.
+- **Près de 800 tests automatiques** rejoués à chaque version, grâce à un simulateur des services Google et à des tests dans un vrai navigateur (Playwright).
+- **Un guide d'utilisation illustré** de 18 tutos et 71 captures, en un seul fichier HTML qui fonctionne hors ligne et sur téléphone.
 
 ## La méthode : l'IA au service d'un projet associatif
 

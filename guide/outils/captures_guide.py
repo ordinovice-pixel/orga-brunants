@@ -282,6 +282,22 @@ with sync_playwright() as p:
     shot('act-repartition', q('#chantier-3 .zone-indicateurs > .panel', 0))
     shot('act-couts', q('#chantier-3 .zone-indicateurs > .panel', 1), max_h=520)
     shot('act-fiche', '#panneau-fiche-activite')
+    # lot 8 : bloc « Annoncer l'activité par mail » rempli (exemple), puis fiche remise à zéro
+    fa0 = '#form-activite '
+    page.select_option(fa0 + '[data-champ="statut"]', 'Ouvert aux inscriptions')
+    page.dispatch_event(fa0 + '[data-champ="statut"]', 'change')
+    page.fill(fa0 + '[data-champ="dateEnvoi"]', page.evaluate("ajouterJoursClient(APP.d.aujourdhui, 7)"))
+    page.dispatch_event(fa0 + '[data-champ="dateEnvoi"]', 'change')
+    page.fill(fa0 + '[data-champ="pieceJointe"]', 'https://drive.google.com/file/d/plaquette-exemple/view')
+    page.dispatch_event(fa0 + '[data-champ="heureEnvoi"]', 'change'); page.wait_for_timeout(150)
+    shot('act-annonce', '#act-annonce-bloc', items=[
+        {'sel': fa0 + '[data-champ="notification"]', 'n': '1', 'pos': 'l'},
+        {'sel': fa0 + '[data-champ="dateEnvoi"]', 'n': '2'},
+        {'sel': fa0 + '[data-champ="dateRelance"]', 'n': '3'},
+        {'sel': '#act-pj-choisir', 'n': '4'},
+        {'sel': '#act-annonce-etat', 'n': '5', 'pos': 'l', 'dx': 30},
+    ])
+    page.click('#act-annuler'); page.wait_for_timeout(200)
     # activité sélectionnée : une activité passée avec des paiements
     act_sel = page.evaluate("""() => { const l = actActivitesAnnee(APP.annee).filter(a => actInscrits(a.id).length >= 5 && Number(a.nbEcheances) >= 2);
         return l.length ? l[0].id : ''; }""")
@@ -316,6 +332,7 @@ with sync_playwright() as p:
         if (n > best) { best = n; m = i; } } CAL.mois = m; calRendreMois(); }""")
     page.wait_for_timeout(300)
     shot('cal-indicateurs', '#chantier-4 .zone-indicateurs')
+    shot('cal-agendas', '#cal-agendas')   # lot 8 : lien vers les agendas Google
     shot('cal-saisie', q('#chantier-4 .zone-saisie > .panel', 0))
     shot('cal-liste', q('#chantier-4 .zone-listes > .panel', 1))
 
@@ -391,6 +408,7 @@ with sync_playwright() as p:
     page.dispatch_event(fa + '[data-champ="sousCategorie"]', 'change')
     page.fill(fa + '[data-champ="dateDebut"]', '2026-12-05')
     page.fill(fa + '[data-champ="lieu"]', 'Paris')
+    page.fill(fa + '[data-champ="descriptif"]', 'Bonjour à tous,\nVisite guidée de Paris le 5 décembre, déjeuner compris.\nInscriptions auprès de l\'organisateur.')
     page.fill(fa + '[data-champ="maxParticipants"]', '20')
     page.select_option(fa + '[data-champ="nbEcheances"]', '3'); page.wait_for_timeout(150)
     page.type(fa + '[data-champ="prixParPersonne"]', '45')
@@ -527,6 +545,12 @@ with sync_playwright() as p:
         {'sel': '#act-fiche-inscription', 'n': '1'},
         {'sel': '#act-fiche-liens', 'n': '2', 'pos': 'l', 'dx': 30},
     ], depuis='#act-modifier-selection')
+
+    # --- Lot 8 : fenêtre « Reporter une activité » (annulée : la suite des tutos garde la date d'origine)
+    page.click('#act-reporter'); page.wait_for_timeout(300)
+    page.fill('.modale [data-champ="date"]', '2027-02-04'); page.wait_for_timeout(100)
+    shot_ecran('tuto-reporter', '.modale')
+    non(); page.wait_for_timeout(200)
 
     # --- T9 : désinscrire puis réinscrire
     aller('chantier-1')

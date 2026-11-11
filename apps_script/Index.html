@@ -876,7 +876,7 @@
         <div class="panel-body no-padding">
           <div class="table-scroll">
             <table class="data-table">
-              <thead><tr><th>Activité</th><th>Catégorie</th><th class="center">Inscrits</th><th class="number">Coût total</th><th class="number">Prix / pers.</th><th class="number">Part. asso</th><th class="center">Recouvrement</th></tr></thead>
+              <thead><tr><th>Activité</th><th>Catégorie</th><th class="center">Inscrits</th><th class="number">Coût total</th><th class="number">Coût adhérent / pers.</th><th class="number">Part. asso</th><th class="center">Recouvrement</th></tr></thead>
               <tbody id="act-couts"></tbody>
             </table>
           </div>
@@ -919,13 +919,15 @@
               <div class="form-group"><label class="form-label">Lieu</label>
                 <input class="form-input" type="text" data-champ="lieu"></div>
             </div>
-            <div class="form-group"><label class="form-label">Description / détails</label>
-              <textarea class="form-textarea" rows="2" data-champ="descriptif"></textarea></div>
+            <div class="form-group"><label class="form-label">Descriptif — texte du mail envoyé aux adhérents</label>
+              <textarea class="form-textarea" rows="5" data-champ="descriptif" placeholder="Rédigez ici le texte de l'annonce, tel qu'il sera lu par les adhérents."></textarea>
+              <div class="form-hint">Le mail d'annonce ne contient <strong>que ce texte</strong> (et la pièce jointe éventuelle) : ni date, ni prix, ni nombre de places ne sont ajoutés.</div></div>
             <div class="form-row-3">
               <div class="form-group"><label class="form-label">Places max</label>
                 <input class="form-input" type="number" min="1" step="1" data-champ="maxParticipants"></div>
-              <div class="form-group"><label class="form-label">Budget prévu (€)</label>
-                <input class="form-input" type="number" min="0" step="0.01" data-champ="budgetPrevu"></div>
+              <div class="form-group"><label class="form-label">Budget prévu global (€)</label>
+                <input class="form-input" type="number" min="0" step="0.01" data-champ="budgetPrevu">
+                <div class="form-hint">ex. 20 places × 60 € = 1 200 €</div></div>
               <div class="form-group"><label class="form-label">Nombre d'échéances</label>
                 <select class="form-select" data-champ="nbEcheances"></select>
                 <div class="form-hint">Paiement en 1 à 12 fois</div></div>
@@ -938,15 +940,37 @@
               <label class="case hidden" id="act-appliquer-bloc"><input type="checkbox" id="act-appliquer-echeances"> Appliquer aussi ces dates aux échéances non payées des inscrits actuels</label>
             </div>
             <div class="form-row-3">
-              <div class="form-group"><label class="form-label">Prix par personne (€)</label>
-                <input class="form-input" type="number" min="0" step="0.01" data-champ="prixParPersonne"></div>
-              <div class="form-group"><label class="form-label">Coût réel par personne (€)</label>
+              <div class="form-group"><label class="form-label">Coût pour l'adhérent (€)</label>
+                <input class="form-input" type="number" min="0" step="0.01" data-champ="prixParPersonne">
+                <div class="form-hint">Ce que la personne paie réellement</div></div>
+              <div class="form-group"><label class="form-label">Coût réel pour l'association, par personne (€)</label>
                 <input class="form-input" type="number" min="0" step="0.01" data-champ="coutReelParPersonne"></div>
-              <div class="form-group"><label class="form-label">Participation de l'association / pers.</label>
-                <input class="form-input champ-calcule" type="text" id="act-participation" readonly tabindex="-1" placeholder="calculée : coût − prix"></div>
+              <div class="form-group"><label class="form-label">Participation de l'association par personne (automatique)</label>
+                <input class="form-input champ-calcule" type="text" id="act-participation" readonly tabindex="-1" placeholder="calculée : coût réel − coût pour l'adhérent"></div>
             </div>
-            <label class="case"><input type="checkbox" data-champ="notification"> Notification par mail aux adhérents à la création de l'activité</label>
-            <div class="form-hint" style="margin-bottom:10px">En mode entraînement, l'e-mail part uniquement vers l'adresse de test.</div>
+            <div class="bloc-annonce" id="act-annonce-bloc">
+              <label class="case"><input type="checkbox" data-champ="notification"> Annoncer l'activité par mail aux adhérents</label>
+              <div class="form-row-3" id="act-annonce-champs">
+                <div class="form-group"><label class="form-label">Envoi programmé le</label>
+                  <input class="form-input" type="date" data-champ="dateEnvoi">
+                  <div class="form-hint">Vide = envoi à l'enregistrement</div></div>
+                <div class="form-group"><label class="form-label">à (heure)</label>
+                  <input class="form-input" type="time" step="900" data-champ="heureEnvoi">
+                  <div class="form-hint">Envoi dans le quart d'heure qui suit</div></div>
+                <div class="form-group"><label class="form-label">Relance unique le</label>
+                  <input class="form-input" type="date" data-champ="dateRelance">
+                  <div class="form-hint">Environ 10 jours après l'envoi, aux non-inscrits. Vide = pas de relance</div></div>
+              </div>
+              <div class="form-group" id="act-pj-bloc"><label class="form-label">Pièce jointe (fiche ou plaquette)</label>
+                <div class="pj-ligne">
+                  <input class="form-input" type="text" data-champ="pieceJointe" placeholder="Lien Google Drive du fichier, ou bouton à droite">
+                  <button type="button" class="btn btn-secondary btn-sm" id="act-pj-choisir">&#128206; Choisir sur le PC</button>
+                  <input type="file" id="act-pj-fichier" class="hidden" accept=".pdf,.doc,.docx,.odt,.jpg,.jpeg,.png">
+                </div>
+                <div class="form-hint">Le fichier choisi sur le PC est rangé sur le Drive (dossier Outil_Brunants/Pieces_jointes) puis joint au mail. 10 Mo au plus.</div></div>
+              <div class="annonce-etat" id="act-annonce-etat"></div>
+              <div class="form-hint">« En préparation » : aucun mail. « Ouvert aux inscriptions » : envoi à l'enregistrement, ou à la date programmée. Les adhérents sont en copie cachée. En mode entraînement, seule l'adresse de test reçoit les mails.</div>
+            </div>
             <div class="form-actions">
               <button type="button" class="btn btn-secondary" id="act-annuler">Annuler</button>
               <button type="button" class="btn btn-primary" id="act-enregistrer">Enregistrer l'activité</button>
@@ -965,7 +989,8 @@
           <div class="boutons-filtres" style="margin:12px 0">
             <button class="btn btn-secondary btn-sm" id="act-modifier-selection">&#9998; Modifier la fiche</button>
             <button class="btn btn-secondary btn-sm" id="act-fiche-inscription">&#128424; Générer la fiche d'inscription</button>
-            <button class="btn btn-secondary btn-sm" id="act-notifier">&#9993;&#65039; Envoyer la notification</button>
+            <button class="btn btn-secondary btn-sm" id="act-notifier">&#9993;&#65039; Envoyer l'annonce maintenant</button>
+            <button class="btn btn-secondary btn-sm" id="act-reporter">&#128197; Reporter à une autre date</button>
           </div>
           <div id="act-fiche-liens" class="help-text hidden"></div>
 
@@ -977,7 +1002,7 @@
               <input type="hidden" id="ins-adherent"></div>
             <div class="form-group"><label class="form-label">Montant dû (€)</label>
               <input class="form-input" type="number" min="0" step="0.01" id="ins-montant">
-              <div class="form-hint">Prix par personne par défaut</div></div>
+              <div class="form-hint">Coût pour l'adhérent par défaut</div></div>
             <div class="form-group"><button type="button" class="btn btn-primary" id="ins-inscrire">Inscrire</button></div>
           </form>
 
@@ -1204,6 +1229,12 @@
       <strong>Chantier 5 — Calendrier des activités</strong> — Agenda alimenté automatiquement par les activités de l'année choisie en haut de page (rubrique Activités). Mis à jour par Guy (backup Gérard), consulté par le CA et les organisateurs hors CA.
     </div>
 
+    <div class="bandeau-agenda" id="cal-agendas">
+      <div><strong>&#128198; Le calendrier général est dans Google Agenda</strong> : activités au club, anniversaires, congés du bureau, options d'activités, tâches, vacances scolaires.
+        <div class="texte-discret" style="font-style:normal">Connectez-vous d'abord au <strong>compte Google des Brunants</strong><span id="cal-agendas-compte"></span>, sinon vous verrez vos propres agendas.</div></div>
+      <a class="btn btn-primary" id="cal-agendas-lien" href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">Ouvrir les agendas Google &#8599;</a>
+    </div>
+
     <!-- ── Zone 1 : INDICATEURS ── -->
     <div class="zone zone-indicateurs"><div class="zone-titre">Indicateurs</div>
       <div class="kpi-grid">
@@ -1246,7 +1277,7 @@
             <span class="badge badge-amber">Fonctionnalité phase 2</span>
           </div>
           <div class="panel-body">
-            <div class="bandeau-poc">Repris du POC à titre d'aperçu : non actif. Aujourd'hui, la notification part à la création de l'activité (case « Notification par mail » de la fiche).</div>
+            <div class="bandeau-poc">Repris du POC à titre d'aperçu : non actif. Aujourd'hui, l'annonce se règle dans la fiche activité (case « Annoncer l'activité par mail », date et heure d'envoi, relance, pièce jointe).</div>
             <p style="margin-top:0">Lors de la création ou modification d'un événement, l'outil pourra envoyer automatiquement un e-mail aux personnes intéressées.</p>
             <div class="form-group">
               <label class="form-label">Cibler les personnes intéressées par :</label>
@@ -1884,6 +1915,11 @@
                 <label class="form-label">Liste de diffusion (facultatif)</label>
                 <input class="form-input" type="email" data-champ="EMAIL_LISTE" placeholder="groupe-adherents@googlegroups.com">
                 <div class="form-hint">Adresse d'un groupe Google des adhérents : les notifications partent en un seul envoi (quota de 100 destinataires par jour).</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Lien vers les agendas Google</label>
+                <input class="form-input" type="url" data-champ="LIEN_AGENDA" placeholder="https://calendar.google.com/calendar/r?authuser=…">
+                <div class="form-hint">Ouvert par le bouton « Ouvrir les agendas Google » de la rubrique Calendrier.</div>
               </div>
               <div class="form-group">
                 <label class="form-label">Départements d'Île-de-France</label>

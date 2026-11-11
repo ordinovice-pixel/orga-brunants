@@ -287,7 +287,10 @@ with sync_playwright() as p:
     page.fill(fp + ' [data-champ="siret"]', '')
     page.fill(fp + ' [data-champ="dateDebutRelation"]', '2020-10-12')
     page.dispatch_event(fp + ' [data-champ="dateDebutRelation"]', 'change')
-    verif('Ancienneté : 6,0' in page.inner_text('#pre-anciennete-aide'), 'ancienneté calculée en direct : ' + page.inner_text('#pre-anciennete-aide'))
+    # valeur attendue recalculée à partir de la date du jour (le test ne dépend plus du jour où il est lancé)
+    import datetime as _dt
+    _anc = (_dt.date.today() - _dt.date(2020, 10, 12)).days / 365.25
+    verif(f'Ancienneté : {_anc:.1f}'.replace('.', ',') in page.inner_text('#pre-anciennete-aide'), 'ancienneté calculée en direct : ' + page.inner_text('#pre-anciennete-aide'))
     page.click('#pre-enregistrer')
     fin()
     verif('Prestataire PRE-014 créé' in notif() and int(page.inner_text('#pre-kpi-nombre')) == 14, 'création : ' + notif().split('\n')[0] + ', compteur 14')

@@ -56,7 +56,7 @@ function tdbActivites(N) {
 function tdbRendreIndicateurs() {
   var N = APP.annee;
   var tous = T('Adherents');
-  var actifs = tous.filter(function (a) { return ANNEE.adherent(a, N); });
+  var actifs = tous.filter(function (a) { return ANNEE.effectif(a, N); });   // lot 8 : effectif en temps réel
   var tit = actifs.filter(function (a) { return a.type === 'Titulaire'; }).length;
   var sym = actifs.length - tit;
   var nouveaux = tous.filter(function (a) { return anneeDe(a.dateInscription) === N; }).length;

@@ -43,15 +43,16 @@ verif(new Set(M.map(m => m.campingId)).size === 2 && M.every(m => D.some(x => x.
 console.log('\n2. Activité : création, participation calculée, notification');
 G('FauxGAS.mails = []');
 let r = appel('enregistrerActivite', { nom: 'Sortie test 3 fois', categorie: '2. Sorties et spectacles', sousCategorie: '2.2 Visites et découvertes 1 journée', dateDebut: (an + 1) + '-03-15',
-  maxParticipants: 2, coutReelParPersonne: 100, prixParPersonne: 30, nbEcheances: 3, notification: true, statut: 'Ouvert aux inscriptions', organisateur: 'ADH-0003' });
+  maxParticipants: 2, coutReelParPersonne: 100, prixParPersonne: 30, nbEcheances: 3, notification: true, statut: 'Ouvert aux inscriptions', organisateur: 'ADH-0003',
+  descriptif: 'Visite guidée et déjeuner.' });
 const idAct = r.id;
 let act = r.donnees.tables.Activites.find(a => a.id === idAct);
 verif(new RegExp('^ACT-' + (an + 1) + '-001$').test(idAct) && /créée/.test(r.message), r.message.split('\n')[0]);
 verif(act.participationEuro === 70 && act.participationPct === 70, 'participation association calculée : 100 € − 30 € = 70 € soit 70 %');
 const mails = G('FauxGAS.mails');
-verif(mails.length === 1 && mails[0].to === r.donnees.parametres.EMAIL_TEST && /\[ENTRAÎNEMENT\] Nouvelle activité/.test(mails[0].subject) && /Notification/.test(r.message),
+verif(mails.length === 1 && mails[0].to === r.donnees.parametres.EMAIL_TEST && /\[ENTRAÎNEMENT\] Sortie test 3 fois/.test(mails[0].subject) && /Annonce/.test(r.message),
   'mode entraînement : un seul e-mail, vers l\'adresse de test');
-const nbPrevus = Number((mails[0].htmlBody.match(/envoyé à (\d+) destinataire/) || [])[1]);
+const nbPrevus = Number((mails[0].htmlBody.match(/(\d+) destinataire\(s\) en Cci/) || [])[1]);
 const attendus = r.donnees.tables.Adherents.filter(a => !a.desinscrit && !a.deces && !a.neRienEnvoyer && a.email).length;
 verif(nbPrevus === attendus, 'destinataires prévus : ' + nbPrevus + ' adhérents actifs avec e-mail (hors « ne plus rien envoyer »)');
 G('FauxGAS.mails = []');
@@ -161,8 +162,8 @@ const tableau = doc.tableaux[1];
 verif(/générée/.test(r.message) && r.urlDoc && r.urlPdf, r.message);
 verif(doc.paragraphes[0].texte === 'Sortie test 3 fois' && doc.paragraphes[0].titre === 'HEADING1' && doc.images === 1 && doc.paysage, 'titre = nom de l\'activité, logo, page en paysage');
 const infos = doc.tableaux[0].map(l => l[0]);
-verif(['Descriptif', 'Date(s)', 'Lieu', 'Organisateur', 'Nombre maximum de participants', 'Budget prévu', 'Participation demandée par personne', 'Somme subventionnée par l\'association par personne'].every(x => infos.includes(x)),
-  'en-tête : descriptif, dates, lieu, organisateur, maximum, budget, participation demandée et subventionnée');
+verif(['Descriptif', 'Date(s)', 'Lieu', 'Organisateur', 'Nombre maximum de participants', 'Budget prévu global', 'Coût pour l\'adhérent', 'Participation de l\'association par personne'].every(x => infos.includes(x)),
+  'en-tête : descriptif, dates, lieu, organisateur, maximum, budget prévu global, coût pour l\'adhérent, participation de l\'association (libellés du lot 8)');
 verif(tableau[0].join('|') === 'N°|Nom|Prénom|E-mail|Téléphone|Payé 1|Date 1|Payé 2|Date 2|Payé 3|Date 3', 'colonnes : N°, Nom, Prénom, E-mail, Téléphone + Payé/Date par échéance');
 verif(tableau.length === 3 && tableau[1][1] === 'BERNARD' && tableau[1][5] === '☑', 'une ligne par place (maximum 2), inscrits pré-remplis, ☑ = payé');
 const fichiers = Object.values(G('FauxGAS.fichiers')).filter(f => f.parents[0] === G('FauxGAS.proprietes').ID_FICHES);

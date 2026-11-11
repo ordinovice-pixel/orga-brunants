@@ -10,9 +10,9 @@ Rien de ce dossier ne se copie dans Apps Script. Il sert à tester l'outil **hor
 
 | Fichiers | Ce qu'ils vérifient | Lancement |
 |---|---|---|
-| `test_serveur.js`, `test_serveur_lot2.js` … `test_serveur_lot6c.js`, `test_serveur_import.js` | Le code serveur, lot par lot : règles de gestion, automatismes, import, sauvegardes, mises à jour d'une version à l'autre (≈ 340 vérifications) | `node outils/test_serveur_lot6c.js` |
-| `test_interface.py`, `test_interface_lot2.py` … `test_interface_lot6c.py` | L'interface dans un vrai navigateur (Playwright + Chromium), sur l'aperçu local ; indicateurs et graphiques recalculés indépendamment (≈ 370 vérifications) | `python3 outils/test_interface_lot6c.py <dossier_npm>` |
-| `reference_lot3/` … `reference_lot6b/` | Le code des versions précédentes : sert aux tests de mise à jour et à l'assistant de mise à jour | — |
+| `test_serveur.js`, `test_serveur_lot2.js` … `test_serveur_lot8.js`, `test_serveur_import.js` | Le code serveur, lot par lot : règles de gestion, automatismes, import, sauvegardes, annonces programmées, mises à jour d'une version à l'autre (≈ 390 vérifications) | `node outils/test_serveur_lot8.js` |
+| `test_interface.py`, `test_interface_lot2.py` … `test_interface_lot8.py` | L'interface dans un vrai navigateur (Playwright + Chromium), sur l'aperçu local ; indicateurs et graphiques recalculés indépendamment (≈ 410 vérifications) | `python3 outils/test_interface_lot8.py <dossier_npm>` |
+| `reference_lot3/` … `reference_lot6c/` | Le code des versions précédentes : sert aux tests de mise à jour et à l'assistant de mise à jour | — |
 
 Tous les tests sont rejoués à chaque nouveau lot. Les données des tests sont **fictives**.
 

@@ -4,7 +4,7 @@ Application web de gestion pour l'association **Les Brunants** (environ 230 adh�
 
 | | |
 |---|---|
-| **Version** | Lot 6c — octobre 2026, en mode entraînement avec les vrais adhérents |
+| **Version** | Lot 8 — novembre 2026, en mode entraînement avec les vrais adhérents |
 | **Utilisateurs** | Le bureau (président, trésorière, coordinateur) |
 | **Technologie** | Google Apps Script + Google Sheets, HTML / CSS / JavaScript, Chart.js, SheetJS |
 | **Coût de fonctionnement** | 0 € (compte Google gratuit de l'association) |
@@ -58,11 +58,11 @@ Une page unique, 10 rubriques, et partout la même organisation en 3 zones : **I
 | Rubrique | Fonctionnalités |
 |---|---|
 | **1. Tableau de bord** | Effectif, titulaires / sympathisants, solde budget, activités réalisées et prévues ; 3 graphiques chiffrés ; **alertes calculées** (paiements en retard, activités presque complètes, dépassements de budget, sauvegarde ancienne…) ; prochaines activités ; participation de l'association par membre |
-| **2. Adhérents** | Fiche complète (coordonnées, région calculée, conjoint, Maillon papier, communications par mail, années JMB) ; contrôles (dates, codes postaux, e-mails, doublons) ; désinscription et décès → **archives**, réinscription ; filtre **« À compléter »** ; historique des activités suivies |
+| **2. Adhérents** | Fiche complète (coordonnées, région calculée, conjoint, Maillon papier, communications par mail, années JMB) ; contrôles (dates, codes postaux, e-mails, doublons) ; **effectif en temps réel** ; désinscription et décès → **archives**, réinscription ; filtre **« À compléter »** ; historique des activités suivies |
 | **3. Budget & Compta** | Recettes et dépenses avec mode de paiement et **justificatif cliquable** (lien Drive) ; budgets prévisionnels par catégorie et suivi en temps réel ; solde budget ; 8 catégories et 27 sous-catégories du bureau, avec le texte « **Ce qu'elle recouvre** » affiché pendant la saisie |
-| **4. Activités** | Fiche activité (prix, coût réel, participation de l'association calculée) ; inscriptions ; **paiements échelonnés** jusqu'à 12 échéances à dates personnalisables ; cocher « Payé » crée la recette, « Rembourser » crée une recette négative ; **mobil-home** avec aide plafonnée (60 €, 2 fois par an et par titulaire) ; fiche d'inscription générée en Google Doc + PDF ; notification par e-mail |
+| **4. Activités** | Fiche activité (coût pour l'adhérent, coût réel pour l'association, participation de l'association calculée) ; **annonce par mail** envoyée à l'ouverture des inscriptions ou **programmée** (date et heure), **relance** unique aux non-inscrits, pièce jointe, adhérents en copie cachée ; **report** d'une activité avec rappel des sommes par année ; inscriptions ; **paiements échelonnés** jusqu'à 12 échéances à dates personnalisables ; cocher « Payé » crée la recette, « Rembourser » crée une recette négative ; **mobil-home** avec aide plafonnée (60 €, 2 fois par an et par titulaire) ; fiche d'inscription générée en Google Doc + PDF dès la création |
 | **5. Prestataires** | Fiches, factures (dépenses liées), cumul et part de chaque prestataire, 10 principaux |
-| **6. Calendrier** | Alimenté automatiquement par les activités et les dates d'échéances ; un clic ouvre l'activité |
+| **6. Calendrier** | Alimenté automatiquement par les activités et les dates d'échéances ; un clic ouvre l'activité ; lien vers les agendas Google de l'association |
 | **7-8. Procédures, AG, Classement NAS** | Contenus du prototype, en attendant les besoins du bureau |
 | **9. Administration** | Paramètres ; catégories ; **assistant d'import** CSV / Excel (correspondance des colonnes, contrôle ligne par ligne, test dans une copie) ; **sauvegardes, vérification et restauration** ; lignes à corriger ; journal des opérations |
 
@@ -128,7 +128,7 @@ flowchart TB
 - **Un seul fichier autonome** (environ 3 Mo) : images, styles et script intégrés. Il s'ouvre dans n'importe quel navigateur, **même sans internet**, sur ordinateur comme sur téléphone, et s'imprime proprement (une rubrique par page).
 - **Accueil** avec une recherche libre (accents ignorés, synonymes), une entrée « **Je veux…** » pour les tâches courantes et un index par rubrique construit automatiquement.
 - **Les bases** (écran, année, zones, listes, formulaires, sauvegarde, mode entraînement), puis **une partie par rubrique**, organisée comme l'outil : Indicateurs, Saisie, Listes, Tutos.
-- **16 tutos illustrés**, dont les 10 exercices d'entraînement, un **glossaire de 39 termes** et **68 captures d'écran**, toutes prises avec les données fictives.
+- **18 tutos illustrés**, dont les 10 exercices d'entraînement, un **glossaire de 44 termes** et **71 captures d'écran**, toutes prises avec les données fictives.
 - **Ancres stables** (`#adh-liste`, `#act-suivi`, `#tuto-rembourser`…) et une petite interface JavaScript (`window.GuideBrunants.aller(id)`) : un futur bouton « ? » dans l'outil pourra ouvrir le guide au bon endroit.
 
 | | |
@@ -157,9 +157,9 @@ L'outil a été conçu par Jeff Madeline (OrdiNovice), chef de projet, et dével
 1. **Prototype d'abord** (été 2026) : une maquette HTML de 8 rubriques, revue avec le président, a fixé l'interface et le vocabulaire (« titulaires », « sympathisants », « Participation Association »).
 2. **Un cahier des charges précis** ([`docs/prompt-outil-operationnel.md`](docs/prompt-outil-operationnel.md)) : données, règles de gestion, rubriques, critères d'acceptation, livrables.
 3. **Un développement par lots** : chaque lot ajoute une partie de l'outil, sans réécrire ce qui existe. Il est livré avec un **assistant de mise à jour** (un bouton « Copier » par fichier modifié) et un **LISEZMOI** qui liste les tests à faire, avec les résultats attendus.
-4. **Des tests automatiques avant chaque livraison** : un simulateur des services Google fait tourner le vrai code hors ligne. Les tests serveur (≈ 340 vérifications) et navigateur (≈ 370 vérifications, avec recalcul indépendant des indicateurs) sont **tous rejoués à chaque lot**. Les vrais fichiers sont aussi passés dans l'outil en local, sans jamais être publiés.
+4. **Des tests automatiques avant chaque livraison** : un simulateur des services Google fait tourner le vrai code hors ligne. Les tests serveur (≈ 390 vérifications) et navigateur (≈ 410 vérifications, avec recalcul indépendant des indicateurs) sont **tous rejoués à chaque lot**. Les vrais fichiers sont aussi passés dans l'outil en local, sans jamais être publiés.
 5. **La validation humaine à chaque étape** : le chef de projet installe le lot, fait les tests du LISEZMOI et tranche les questions ouvertes. Rien ne passe au lot suivant sans son accord.
-6. **Une mémoire du projet** ([`memory-bank/`](memory-bank/00-LISEZ-MOI.md)) : contexte, état d'avancement, registre numéroté des décisions (DEC-001 à DEC-089), architecture, carte des fichiers, journal, questions ouvertes, procédures. Elle permet de reprendre le travail d'une conversation à l'autre, ou par une autre personne.
+6. **Une mémoire du projet** ([`memory-bank/`](memory-bank/00-LISEZ-MOI.md)) : contexte, état d'avancement, registre numéroté des décisions (DEC-001 à DEC-099), architecture, carte des fichiers, journal, questions ouvertes, procédures. Elle permet de reprendre le travail d'une conversation à l'autre, ou par une autre personne.
 
 Ce que l'IA a apporté : la vitesse (7 lots et 3 lots de retouches en deux semaines), une couverture de tests qu'un projet associatif n'aurait pas eue autrement, et une documentation complète. Ce qu'elle n'a pas remplacé : la connaissance de l'association, les arbitrages et la validation sur le terrain.
 
@@ -178,6 +178,7 @@ Ce que l'IA a apporté : la vitesse (7 lots et 3 lots de retouches en deux semai
 | Lot 6b | 22/10/2026 | Catégories et sous-catégories du bureau, « Ce qu'elle recouvre » |
 | Lot 6c | 22/10/2026 | Vrais adhérents importés et protégés, filtre « À compléter », 24 sauvegardes |
 | Lot 7 | 22/10/2026 | Documentation et guide d'utilisation illustré |
+| Lot 8 | 11/11/2026 | Décisions du 10/11 : annonce programmée avec relance et pièce jointe, mail réduit au descriptif, report d'une activité, effectif en temps réel, téléphones lisibles, export CSV avec adresse découpée, 7.5 Intendance / 7.8 Équipement, lien vers les agendas Google, fond moins blanc, recherche du guide agrandie |
 
 Le détail de chaque lot est dans [`livrables/LISEZMOI_LotN.md`](livrables/) et dans [`memory-bank/06-journal-evolutions.md`](memory-bank/06-journal-evolutions.md).
 
@@ -192,7 +193,7 @@ Le détail de chaque lot est dans [`livrables/LISEZMOI_LotN.md`](livrables/) et 
 
 | Dossier | Contenu |
 |---|---|
-| [`apps_script/`](apps_script/LISEZMOI.md) | Les 21 fichiers de l'outil (version lot 6c) |
+| [`apps_script/`](apps_script/LISEZMOI.md) | Les 21 fichiers de l'outil (version lot 8) |
 | [`outils/`](outils/LISEZMOI.md) | Simulateur Google, tests serveur et navigateur, générateurs des livrables, versions de référence |
 | [`livrables/`](livrables/LISEZMOI.md) | Assistants d'installation et de mise à jour, LISEZMOI de chaque lot, aperçu local, modèle d'import, guide d'utilisation |
 | [`guide/`](guide/LISEZMOI_Guide.md) | Sources et scripts de régénération du guide d'utilisation |

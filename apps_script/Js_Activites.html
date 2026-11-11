@@ -33,6 +33,20 @@ enregistrerRubrique('chantier-3', {
       f.querySelector('[data-champ="organisateur"]'), function (a) { return !CALC.estArchive(a); });
     document.getElementById('act-enregistrer').onclick = actEnregistrer;
     document.getElementById('act-annuler').onclick = actNouvelle;
+    // lot 8 : annonce programmée, relance, pièce jointe
+    ['statut', 'notification', 'dateEnvoi', 'heureEnvoi', 'dateRelance', 'descriptif'].forEach(function (c) {
+      f.querySelector('[data-champ="' + c + '"]').addEventListener('change', actRendreAnnonceEtat);
+    });
+    f.querySelector('[data-champ="dateEnvoi"]').addEventListener('change', function () {
+      var rel = f.querySelector('[data-champ="dateRelance"]'), h = f.querySelector('[data-champ="heureEnvoi"]');
+      if (this.value && !h.value) h.value = '09:00';
+      // relance proposée 10 jours après l'envoi, tant que la date de relance n'a pas été choisie à la main
+      if (this.value && (!rel.value || rel.getAttribute('data-auto') === '1')) { rel.value = ajouterJoursClient(this.value, 10); rel.setAttribute('data-auto', '1'); }
+      actRendreAnnonceEtat();
+    });
+    f.querySelector('[data-champ="dateRelance"]').addEventListener('input', function () { this.removeAttribute('data-auto'); });
+    document.getElementById('act-pj-choisir').onclick = function () { document.getElementById('act-pj-fichier').click(); };
+    document.getElementById('act-pj-fichier').addEventListener('change', actDeposerPieceJointe);
     document.getElementById('act-nouvelle').onclick = function () { actNouvelle(); actAller('panneau-fiche-activite'); f.querySelector('[data-champ="nom"]').focus(); };
 
     // ---- Activité sélectionnée
@@ -40,6 +54,7 @@ enregistrerRubrique('chantier-3', {
     document.getElementById('act-modifier-selection').onclick = function () { var a = parId('Activites', ACT.selection); if (a) actModifier(a); };
     document.getElementById('act-fiche-inscription').onclick = actGenererFiche;
     document.getElementById('act-notifier').onclick = actNotifier;
+    document.getElementById('act-reporter').onclick = actReporter;
     document.getElementById('act-voir-desinscrits').addEventListener('change', actRendreSuivi);
     document.getElementById('act-graph-mesure').addEventListener('change', actDessinerParts);
     document.getElementById('act-suivi-recherche').addEventListener('input', actRendreSuivi);
@@ -74,7 +89,7 @@ enregistrerRubrique('chantier-3', {
         { cle: 'lieu', titre: 'Lieu', classe: 'coupe' },
         { cle: 'inscrits', titre: 'Inscrits', type: 'nombre', classe: 'center', filtre: false, valeur: function (a) { return actInscrits(a.id).length; },
           rendu: function (a) { return actInscrits(a.id).length + (a.maxParticipants ? ' / ' + a.maxParticipants : ''); } },
-        { cle: 'prixParPersonne', titre: 'Prix / pers.', type: 'montant', classe: 'number nowrap' },
+        { cle: 'prixParPersonne', titre: 'Coût adhérent', type: 'montant', classe: 'number nowrap' },
         { cle: 'statut', titre: 'Statut', type: 'liste', rendu: function (a) { return '<span class="badge ' + actBadgeStatut(a.statut) + '">' + echapper(a.statut) + '</span>'; } }
       ],
       lignes: function () { return actActivitesAnnee(APP.annee); },
@@ -149,6 +164,11 @@ enregistrerRubrique('chantier-3', {
     remplirSousCategories(f.querySelector('[data-champ="sousCategorie"]'), cat.value, 'Les deux');
     var id = f.querySelector('[data-champ="id"]').value;
     if (id && !parId('Activites', id)) actNouvelle();
+    if (!f.querySelector('[data-champ="id"]').value) {   // nouvelle fiche ouverte avant le chargement des données : relance à J+10
+      var rel = f.querySelector('[data-champ="dateRelance"]');
+      if (!rel.value && rel.getAttribute('data-auto') === '1' && !f.querySelector('[data-champ="dateEnvoi"]').value) rel.value = ajouterJoursClient(APP.d.aujourdhui, 10);
+      actRendreAnnonceEtat();
+    }
     ACT.recherches.organisateur.majListe();
     ACT.recherches.organisateur.afficher();
     // activité sélectionnée
@@ -369,11 +389,14 @@ function actMajParticipation() {
 }
 
 function actNouvelle() {
-  remplirFormulaire(actForm(), { id: '', statut: 'En préparation', nbEcheances: '1', notification: true });
+  remplirFormulaire(actForm(), { id: '', statut: 'En préparation', nbEcheances: '1', notification: true,
+    dateRelance: APP.d ? ajouterJoursClient(APP.d.aujourdhui, 10) : '' });
+  actForm().querySelector('[data-champ="dateRelance"]').setAttribute('data-auto', '1');
   if (APP.d) remplirSousCategories(actForm().querySelector('[data-champ="sousCategorie"]'), '', 'Les deux');
   if (ACT.recherches.organisateur) ACT.recherches.organisateur.afficher();
   actMajParticipation();
   actRendreDatesEcheances();
+  actRendreAnnonceEtat();
   texteEl('act-form-titre', 'Enregistrer une nouvelle activité');
   texteEl('act-form-badge', 'Nouvelle activité');
   texteEl('act-enregistrer', 'Enregistrer l\'activité');
@@ -390,6 +413,8 @@ function actModifier(a) {
   ACT.recherches.organisateur.afficher();
   actMajParticipation();
   actRendreDatesEcheances();
+  f.querySelector('[data-champ="dateRelance"]').removeAttribute('data-auto');
+  actRendreAnnonceEtat();
   texteEl('act-form-titre', 'Fiche activité — ' + a.id + ' · ' + a.nom);
   texteEl('act-form-badge', 'Modification');
   texteEl('act-enregistrer', 'Enregistrer les modifications');
@@ -405,14 +430,19 @@ function actEnregistrer() {
   var e = validerObjet('Activites', o);
   if (o.dateFin && o.dateDebut && o.dateFin < o.dateDebut) e.push({ cle: 'dateFin', message: 'La date de fin est antérieure à la date de début.' });
   if (document.getElementById('act-organisateur-saisie').value.trim() && !o.organisateur) e.push({ cle: 'organisateur', message: 'Organisateur : choisissez une personne dans la liste proposée.' });
+  if (o.notification && o.statut === 'Ouvert aux inscriptions' && !o.descriptif) e.push({ cle: 'descriptif', message: 'Descriptif : rédigez le texte du mail d\'annonce (c\'est le seul contenu du mail).' });
+  if (o.dateRelance && o.dateEnvoi && o.dateRelance <= o.dateEnvoi) e.push({ cle: 'dateRelance', message: 'La relance doit être programmée après l\'envoi de l\'annonce.' });
+  if (o.heureEnvoi && !o.dateEnvoi) o.heureEnvoi = '';
   var existante = o.id ? parId('Activites', o.id) : null;
   if (existante && actInscrits(o.id).length && (Number(o.nbEcheances) !== Number(existante.nbEcheances) || Number(o.prixParPersonne) !== Number(existante.prixParPersonne))) {
     notifier('Les échéances déjà créées pour les inscrits ne changent pas : le nouveau prix et le nouveau nombre d\'échéances s\'appliquent aux prochaines inscriptions.', 'info');
   }
   afficherErreurs(f, e);
   if (e.length) return;
-  appelServeur('enregistrerActivite', [o], { attente: o.id ? 'Enregistrement…' : 'Création de l\'activité' + (o.notification ? ' et envoi de la notification…' : '…') })
-    .then(function (rep) { actNouvelle(); ACT.selection = rep.id; actRendreSelectionApresChargement(rep.id); })
+  var envoiImmediat = o.notification && o.statut === 'Ouvert aux inscriptions' && !o.dateEnvoi;
+  var creation = !o.id;
+  appelServeur('enregistrerActivite', [o], { attente: (creation ? 'Création de l\'activité' : 'Enregistrement') + (envoiImmediat ? ' et envoi de l\'annonce…' : '…') })
+    .then(function (rep) { actNouvelle(); ACT.selection = rep.id; actRendreSelectionApresChargement(rep.id, creation); })
     .catch(function (err) { afficherErreurs(f, err.message.split('\n').map(function (m) { return { message: m }; })); });
 }
 
@@ -442,15 +472,22 @@ function actLireDatesEcheances() {
   actForm().querySelector('[data-champ="datesEcheances"]').value = dates.join('; ');
 }
 
-function actRendreSelectionApresChargement(id) {
+function actRendreSelectionApresChargement(id, creation) {
   var a = parId('Activites', id);
   if (a && anneeDe(a.dateDebut) !== APP.annee) {
-    notifier('Cette activité est en ' + anneeDe(a.dateDebut) + ' : choisissez cette année en haut de page pour la voir dans les listes.', 'info');
-    return;
+    if (!creation) {
+      notifier('Cette activité est en ' + anneeDe(a.dateDebut) + ' : choisissez cette année en haut de page pour la voir dans les listes.', 'info');
+      return;
+    }
+    // nouvelle activité d'une autre année (ex. programme de l'année suivante) : on passe sur son année
+    changerAnnee(anneeDe(a.dateDebut));
+    notifier('Activité enregistrée en ' + APP.annee + ' : l\'année affichée passe à ' + APP.annee + '.', 'info');
   }
+  ACT.selection = id;
   document.getElementById('act-selection').value = id;
   actRendreSelection();
   APP.listes.activites.surligner(id);
+  if (creation) actAller('panneau-activite-selectionnee');   // « Générer la fiche d'inscription » est là, tout de suite
 }
 
 function actSupprimer(a) {
@@ -477,7 +514,8 @@ function actRendreSelection() {
     document.getElementById('act-suivi-filtre').value = '';
   }
   var zone = document.getElementById('act-fiche-resume');
-  ['act-modifier-selection', 'act-fiche-inscription', 'act-notifier', 'ins-inscrire'].forEach(function (b) { document.getElementById(b).disabled = !a; });
+  ['act-modifier-selection', 'act-fiche-inscription', 'act-notifier', 'act-reporter', 'ins-inscrire'].forEach(function (b) { document.getElementById(b).disabled = !a; });
+  if (a) document.getElementById('act-notifier').disabled = a.statut === 'En préparation';
   document.getElementById('act-fiche-liens').classList.add('hidden');
   if (!a) { zone.innerHTML = '<p class="texte-discret">Aucune activité pour cette année : enregistrez-en une ci-dessus.</p>'; document.getElementById('act-suivi').innerHTML = ''; return; }
   var ins = actInscrits(a.id), p = actPaiements(a.id);
@@ -490,8 +528,9 @@ function actRendreSelection() {
       (a.maxParticipants ? Math.max(0, a.maxParticipants - ins.length) + ' place(s) restante(s)' : 'sans limite') + '</div></div>' +
     '<div class="kpi-card green"><div class="kpi-label">Encaissé</div><div class="kpi-value">' + fmtEuro(p.encaisse, 0) + '</div><div class="kpi-trend neutre">' + p.nbPayees + ' / ' + p.nbTotal + ' échéance(s) payée(s)</div></div>' +
     '<div class="kpi-card red"><div class="kpi-label">Reste dû</div><div class="kpi-value">' + fmtEuro(p.reste, 0) + '</div><div class="kpi-trend neutre">' + (p.nbTotal - p.nbPayees) + ' échéance(s) en attente</div></div>' +
-    '<div class="kpi-card accent"><div class="kpi-label">Prix · part asso / pers.</div><div class="kpi-value petit">' + (Number(a.prixParPersonne) ? fmtEuro(a.prixParPersonne) : 'Gratuit') +
-      ' · ' + fmtEuro(a.participationEuro || 0) + '</div><div class="kpi-trend neutre">en ' + (a.nbEcheances || 1) + ' fois · coût réel ' + (a.coutReelParPersonne === '' ? '—' : fmtEuro(a.coutReelParPersonne)) + '</div></div></div>';
+    '<div class="kpi-card accent"><div class="kpi-label">Coût adhérent · part asso / pers.</div><div class="kpi-value petit">' + (Number(a.prixParPersonne) ? fmtEuro(a.prixParPersonne) : 'Gratuit') +
+      ' · ' + fmtEuro(a.participationEuro || 0) + '</div><div class="kpi-trend neutre">en ' + (a.nbEcheances || 1) + ' fois · coût réel asso ' + (a.coutReelParPersonne === '' ? '—' : fmtEuro(a.coutReelParPersonne)) + '</div></div></div>' +
+    actResumeAnnonce(a) + actHistoriqueFinancier(a);
   document.getElementById('ins-montant').value = a.prixParPersonne === '' ? '' : a.prixParPersonne;
   document.getElementById('ins-adherent').value = '';
   ACT.recherches.inscription.majListe();
@@ -621,9 +660,124 @@ function actGenererFiche() {
 
 function actNotifier() {
   var a = parId('Activites', ACT.selection);
-  confirmer('Envoyer l\'annonce de « ' + a.nom + ' » aux adhérents actifs ayant un e-mail ?' + (APP.d.parametres.MODE_ENTRAINEMENT ? '\n(Mode entraînement : seule l\'adresse de test la recevra.)' : ''),
-    { titre: 'Notification par mail', bouton: 'Envoyer' })
-    .then(function (ok) { if (ok) appelServeur('notifierActivite', [a.id], { attente: 'Envoi de la notification…' }).catch(function () {}); });
+  confirmer((annonceReussie(a) ? 'L\'annonce de « ' + a.nom + ' » est déjà partie (' + texteEnvoi('Annonce', a.annonceEnvoyee) + ').\nLa renvoyer maintenant' : 'Envoyer maintenant l\'annonce de « ' + a.nom + ' »') +
+    ' aux adhérents actifs ayant un e-mail (en copie cachée) ?\nLe mail contient uniquement le descriptif' + (a.pieceJointe ? ' et la pièce jointe' : '') + '.' +
+    (APP.d.parametres.MODE_ENTRAINEMENT ? '\n(Mode entraînement : seule l\'adresse de test la recevra.)' : ''),
+    { titre: 'Annonce par mail', bouton: 'Envoyer' })
+    .then(function (ok) { if (ok) appelServeur('notifierActivite', [a.id], { attente: 'Envoi de l\'annonce…' }).catch(function () {}); });
+}
+
+/* ---------------------------------------------------------------------
+   Lot 8 : annonce programmée, relance, pièce jointe, report
+   ------------------------------------------------------------------- */
+function annonceReussie(a) { return !!a.annonceEnvoyee && !/^Échec/.test(String(a.annonceEnvoyee)); }
+/** « Annonce envoyée le 11/11/2026 09:00 — 230 destinataire(s) », ou « Annonce : Données d'entraînement ». */
+function texteEnvoi(nature, trace) {
+  trace = String(trace || '');
+  if (/^Échec/.test(trace)) return nature + ' : ' + trace;
+  return /^\d/.test(trace) ? nature + ' envoyée le ' + trace : nature + ' : ' + trace;
+}
+
+/** Ce qui va se passer pour l'annonce de la fiche en cours de saisie (texte sous les champs). */
+function actRendreAnnonceEtat() {
+  var f = actForm(), o = lireFormulaire(f), z = document.getElementById('act-annonce-etat');
+  var existante = o.id ? parId('Activites', o.id) : null;
+  document.getElementById('act-annonce-champs').classList.toggle('desactive', !o.notification);
+  var t, cls = 'info';
+  if (!o.notification) { t = 'Pas d\'annonce par mail pour cette activité.'; cls = 'neutre'; }
+  else if (existante && existante.annonceEnvoyee) {
+    t = (annonceReussie(existante) ? '✉️ ' : '⚠️ ') + texteEnvoi('Annonce', existante.annonceEnvoyee) +
+      (existante.relanceEnvoyee ? ' · ' + texteEnvoi('Relance', existante.relanceEnvoyee) : (o.dateRelance ? ' · Relance prévue le ' + fmtDate(o.dateRelance) : ''));
+    cls = annonceReussie(existante) ? 'ok' : 'alerte';
+  }
+  else if (o.statut === 'En préparation') { t = '⏸ En préparation : aucun mail ne part. L\'annonce partira quand l\'activité sera « Ouvert aux inscriptions »' + (o.dateEnvoi ? ', au plus tôt le ' + fmtDate(o.dateEnvoi) + ' à ' + (o.heureEnvoi || '09:00') : '') + '.'; cls = 'neutre'; }
+  else if (o.statut !== 'Ouvert aux inscriptions') { t = 'Statut « ' + o.statut + ' » : pas d\'annonce automatique.'; cls = 'neutre'; }
+  else if (o.dateEnvoi && (o.dateEnvoi + ' ' + (o.heureEnvoi || '09:00')) > (APP.d.aujourdhui + ' ' + heureCourante())) t = '🕘 Annonce programmée le ' + fmtDate(o.dateEnvoi) + ' à ' + (o.heureEnvoi || '09:00') + (o.dateRelance ? ' · relance le ' + fmtDate(o.dateRelance) : '') + '.';
+  else t = '✉️ L\'annonce partira à l\'enregistrement' + (o.dateRelance ? ' · relance le ' + fmtDate(o.dateRelance) : '') + '.';
+  z.textContent = t;
+  z.className = 'annonce-etat ' + cls;
+}
+function heureCourante() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+
+/** Ligne « annonce » du résumé de l'activité sélectionnée. */
+function actResumeAnnonce(a) {
+  var t;
+  if (!a.notification) t = 'Pas d\'annonce par mail.';
+  else if (a.annonceEnvoyee) t = texteEnvoi('Annonce', a.annonceEnvoyee) + (a.relanceEnvoyee ? ' · ' + texteEnvoi('Relance', a.relanceEnvoyee) : (a.dateRelance ? ' · relance prévue le ' + fmtDate(a.dateRelance) : ''));
+  else if (a.statut === 'En préparation') t = 'En préparation : aucun mail envoyé' + (a.dateEnvoi ? ' (envoi prévu le ' + fmtDate(a.dateEnvoi) + ' à ' + (a.heureEnvoi || '09:00') + ' dès l\'ouverture)' : '') + '.';
+  else if (a.statut === 'Ouvert aux inscriptions' && a.dateEnvoi) t = 'Annonce programmée le ' + fmtDate(a.dateEnvoi) + ' à ' + (a.heureEnvoi || '09:00') + (a.dateRelance ? ' · relance le ' + fmtDate(a.dateRelance) : '') + '.';
+  else t = 'Annonce non envoyée.';
+  var pj = a.pieceJointe ? ' · ' + lienJustificatif(a.pieceJointe) : '';
+  return '<div class="help-text annonce-resume" style="margin-top:10px">&#9993;&#65039; ' + echapper(t) + pj +
+    (a.dateInitiale ? '<br>&#128197; Reportée : date initiale le ' + fmtDate(a.dateInitiale) + '.' : '') + '</div>';
+}
+
+/** Recettes et dépenses de l'activité par année de paiement (pour information, utile après un report). */
+function actHistoriqueFinancier(a) {
+  var parAn = {};
+  function ajout(m, sens) {
+    if (m.activiteId !== a.id || !m.date) return;
+    var an = anneeDe(m.date);
+    parAn[an] = parAn[an] || { r: 0, d: 0 };
+    parAn[an][sens] += Number(m.montant || 0);
+  }
+  T('Recettes').forEach(function (m) { ajout(m, 'r'); });
+  T('Depenses').forEach(function (m) { ajout(m, 'd'); });
+  var annees = Object.keys(parAn).map(Number).sort();
+  var anAct = anneeDe(a.dateDebut);
+  if (!a.dateInitiale && !annees.some(function (x) { return x !== anAct; })) return '';
+  return '<div class="historique-financier"><strong>Recettes et dépenses par année de paiement</strong> <span class="texte-discret">(pour information : chaque somme reste dans le budget de l\'année où elle a été payée)</span>' +
+    '<table class="data-table compact"><thead><tr><th>Année</th><th class="number">Recettes</th><th class="number">Dépenses</th><th class="number">Solde</th></tr></thead><tbody>' +
+    annees.map(function (x) {
+      var p = parAn[x], solde = p.r - p.d;
+      return '<tr><td>' + x + (x === anAct ? ' (année de l\'activité)' : '') + '</td><td class="number">' + fmtEuro(p.r) + '</td><td class="number">' + fmtEuro(p.d) +
+        '</td><td class="number ' + (solde < 0 ? 'montant-negatif' : 'montant-positif') + '">' + fmtEuro(solde) + '</td></tr>';
+    }).join('') + (annees.length ? '' : '<tr><td colspan="4" class="texte-discret">Aucune recette ni dépense enregistrée.</td></tr>') + '</tbody></table></div>';
+}
+
+/** Pièce jointe choisie sur le PC : envoyée sur le Drive, le lien est mis dans la fiche. */
+function actDeposerPieceJointe() {
+  var entree = document.getElementById('act-pj-fichier'), fichier = entree.files && entree.files[0];
+  if (!fichier) return;
+  if (fichier.size > 10 * 1024 * 1024) { notifier('Fichier trop lourd (' + Math.round(fichier.size / 1048576) + ' Mo) : 10 Mo au plus.', 'erreur'); entree.value = ''; return; }
+  var lecteur = new FileReader();
+  lecteur.onload = function () {
+    var b64 = String(lecteur.result).split(',')[1] || '';
+    appelServeur('deposerPieceJointe', [fichier.name, fichier.type, b64], { attente: 'Envoi du fichier sur le Drive…' })
+      .then(function (rep) { actForm().querySelector('[data-champ="pieceJointe"]').value = rep.url; })
+      .catch(function () {})
+      .then(function () { entree.value = ''; });
+  };
+  lecteur.readAsDataURL(fichier);
+}
+
+/** « Reporter à une autre date » : même activité (ID, inscrits, paiements), nouvelle date. */
+function actReporter() {
+  var a = parId('Activites', ACT.selection);
+  if (!a) return;
+  var suivante = String(anneeDe(a.dateDebut) + 1) + a.dateDebut.slice(4);
+  fenetreFormulaire({
+    titre: 'Reporter « ' + a.nom + ' »',
+    intro: 'L\'activité garde son numéro (' + a.id + '), ses inscrits et ses paiements. Les recettes et dépenses déjà enregistrées restent dans l\'année où elles ont été payées ; la fiche les rappelle pour information.',
+    champsHtml: '<div class="form-group"><label class="form-label">Date actuelle</label><div>' + fmtDate(a.dateDebut) + (a.dateFin ? ' → ' + fmtDate(a.dateFin) : '') + '</div></div>' +
+      '<div class="form-group"><label class="form-label">Nouvelle date de début <span class="required">*</span></label><input class="form-input" type="date" data-champ="date"></div>' +
+      (a.dateFin ? '<div class="form-hint" style="margin-bottom:8px">La date de fin est décalée d\'autant.</div>' : '') +
+      '<label class="case"><input type="checkbox" data-champ="decaler"> Décaler aussi les échéances non payées des inscrits</label>',
+    valeurs: { date: suivante, decaler: true },
+    bouton: 'Reporter',
+    valider: function (o) {
+      if (!o.date) return [{ cle: 'date', message: 'Choisissez la nouvelle date.' }];
+      if (o.date === a.dateDebut) return [{ cle: 'date', message: 'La nouvelle date est identique à la date actuelle.' }];
+      return [];
+    }
+  }).then(function (o) {
+    if (!o) return;
+    appelServeur('reporterActivite', [a.id, o.date, o.decaler], { attente: 'Report de l\'activité…' })
+      .then(function (rep) {
+        if (anneeDe(o.date) !== APP.annee) changerAnnee(anneeDe(o.date));
+        ACT.selection = rep.id; document.getElementById('act-selection').value = rep.id; actRendreSelection();
+      }).catch(function () {});
+  });
 }
 
 /* ---------------------------------------------------------------------

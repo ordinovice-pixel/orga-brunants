@@ -19,7 +19,7 @@
  * =====================================================================
  */
 
-var VERSION_OUTIL = 'Lot 6c — adhérents réels, dons et sauvegardes (octobre 2026)';
+var VERSION_OUTIL = 'Lot 8 — annonces programmées, report d\'activité, effectif en temps réel (novembre 2026)';
 
 /* ---------------------------------------------------------------------
  * Listes de valeurs autorisées (listes déroulantes)
@@ -123,17 +123,25 @@ var SCHEMA = {
       c_('dateDebut', 'Date de début', 'date', { requis: true, lecture: true }),
       c_('dateFin', 'Date de fin', 'date'),
       c_('lieu', 'Lieu', 'texte'),
-      c_('descriptif', 'Descriptif', 'texte'),
+      c_('descriptif', 'Descriptif (texte du mail aux adhérents)', 'texte', { anciensTitres: ['Descriptif'] }),
       c_('maxParticipants', 'Nombre maximum de participants', 'nombre', { min: 1, entier: true }),
-      c_('budgetPrevu', 'Budget prévu (€)', 'montant'),
-      c_('prixParPersonne', 'Prix par personne (€)', 'montant'),
-      c_('coutReelParPersonne', 'Coût réel par personne (€)', 'montant'),
-      c_('participationEuro', 'Participation association par personne (€)', 'montant'),
-      c_('participationPct', 'Participation association par personne (%)', 'nombre', { min: 0, max: 100 }),
+      c_('budgetPrevu', 'Budget prévu global (€)', 'montant', { anciensTitres: ['Budget prévu (€)'] }),
+      c_('prixParPersonne', "Coût pour l'adhérent (€)", 'montant', { anciensTitres: ['Prix par personne (€)'] }),
+      c_('coutReelParPersonne', "Coût réel pour l'association, par personne (€)", 'montant', { anciensTitres: ['Coût réel par personne (€)'] }),
+      c_('participationEuro', "Participation de l'association par personne (automatique, €)", 'montant', { anciensTitres: ['Participation association par personne (€)'] }),
+      c_('participationPct', "Participation de l'association par personne (automatique, %)", 'nombre', { min: 0, max: 100, anciensTitres: ['Participation association par personne (%)'] }),
       c_('nbEcheances', "Nombre d'échéances", 'nombre', { min: 1, max: 12, entier: true, defaut: 1 }),
       c_('datesEcheances', 'Dates des échéances (JJ/MM/AAAA séparées par « ; »)', 'texte'),
       c_('notification', 'Notification par mail', 'oui_non', { defaut: true }),
-      c_('statut', 'Statut', 'liste', { valeurs: LISTES.STATUT_ACT, defaut: 'En préparation' })
+      c_('statut', 'Statut', 'liste', { valeurs: LISTES.STATUT_ACT, defaut: 'En préparation' }),
+      // lot 8 : annonce programmée, relance unique, pièce jointe, report
+      c_('dateEnvoi', "Envoi de l'annonce programmé le", 'date'),
+      c_('heureEnvoi', "Heure d'envoi (HH:MM)", 'texte'),
+      c_('dateRelance', 'Relance programmée le', 'date'),
+      c_('pieceJointe', 'Pièce jointe du mail (lien Drive)', 'texte'),
+      c_('annonceEnvoyee', 'Annonce envoyée le', 'texte', { serveur: true }),
+      c_('relanceEnvoyee', 'Relance envoyée le', 'texte', { serveur: true }),
+      c_('dateInitiale', 'Date initiale (avant report)', 'date', { serveur: true })
     ]
   },
 
@@ -299,7 +307,9 @@ var PARAMETRES_DEF = [
   { cle: 'EMAIL_LISTE', libelle: 'Adresse de la liste de diffusion (facultatif)', type: 'email', defaut: '',
     description: "Adresse d'un groupe Google réunissant les adhérents : les notifications d'activité partent vers cette seule adresse (1 envoi au lieu d'un par adhérent, utile avec le quota de 100 destinataires par jour)." },
   { cle: 'COTISATION_DEFAUT', libelle: 'Cotisation par défaut (€)', type: 'montant', defaut: 15,
-    description: "Montant proposé pour un nouvel adhérent (modifiable fiche par fiche pour un don supérieur)." }
+    description: "Montant proposé pour un nouvel adhérent (modifiable fiche par fiche pour un don supérieur)." },
+  { cle: 'LIEN_AGENDA', libelle: 'Lien vers les agendas Google', type: 'texte', defaut: '',
+    description: "Adresse ouverte par le bouton « Ouvrir les agendas Google » de la rubrique Calendrier (compte Google des Brunants)." }
 ];
 
 var TITRES_PARAMETRES = ['Clé', 'Paramètre', 'Valeur', 'Description'];
@@ -771,6 +781,9 @@ function validerObjet_(table, obj, existants) {
         break;
     }
   });
+  if (table === 'Activites' && !estVide_(obj.heureEnvoi) && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(String(obj.heureEnvoi).trim())) {
+    erreurs.push('« ' + "Heure d'envoi" + ' » : format HH:MM attendu (ex. 09:00).');
+  }
   if (sch.unicite) {
     var doublon = (existants[table] || []).filter(function (x) {
       return x.id !== obj.id && sch.unicite.every(function (k) {
@@ -846,6 +859,11 @@ function ecrireEnregistrement_(ss, ctx, table, brut, origineJournal, actionJourn
   var norm = normaliserEntree_(table, brut, ctx);
   var obj = norm.obj;
   var existants = lireExistants_(ss, table, ctx);
+  // champs tenus par l'outil (ex. « Annonce envoyée le ») : une modification depuis un formulaire ne les efface pas
+  if (obj.id) {
+    var ancien = (existants[table] || []).filter(function (x) { return x.id === obj.id; })[0];
+    if (ancien) sch.champs.forEach(function (ch) { if (ch.serveur && brut[ch.cle] === undefined) obj[ch.cle] = ancien[ch.cle]; });
+  }
   var erreurs = norm.erreurs.concat(reglesMetier_(table, obj, existants, ctx, origineJournal));
   erreurs = erreurs.concat(validerObjet_(table, obj, existants));
   if (erreurs.length) throw new Error(erreurs.join('\n'));

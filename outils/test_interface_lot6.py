@@ -211,7 +211,7 @@ with sync_playwright() as p:
 
     print('\n7 bis. Modèle Modele_import_adherents.xlsx')
     modele = (RACINE / 'Modele_import_adherents.xlsx').read_bytes()
-    for table, onglet, nb in (('Adherents', 'Adhérents', 30), ('Activites', 'Activités', 19)):
+    for table, onglet, nb in (('Adherents', 'Adhérents', 30), ('Activites', 'Activités', 23)):   # lot 8 : + envoi, heure, relance, pièce jointe
         page.select_option('#imp-table', table)
         page.set_input_files('#imp-fichier', files=[{'name': 'Modele_import_adherents.xlsx', 'mimeType': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'buffer': modele}])
         page.wait_for_function("document.getElementById('imp-onglet').options.length === 5")

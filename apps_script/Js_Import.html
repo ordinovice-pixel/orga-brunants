@@ -73,7 +73,7 @@ function impTable() { return document.getElementById('imp-table').value; }
 function impLigneEntetes() { return Math.max(1, Number(document.getElementById('imp-ligne-entetes').value) || 1); }
 function impMode() { return document.querySelector('input[name="imp-mode"]:checked').value; }
 function impChamps(table) {
-  return APP.d.schema.tables[table].champs.filter(function (c) { return c.type !== 'calcule'; });
+  return APP.d.schema.tables[table].champs.filter(function (c) { return c.type !== 'calcule' && !c.serveur; });
 }
 /** Champ obligatoire sans valeur par défaut : une colonne doit lui être associée. */
 function impRequis(c) { return c.requis && c.defaut === undefined && !c.defautParam; }

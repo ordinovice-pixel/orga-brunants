@@ -27,7 +27,7 @@ vm.runInContext('FauxGAS.installer(globalThis)', ctx);
   vm.runInContext(fs.readFileSync(path.join(process.argv[1], 'apps_script', f), 'utf8'), ctx));
 const t = {};
 ['Adherents', 'Activites', 'Prestataires', 'Categories'].forEach(n => {
-  t[n] = vm.runInContext(`SCHEMA.${n}.champs.filter(c => c.type !== 'calcule').map(c => ({ cle: c.cle, titre: c.titre, type: c.type,
+  t[n] = vm.runInContext(`SCHEMA.${n}.champs.filter(c => c.type !== 'calcule' && !c.serveur).map(c => ({ cle: c.cle, titre: c.titre, type: c.type,
     requis: !!c.requis, defaut: c.defaut === undefined ? null : c.defaut, defautParam: c.defautParam || null, valeurs: c.valeurs || null,
     table: c.table || null, min: c.min === undefined ? null : c.min, max: c.max === undefined ? null : c.max }))`, ctx);
 });

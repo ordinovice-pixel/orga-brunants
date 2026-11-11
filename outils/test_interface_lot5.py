@@ -56,9 +56,19 @@ def actif(a, n):
     return not fin or fin >= f'{n}-01-01'
 
 
+def effectif(a, n, auj):
+    # lot 8 : actif aujourd'hui (année en cours ou suivante), au 31/12 (année passée)
+    ref = auj if n >= int(auj[:4]) else f'{n}-12-31'
+    if not a['dateInscription'] or a['dateInscription'] > ref:
+        return False
+    fin = a.get('dateFin') or (a.get('dateDeces') if a.get('deces') else '') or ''
+    return not fin or fin > ref
+
+
 def tableau_de_bord(t, n, auj, cotisation_defaut):
-    adh = [a for a in t['Adherents'] if actif(a, n)]
-    tit = sum(1 for a in adh if a['type'] == 'Titulaire')
+    adh = [a for a in t['Adherents'] if actif(a, n)]          # cotisations : adhérents de l'année
+    eff = [a for a in t['Adherents'] if effectif(a, n, auj)]  # effectif en temps réel (lot 8)
+    tit = sum(1 for a in eff if a['type'] == 'Titulaire')
     nouveaux = sum(1 for a in t['Adherents'] if a['dateInscription'][:4] == str(n))
     dep = [d for d in t['Depenses'] if d['date'][:4] == str(n)]
     rec = [r for r in t['Recettes'] if r['date'][:4] == str(n)]
@@ -95,7 +105,7 @@ def tableau_de_bord(t, n, auj, cotisation_defaut):
     prochaines = sorted([a for a in acts if (a['dateFin'] or a['dateDebut']) >= auj], key=lambda a: a['dateDebut'])
     if not prochaines:
         prochaines = sorted(acts, key=lambda a: a['dateDebut'], reverse=True)
-    return {'effectif': len(adh), 'tit': tit, 'sym': len(adh) - tit, 'nouveaux': nouveaux, 'solde': budget - consomme, 'budget': budget,
+    return {'effectif': len(eff), 'tit': tit, 'sym': len(eff) - tit, 'nouveaux': nouveaux, 'solde': budget - consomme, 'budget': budget,
             'realisees': realisees, 'prevues': len(acts) - annulees, 'restantes': len(acts) - annulees - realisees,
             'mois_r': mois_r, 'mois_d': mois_d, 'cats': {c: v[1] + v[2] for c, v in cats.items() if v[1] + v[2] > 0}, 'act_cat': act_cat,
             'retards': retards, 'total_retards': sum(num(e['montant']) for e in retards), 'depasse': depasse, 'exc': exc,

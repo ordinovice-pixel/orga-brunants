@@ -60,7 +60,7 @@ with sync_playwright() as p:
     verif(options(f + ' [data-champ="categorie"]') == BUDGET7, 'dépense : les 7 catégories de dépenses, dans l\'ordre du document')
     page.select_option(f + ' [data-champ="categorie"]', C7)
     sc = options(f + ' [data-champ="sousCategorie"]')
-    verif([x.split(' ')[0] for x in sc] == ['7.1', '7.2', '7.3', '7.4', '7.5', '7.6', '7.7'], 'sous-catégories 7.1 à 7.7')
+    verif([x.split(' ')[0] for x in sc] == ['7.1', '7.2', '7.3', '7.4', '7.5', '7.6', '7.7', '7.8'], 'sous-catégories 7.1 à 7.8 (7.8 Équipement du club, lot 8)')
     titre = page.get_attribute(f + ' [data-champ="sousCategorie"] option[value="7.3 Communication et information"]', 'title')
     verif(titre and titre.startswith('Le Maillon'), 'descriptif au survol de chaque choix (7.3 : « ' + (titre or '')[:30] + '… »)')
     page.select_option(f + ' [data-champ="sousCategorie"]', '7.4 Gestion des adhérents')
@@ -99,7 +99,7 @@ with sync_playwright() as p:
     print('\n4. Administration → Catégories')
     page.click('.nav-item[data-section="administration"]'); page.wait_for_timeout(300)
     liste = '#liste-categories-table'
-    verif(page.inner_text(liste + ' .liste-compteur strong') == '27', '27 lignes')
+    verif(page.inner_text(liste + ' .liste-compteur strong') == '28', '28 lignes')
     premiere = page.inner_text(liste + ' tbody tr >> nth=0')
     verif('1.1 Séjours 7j. et +' in premiere and 'Transport, hébergement' in premiere, 'triées dans l\'ordre du document, avec la colonne « Ce qu\'elle recouvre »')
     page.fill(liste + ' .liste-recherche', '2.3 Randonnées'); page.wait_for_timeout(150)

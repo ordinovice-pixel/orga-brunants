@@ -95,7 +95,7 @@ with sync_playwright() as p:
     oui(); page.wait_for_timeout(150); oui(); fin()
     t2 = page.evaluate('APP.d.tables')
     verif(len(t2['Adherents']) == 30 and next(a for a in t2['Adherents'] if a['id'] == 'ADH-0003') == a3, 'adhérents réels identiques après la réinitialisation')
-    verif(len(t2['Inscriptions']) == 0 and len(t2['Activites']) == 15 and len(t2['Categories']) == 27, 'activités et catégories rechargées, aucune inscription fictive')
+    verif(len(t2['Inscriptions']) == 0 and len(t2['Activites']) == 15 and len(t2['Categories']) == 28, 'activités et catégories rechargées, aucune inscription fictive')
     verif('adhérents réels ont été conservés' in page.locator('.notification').last.inner_text(), 'message de fin')
 
     verif(not erreurs, 'aucune erreur JavaScript' + (' : ' + ' | '.join(erreurs[:3]) if erreurs else ''))

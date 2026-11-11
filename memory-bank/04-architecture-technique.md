@@ -1,6 +1,6 @@
 # 04 — Architecture technique
 
-Mise à jour : 02/11/2026
+Mise à jour : 11/11/2026
 
 ## Vue d'ensemble
 
@@ -28,7 +28,7 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 | Onglet | Contenu | Remarques |
 |---|---|---|
 | `Adherents` | Fiche complète (ID ADH-xxxx, type, adresse, région calculée, contacts, cotisation, Facebook, Maillon, conjoint, décès, désinscription…) | Clé commune à toutes les tables |
-| `Activites` | ID ACT-AAAA-xxx, catégorie, dates, prix par personne, participation, nombre d'échéances (1 à 12), notification | |
+| `Activites` | ID ACT-AAAA-xxx, catégorie, dates, descriptif (= texte du mail), budget prévu global, coût pour l'adhérent, coût réel pour l'association, participation (automatique), nombre d'échéances (1 à 12), notification ; lot 8 : envoi programmé le / heure, relance programmée le, pièce jointe, annonce envoyée le, relance envoyée le, date initiale (avant report) | Les 3 derniers champs sont tenus par l'outil (`serveur: true`), jamais effacés par un formulaire |
 | `Inscriptions` | Lien activité ↔ adhérent, statut, montant dû | |
 | `Echeances` | Une ligne par échéance ; Payé, date, ID recette générée, remboursé, ID dépense générée | Dates prévues réparties jusqu'à la veille de l'activité |
 | `Recettes` | ID REC-AAAA-xxxx ; budgété / hors budget ; origine (manuelle / automatique) ; mode de paiement, justificatif, commentaire | |
@@ -37,7 +37,7 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 | `Budgets` | Année, catégorie, budget prévisionnel | |
 | `Prestataires` | ID PRE-xxx, coordonnées, début de relation | Entrée « Autre » permanente |
 | `MobilHome` | Adhérent, année, semaine, **camping**, coût, aide, part payée | Plafond 2 × 60 € par titulaire et par an |
-| `Parametres` | Mode entraînement, e-mail de test, aide mobil-home, départements IDF, nombre de sauvegardes (24), adresse de liste de diffusion (facultative) | |
+| `Parametres` | Mode entraînement, e-mail de test, aide mobil-home, départements IDF, nombre de sauvegardes (24), adresse de liste de diffusion (facultative), lien vers les agendas Google (LIEN_AGENDA) | |
 | `Journal` | Date, utilisateur, action, table, ID, résumé | Toutes les écritures et automatisations |
 
 **Les catégories du bureau** (DEC-087) : 1. Séjours et villégiatures … 7. Fonctionnement association (dépenses et recettes liées), + 8. Subvention et Adhésions (recettes seulement : 8.1 Subvention, 8.2 Adhésion, 8.3 Dons).
@@ -53,6 +53,9 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 | Création d'une activité avec notification | E-mail aux adhérents (quota ≈ 100/jour en compte gratuit ; liste de diffusion possible) |
 | Bouton fiche d'inscription | Google Doc + PDF pré-remplis dans `Fiches_inscription/` |
 | 1er du mois, la nuit | Sauvegarde complète + .xlsx, 24 conservées (DEC-088) |
+| Tous les quarts d'heure (`envoisProgrammes`) | Annonces programmées arrivées à échéance, puis relances (DEC-091, 093) ; échec noté « Échec … » dans la fiche |
+| Enregistrement d'une activité « Ouvert aux inscriptions » sans date d'envoi | Annonce envoyée aussitôt (descriptif seul + pièce jointe, adhérents en Cci) |
+| Bouton « Reporter » | Nouvelle date, échéances non payées décalées, date initiale gardée (DEC-096) |
 | Assistant d'import (ajouter / remplacer) | Sauvegarde avant écriture ; « Remplacer » vide aussi les tables dépendantes ; import d'adhérents → outil marqué « adhérents réels » (DEC-084, 089) |
 | Restauration | Sauvegarde de l'état actuel, puis recopie de toutes les tables (DEC-085) |
 | Toute écriture | Ligne dans `Journal` |

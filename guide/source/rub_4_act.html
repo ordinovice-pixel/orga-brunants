@@ -69,17 +69,17 @@
     </article>
 
     <figure class="capture"><img src="captures/act-couts.webp" alt="Tableau Coût par activité"></figure>
-    <article class="fiche" id="act-couts" data-mots="cout par activite cout total prix par personne part asso recouvrement payees">
+    <article class="fiche" id="act-couts" data-mots="cout par activite cout total prix par personne cout pour l adherent part asso recouvrement payees">
       <h4>Coût par activité</h4>
       <dl class="grille">
-        <dt>Ce que ça montre</dt><dd>Une ligne par activité de l'année : catégorie, inscrits / places, coût total, prix par personne, participation de l'association, recouvrement.</dd>
+        <dt>Ce que ça montre</dt><dd>Une ligne par activité de l'année : catégorie, inscrits / places, coût total, coût pour l'adhérent par personne, participation de l'association, recouvrement.</dd>
         <dt>Comment c'est calculé</dt><dd>
           <ul class="serre">
-            <li><strong>Coût total</strong> = <span class="formule">coût réel par personne × nombre d'inscrits</span> ;</li>
+            <li><strong>Coût total</strong> = <span class="formule">coût réel pour l'association par personne × nombre d'inscrits</span> ;</li>
             <li><strong>Part. asso</strong> = somme, pour chaque inscrit, de <span class="formule">coût réel − montant dû</span> (et le % du coût total) ;</li>
             <li><strong>Recouvrement</strong> = échéances payées / échéances prévues des inscrits : <span class="puce p-sai">vert</span> si tout est payé, <span class="puce p-lis">orange</span> sinon, « Gratuit » sans paiement.</li>
           </ul>
-          <span class="exemple">Ex. : sortie au coût réel de 60 €, prix 45 €, 20 inscrits → coût total 1 200 €, part asso 300 € (25 %).</span></dd>
+          <span class="exemple">Ex. : sortie au coût réel de 60 €, coût pour l'adhérent 45 €, 20 inscrits → coût total 1 200 €, part asso 300 € (25 %).</span></dd>
         <dt>À quoi ça sert</dt><dd>Préparer le bilan financier de chaque activité.</dd>
       </dl>
     </article>
@@ -89,35 +89,38 @@
   <div class="zone sai">
     <h3 class="zone-titre" id="act-saisie">Saisie</h3>
 
-    <article class="fiche" id="act-fiche" data-mots="fiche activite creer nouvelle activite sortie sejour statut categorie organisateur places prix cout reel participation echeances notification">
+    <article class="fiche" id="act-fiche" data-mots="fiche activite creer nouvelle activite sortie sejour statut categorie organisateur places prix cout pour l adherent cout reel budget prevu global participation echeances notification annonce descriptif">
       <h4>La fiche activité <span class="ou">créer ou modifier</span></h4>
       <figure class="capture"><img src="captures/act-fiche.webp" alt="Formulaire de la fiche activité"></figure>
       <dl class="grille">
-        <dt>Obligatoires</dt><dd>Intitulé, Catégorie (1 à 7), Date de début.</dd>
+        <dt>Obligatoires</dt><dd>Intitulé, Catégorie (1 à 7), Date de début. Et le <strong>Descriptif</strong> si l'activité est « Ouvert aux inscriptions » avec l'annonce par mail cochée.</dd>
         <dt>Les autres champs</dt><dd>
           <ul class="serre">
             <li><strong>Statut</strong> : En préparation (par défaut), Ouvert aux inscriptions, Complet, Terminé, Annulé ;</li>
             <li><strong>Sous-catégorie</strong>, avec l'encadré « Ce qu'elle recouvre » ;</li>
             <li><strong>Organisateur</strong> : un adhérent actif, à choisir dans la liste ;</li>
-            <li><strong>Date de fin</strong> (si plusieurs jours), <strong>Lieu</strong>, <strong>Description</strong> ;</li>
-            <li><strong>Places max</strong> : au-delà, l'inscription est refusée ; <strong>Budget prévu</strong> ;</li>
+            <li><strong>Date de fin</strong> (si plusieurs jours), <strong>Lieu</strong> ;</li>
+            <li><strong>Descriptif — texte du mail envoyé aux adhérents</strong> : c'est le <em>seul</em> contenu du mail d'annonce (voir <a href="#act-notification">l'annonce par mail</a>) ;</li>
+            <li><strong>Places max</strong> : au-delà, l'inscription est refusée ; <strong>Budget prévu global</strong> : le budget de toute l'activité <span class="exemple">(ex. 20 places × 60 € = 1 200 €)</span> ;</li>
             <li><strong>Nombre d'échéances</strong> : paiement en 1 à 12 fois ; <strong>Dates des échéances</strong> (une case par échéance, voir ci-dessous) ;</li>
-            <li><strong>Prix par personne</strong> (ce que paie l'adhérent) et <strong>Coût réel par personne</strong> (ce que coûte réellement l'activité) ;</li>
-            <li><strong>Notification par mail</strong> (cochée par défaut) : annonce envoyée aux adhérents <em>à la création</em> de l'activité.</li>
+            <li><strong>Coût pour l'adhérent</strong> (ce que la personne paie réellement) et <strong>Coût réel pour l'association, par personne</strong> (ce que coûte réellement l'activité) ;</li>
+            <li><strong>Annoncer l'activité par mail aux adhérents</strong> (cochée par défaut), avec <strong>Envoi programmé le … à …</strong>, <strong>Relance unique le</strong> et <strong>Pièce jointe</strong> : voir <a href="#act-notification">l'annonce par mail</a>.</li>
           </ul></dd>
-        <dt>Calculé</dt><dd><strong>Participation de l'association / pers.</strong> = <span class="formule">coût réel − prix</span>, en € et en %. <span class="exemple">Ex. : coût 60 €, prix 45 € → 15 € soit 25 %.</span></dd>
+        <dt>Calculé</dt><dd><strong>Participation de l'association par personne (automatique)</strong> = <span class="formule">coût réel pour l'association − coût pour l'adhérent</span>, en € et en %. <span class="exemple">Ex. : coût réel 60 €, coût pour l'adhérent 45 € → 15 € soit 25 %.</span></dd>
         <dt>Dates des échéances</dt><dd>Facultatives. Une case laissée vide est calculée par l'outil : 1re échéance le jour de l'inscription, dernière la veille de l'activité, les autres réparties régulièrement entre les deux. Une date peut tomber <strong>après</strong> l'activité. Les dates saisies apparaissent dans le <a href="#cal-grille">calendrier</a>.</dd>
-        <dt>Contrôles</dt><dd>Date de fin postérieure au début ; organisateur choisi dans la liste.</dd>
+        <dt>Contrôles</dt><dd>Date de fin postérieure au début ; organisateur choisi dans la liste ; relance après l'envoi ; heure au format HH:MM.</dd>
+        <dt>Après la création</dt><dd>L'activité s'ouvre aussitôt dans <a href="#act-selection">« Sélectionner une activité existante »</a>, où se trouve le bouton <span class="bouton">🖨 Générer la fiche d'inscription</span>. Une activité de l'année suivante (programme de l'année prochaine) fait passer l'année affichée sur cette année-là.</dd>
       </dl>
-      <div class="encadre attention"><strong>Changer le prix ou le nombre d'échéances après des inscriptions</strong>Les échéances déjà créées ne changent pas : le nouveau prix s'applique aux inscriptions suivantes. Pour décaler les <em>dates</em>, cochez « Appliquer aussi ces dates aux échéances non payées des inscrits actuels » (case visible en modification).</div>
+      <div class="encadre attention"><strong>Changer le prix ou le nombre d'échéances après des inscriptions</strong>Les échéances déjà créées ne changent pas : le nouveau coût pour l'adhérent s'applique aux inscriptions suivantes. Pour décaler les <em>dates</em>, cochez « Appliquer aussi ces dates aux échéances non payées des inscrits actuels » (case visible en modification).</div>
     </article>
 
-    <article class="fiche" id="act-selection" data-mots="activite selectionnee consulter resume inscrits encaisse reste du modifier la fiche boutons">
+    <article class="fiche" id="act-selection" data-mots="activite selectionnee consulter resume inscrits encaisse reste du modifier la fiche boutons reporter historique annonce envoyee">
       <h4>Sélectionner une activité existante</h4>
       <figure class="capture"><img src="captures/act-selection.webp" alt="Panneau de l'activité sélectionnée avec inscription et suivi des paiements"></figure>
       <dl class="grille">
-        <dt>Ce qu'on y trouve</dt><dd>La liste déroulante en haut à droite choisit l'activité (par défaut la dernière enregistrée). Dessous : statut, dates, lieu, catégorie, organisateur, puis quatre chiffres : <strong>Inscrits</strong> (et places restantes), <strong>Encaissé</strong>, <strong>Reste dû</strong>, <strong>Prix · part asso / pers.</strong></dd>
-        <dt>Boutons</dt><dd><span class="bouton">✎ Modifier la fiche</span> · <span class="bouton">🖨 Générer la fiche d'inscription</span> · <span class="bouton">✉️ Envoyer la notification</span>.</dd>
+        <dt>Ce qu'on y trouve</dt><dd>La liste déroulante en haut à droite choisit l'activité (par défaut la dernière enregistrée). Dessous : statut, dates, lieu, catégorie, organisateur, puis quatre chiffres : <strong>Inscrits</strong> (et places restantes), <strong>Encaissé</strong>, <strong>Reste dû</strong>, <strong>Coût adhérent · part asso / pers.</strong> Dessous, l'état de l'annonce (« Annonce envoyée le … », « programmée le … » ou « En préparation : aucun mail envoyé ») avec le lien vers la pièce jointe, et « Reportée : date initiale le … » après un report.</dd>
+        <dt>Boutons</dt><dd><span class="bouton">✎ Modifier la fiche</span> · <span class="bouton">🖨 Générer la fiche d'inscription</span> · <span class="bouton">✉️ Envoyer l'annonce maintenant</span> (grisé pour une activité « En préparation ») · <span class="bouton">📅 Reporter à une autre date</span> (voir le <a href="#tuto-reporter">tuto</a>).</dd>
+        <dt>Recettes et dépenses par année</dt><dd>Quand une activité a des recettes ou des dépenses payées une autre année que celle de l'activité (ski de janvier payé en partie l'année d'avant, sortie reportée…), un petit tableau les rappelle <strong>pour information</strong> : recettes, dépenses et solde, année par année. Chaque somme reste dans le budget de l'année où elle a été payée.</dd>
         <dt>Raccourcis</dt><dd>Un clic sur le nom d'une activité dans la liste, le calendrier ou le tableau de bord ouvre directement ce panneau.</dd>
       </dl>
     </article>
@@ -125,7 +128,7 @@
     <article class="fiche" id="act-inscrire" data-mots="inscrire membre adherent activite montant du tarif reduit gratuit complet">
       <h4>Inscrire un membre</h4>
       <dl class="grille">
-        <dt>Ce qu'on peut faire</dt><dd>Taper le nom d'un adhérent actif, vérifier le <strong>montant dû</strong> (le prix par personne, modifiable : tarif réduit, 0 pour gratuit), puis <span class="bouton plein">Inscrire</span>.</dd>
+        <dt>Ce qu'on peut faire</dt><dd>Taper le nom d'un adhérent actif, vérifier le <strong>montant dû</strong> (le coût pour l'adhérent, modifiable : tarif réduit, 0 pour gratuit), puis <span class="bouton plein">Inscrire</span>.</dd>
         <dt>Refusé si</dt><dd>l'activité est complète ou annulée, la personne est déjà inscrite, ou sa fiche est dans les archives (la réinscrire d'abord).</dd>
       </dl>
       <div class="encadre auto"><strong>Ce que l'outil fait tout seul</strong>Il crée une <strong style="display:inline">case de paiement par échéance</strong>. Le montant dû est partagé à parts égales, la dernière échéance absorbe les centimes (100 € en 3 fois = 33,33 + 33,33 + 33,34 €).</div>
@@ -160,18 +163,30 @@
       <h4>Générer la fiche d'inscription</h4>
       <dl class="grille">
         <dt>Ce que ça produit</dt><dd>Un <strong>Google Doc</strong> et un <strong>PDF</strong> (A4 paysage, logo) rangés dans le dossier Drive <em>Outil_Brunants/Fiches_inscription</em>. Les liens s'affichent sous les boutons.</dd>
-        <dt>Contenu</dt><dd>Descriptif, dates, lieu, organisateur et son téléphone, nombre de places, budget prévu, participation demandée par personne (et en combien de fois), somme subventionnée par personne ; puis un tableau N°, Nom, Prénom, E-mail, Téléphone et, pour chaque échéance, « Payé ☑/☐ » et sa date.</dd>
-        <dt>Bon à savoir</dt><dd>Le tableau est pré-rempli avec les inscrits du moment et compte autant de lignes que de places : les lignes vides servent aux inscriptions sur place. Régénérez-la après de nouvelles inscriptions.</dd>
+        <dt>Contenu</dt><dd>Descriptif, dates, lieu, organisateur et son téléphone (écrit « 06 12 34 56 78 »), nombre de places, budget prévu global, coût pour l'adhérent (et en combien de fois), participation de l'association par personne ; puis un tableau N°, Nom, Prénom, E-mail, Téléphone et, pour chaque échéance, « Payé ☑/☐ » et sa date.</dd>
+        <dt>Bon à savoir</dt><dd>Disponible <strong>dès la création</strong> de l'activité, même « En préparation ». Le Google Doc est modifiable : l'organisateur peut y noter les noms puis le renvoyer ; on sélectionne ensuite les inscrits dans l'outil, sans ressaisir leurs coordonnées. Le tableau est pré-rempli avec les inscrits du moment et compte autant de lignes que de places. Régénérez-la après de nouvelles inscriptions.</dd>
       </dl>
     </article>
 
-    <article class="fiche" id="act-notification" data-mots="notification mail email annonce envoyer adherents liste de diffusion quota">
-      <h4>Envoyer la notification par mail</h4>
+    <article class="fiche" id="act-notification" data-mots="notification mail email annonce envoyer adherents programmer envoi programme date heure relance rappel piece jointe plaquette cci copie cachee liste de diffusion quota">
+      <h4>L'annonce par mail <span class="ou">envoi, programmation, relance</span></h4>
+      <figure class="capture"><img src="captures/act-annonce.webp" alt="Bloc Annoncer l'activité par mail : date et heure d'envoi, relance, pièce jointe"></figure>
       <dl class="grille">
-        <dt>Ce que ça fait</dt><dd>Envoie l'annonce de l'activité (nom, description, dates, lieu, prix, paiement en N fois, nombre de places) aux adhérents actifs qui ont un e-mail, sauf ceux qui ont coché « Ne plus rien envoyer ». Si une liste de diffusion est paramétrée, un seul message part vers elle.</dd>
-        <dt>Quand</dt><dd>Automatiquement à la création si la case « Notification par mail » est cochée, ou à tout moment avec le bouton <span class="bouton">✉️ Envoyer la notification</span> (après confirmation).</dd>
+        <dt>Le contenu du mail</dt><dd>Sujet = <strong>le nom de l'activité</strong>. Corps = <strong>uniquement le descriptif</strong> rédigé dans la fiche (retours à la ligne gardés) : ni date, ni prix, ni nombre de places ne sont ajoutés. Avec la <strong>pièce jointe</strong> éventuelle (fiche ou plaquette).</dd>
+        <dt>Quand il part</dt><dd>
+          <ul class="serre">
+            <li><strong>En préparation</strong> : <strong>aucun mail</strong>, jamais ;</li>
+            <li><strong>Ouvert aux inscriptions</strong>, sans date d'envoi : à l'<strong>enregistrement</strong> ;</li>
+            <li><strong>Ouvert aux inscriptions</strong>, avec une <strong>date et une heure d'envoi</strong> : à ce moment-là (l'outil vérifie tous les quarts d'heure ; une date déjà passée part tout de suite) ;</li>
+            <li>une seule fois : modifier la fiche ensuite ne renvoie rien. Pour renvoyer : <span class="bouton">✉️ Envoyer l'annonce maintenant</span>.</li>
+          </ul></dd>
+        <dt>La relance</dt><dd><strong>Une seule</strong>, à la date « Relance unique le » (proposée 10 jours après l'envoi), à la même heure, aux adhérents <strong>pas encore inscrits</strong>. Sujet « Rappel : nom de l'activité ». Pas de relance si l'activité n'est plus « Ouvert aux inscriptions » (complète, annulée…) ou déjà passée. Date vide = pas de relance.</dd>
+        <dt>La pièce jointe</dt><dd><span class="bouton">📎 Choisir sur le PC</span> : le fichier (10 Mo au plus) est rangé sur le Drive, dossier <em>Outil_Brunants/Pieces_jointes</em>, et son lien s'inscrit dans la fiche. On peut aussi coller le lien d'un fichier déjà sur le Drive des Brunants.</dd>
+        <dt>Destinataires</dt><dd>Adhérents actifs qui ont un e-mail, sauf « Ne plus rien envoyer ». Ils sont en <strong>copie cachée (Cci)</strong> : personne ne voit les adresses des autres. Le champ « À » est le compte de l'association, qui garde le mail dans ses « Messages envoyés » avec la liste des destinataires en Cci : c'est la preuve de l'envoi. Si une liste de diffusion est paramétrée, un seul message part vers elle.</dd>
+        <dt>Suivi</dt><dd>Sous les champs, une ligne dit ce qui va se passer (« aucun mail », « partira à l'enregistrement », « programmée le … »), puis « Annonce envoyée le … — N destinataire(s) ». Un échec (pièce jointe introuvable, quota atteint…) est noté « Échec … » et au journal ; il n'y a pas de nouvel essai automatique.</dd>
       </dl>
-      <div class="encadre info"><strong>En mode entraînement</strong>Un seul message part, vers l'adresse de test ; il indique en tête la liste des destinataires qui l'auraient reçu.</div>
+      <div class="encadre info"><strong>En mode entraînement</strong>Un seul message part, vers l'adresse de test ; un bandeau en tête rappelle comment il partirait en mode réel (« À » = le compte de l'association, adhérents en Cci) et liste les destinataires.</div>
+      <div class="encadre attention"><strong>Quota d'envoi</strong>Un compte Gmail gratuit envoie à environ 100 destinataires par jour : tant que la liste de diffusion n'est pas en place, une annonce à tous les adhérents peut être refusée en mode réel.</div>
     </article>
 
     <article class="fiche" id="act-mh" data-mots="mobil-home mobil home location louer camping semaine aide 60 euros titulaire plafond 2 aides part adherent">
@@ -199,7 +214,7 @@
       <h4>Liste des activités</h4>
       <figure class="capture"><img src="captures/act-liste.webp" alt="Liste des activités"></figure>
       <dl class="grille">
-        <dt>Ce qu'elle affiche</dt><dd>N°, Activité, Catégorie, Début, Lieu, Inscrits (/ places), Prix / pers., Statut : <span class="puce p-base">En préparation</span> <span class="puce p-sai">Ouvert aux inscriptions</span> <span class="puce p-lis">Complet</span> <span class="puce p-ind">Terminé</span> <span class="puce p-tuto">Annulé</span>.</dd>
+        <dt>Ce qu'elle affiche</dt><dd>N°, Activité, Catégorie, Début, Lieu, Inscrits (/ places), Coût adhérent, Statut : <span class="puce p-base">En préparation</span> <span class="puce p-sai">Ouvert aux inscriptions</span> <span class="puce p-lis">Complet</span> <span class="puce p-ind">Terminé</span> <span class="puce p-tuto">Annulé</span>.</dd>
         <dt>Critères</dt><dd>Activités dont la date de début est dans l'année choisie, les plus récentes en premier. Filtres Catégorie et Statut.</dd>
         <dt>Boutons</dt><dd><span class="bouton plein">+ Nouvelle activité</span> · clic sur le nom → <a href="#act-selection">activité sélectionnée</a> · ✎ · 🗑 · Exporter en CSV.</dd>
       </dl>
@@ -230,19 +245,32 @@
 
     <div class="tuto" id="tuto-activite" data-mots="creer activite sortie sejour nouvelle activite echeances 3 fois">
       <h4>Créer une sortie payable en 3 fois <span class="duree">3 min</span></h4>
-      <p class="objectif">Exemple : « Sortie exercice » le 05/12/2026, 20 places, prix 45 €, coût réel 60 €.</p>
+      <p class="objectif">Exemple : « Sortie exercice » le 05/12/2026, 20 places, coût pour l'adhérent 45 €, coût réel 60 €.</p>
       <ol class="etapes">
         <li>Cliquez sur <span class="bouton plein">+ Nouvelle activité</span> (au-dessus de la liste des activités). Saisissez l'intitulé et le statut <strong>Ouvert aux inscriptions</strong>.</li>
         <li>Choisissez la catégorie <strong>2. Sorties et spectacles</strong> puis la sous-catégorie <strong>2.2</strong> ; lisez l'encadré « Ce qu'elle recouvre ».</li>
-        <li>Saisissez la date de début, le lieu et <strong>20</strong> places.</li>
+        <li>Saisissez la date de début, le lieu, le <strong>descriptif</strong> (c'est le texte du mail aux adhérents) et <strong>20</strong> places.</li>
         <li>Choisissez <strong>3 fois</strong> dans « Nombre d'échéances » : trois cases date apparaissent.</li>
         <li>Facultatif : saisissez les dates des échéances (sinon l'outil les calcule).</li>
-        <li>Saisissez le prix <strong>45</strong> et le coût réel <strong>60</strong> : la participation de l'association s'affiche (15 € · 25 %).</li>
-        <li>Pour un essai, <strong>décochez</strong> la notification par mail.</li>
+        <li>Saisissez le coût pour l'adhérent <strong>45</strong> et le coût réel pour l'association <strong>60</strong> : la participation de l'association s'affiche (15 € · 25 %).</li>
+        <li>Pour un essai, <strong>décochez</strong> « Annoncer l'activité par mail aux adhérents ».</li>
         <li><span class="bouton plein">Enregistrer l'activité</span>.</li>
       </ol>
       <figure class="capture"><img src="captures/tuto-activite-fiche.webp" alt="Fiche activité remplie avec les étapes numérotées"></figure>
-      <div class="resultat"><strong>Résultat :</strong> l'activité s'ouvre dans « Sélectionner une activité existante », apparaît dans la liste et au calendrier le 5 décembre, avec ses échéances.</div>
+      <div class="resultat"><strong>Résultat :</strong> l'activité s'ouvre dans « Sélectionner une activité existante » (le bouton « Générer la fiche d'inscription » y est), apparaît dans la liste et au calendrier le 5 décembre, avec ses échéances.</div>
+    </div>
+
+    <div class="tuto" id="tuto-annonce" data-mots="programmer annonce mail envoi programme date heure relance piece jointe plaquette preparer programme annee suivante">
+      <h4>Préparer une activité et programmer son annonce <span class="duree">3 min</span></h4>
+      <p class="objectif">Exemple : préparer dès maintenant la semaine de ski, et faire partir l'annonce un matin, avec la plaquette, puis une relance.</p>
+      <ol class="etapes">
+        <li>Créez l'activité au statut <strong>En préparation</strong>, avec son <strong>descriptif</strong> (le texte du mail) : aucun mail ne part.</li>
+        <li>Dans « Annoncer l'activité par mail », choisissez <strong>Envoi programmé le</strong> et l'<strong>heure</strong> (9 h proposée) ; la <strong>relance</strong> se place 10 jours plus tard (modifiable, ou à vider pour ne pas relancer).</li>
+        <li>Cliquez sur <span class="bouton">📎 Choisir sur le PC</span> et choisissez la plaquette.</li>
+        <li>Quand tout est prêt, passez le statut à <strong>Ouvert aux inscriptions</strong> et enregistrez.</li>
+      </ol>
+      <div class="resultat"><strong>Résultat :</strong> la ligne d'état indique « Annonce programmée le … à … ». Le mail part à cette heure-là (dans le quart d'heure), avec la plaquette, aux adhérents en copie cachée ; la relance part à sa date, aux seuls non-inscrits. Le résumé de l'activité affiche ensuite « Annonce envoyée le … ».</div>
+      <div class="encadre astuce">Sans date d'envoi, l'annonce part dès que l'activité est enregistrée « Ouvert aux inscriptions ».</div>
     </div>
 
     <div class="tuto" id="tuto-inscrire" data-mots="inscrire quelqu un activite inscription participant cases de paiement">
@@ -319,7 +347,20 @@
         <li>Mettez le statut <strong>Annulé</strong> et enregistrez : l'activité est barrée au calendrier, sortie des graphiques, et plus personne ne peut s'y inscrire.</li>
         <li>Dans le suivi des paiements, <strong>remboursez</strong> (↩) chaque échéance déjà payée, puis désinscrivez les participants si vous le souhaitez.</li>
       </ol>
-      <div class="encadre info">Ne supprimez pas l'activité : la suppression est refusée dès qu'il existe des inscriptions ou des paiements, et le statut « Annulé » garde l'historique.</div>
+      <div class="encadre info">Ne supprimez pas l'activité : la suppression est refusée dès qu'il existe des inscriptions ou des paiements, et le statut « Annulé » garde l'historique. Une activité annulée peut être remise « En préparation », ou <a href="#tuto-reporter">reportée</a>.</div>
+    </div>
+
+    <div class="tuto" id="tuto-reporter" data-mots="reporter activite report changer date annee suivante grand rex decaler">
+      <h4>Reporter une activité à une autre date <span class="duree">1 min</span></h4>
+      <p class="objectif">Exemple : une sortie reportée au 4 février de l'année suivante.</p>
+      <ol class="etapes">
+        <li>Choisissez l'activité dans « Sélectionner une activité existante » et cliquez sur <span class="bouton">📅 Reporter à une autre date</span>.</li>
+        <li>Saisissez la <strong>nouvelle date de début</strong> (un an plus tard est proposé) ; laissez cochée « Décaler aussi les échéances non payées des inscrits ».</li>
+        <li>Cliquez sur <span class="bouton plein">Reporter</span>.</li>
+      </ol>
+      <figure class="capture"><img src="captures/tuto-reporter.webp" alt="Fenêtre Reporter une activité"></figure>
+      <div class="resultat"><strong>Résultat :</strong> la même activité (même numéro, mêmes inscrits, mêmes paiements) passe à la nouvelle date ; la date de fin et les échéances non payées sont décalées d'autant ; la fiche indique « Reportée : date initiale le … ». Si la nouvelle date est l'année suivante, l'année affichée change.</div>
+      <div class="encadre info"><strong>Et le budget ?</strong>Ce qui a déjà été payé reste dans le budget de l'année où il a été payé ; le reste sera compté l'année du paiement. La fiche de l'activité rappelle, pour information, les recettes, dépenses et le solde de chaque année. Une activité annulée qu'on reporte repasse « En préparation ».</div>
     </div>
   </div>
   <p class="haut"><a href="#accueil">↑ Retour à l'accueil</a></p>

@@ -85,6 +85,15 @@ function lienJustificatif(j) {
   return ' <span class="texte-justif" title="Justificatif">&#128206; ' + echapper(j) + '</span>';
 }
 
+/** Téléphone lisible : « 0632455489 » → « 06 32 45 54 89 » ; « +33632455489 » → « +33 6 32 45 54 89 » ; autre format inchangé. */
+function fmtTel(t) {
+  var brut = String(t || '').trim();
+  var c = brut.replace(/[\s.\-()]/g, '');
+  if (/^0\d{9}$/.test(c)) return c.replace(/(\d{2})(?=\d)/g, '$1 ');
+  if (/^\+33\d{9}$/.test(c)) return '+33 ' + c.slice(3, 4) + ' ' + c.slice(4).replace(/(\d{2})(?=\d)/g, '$1 ');
+  return brut;
+}
+
 /* Petits utilitaires de dates (côté navigateur) */
 function isoVersDateClient(iso) { return new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)), 12); }
 function ajouterJoursClient(iso, n) {
@@ -141,6 +150,18 @@ function texteChamp(v, type) {
 function anneeDe(iso) { return iso ? Number(String(iso).slice(0, 4)) : null; }
 
 var ANNEE = {
+  /**
+   * Effectif en temps réel (lot 8, CR du 10/11/2026) : adhérents actifs AUJOURD'HUI pour l'année en cours
+   * (un décès ou une désinscription les retire tout de suite), actifs au 31/12 pour une année passée.
+   * Sert aux chiffres d'effectif et à la liste des adhérents ; les sortants sont dans les Archives.
+   */
+  effectif: function (a, N) {
+    var auj = APP.d.aujourdhui;
+    var jour = N < anneeDe(auj) ? N + '-12-31' : auj;
+    if (!a.dateInscription || a.dateInscription > jour) return false;
+    var fin = ANNEE.finAdhesion(a);
+    return !fin || fin > jour;
+  },
   /** Adhérent actif à un moment de N : inscrit au plus tard le 31/12/N, fin au plus tôt le 01/01/N. */
   adherent: function (a, N) {
     if (!a.dateInscription || a.dateInscription > N + '-12-31') return false;
@@ -277,7 +298,7 @@ function majEntete() {
 
 function majBadgeNav() {
   var b = document.getElementById('badge-adherents');
-  var actifs = T('Adherents').filter(function (a) { return ANNEE.adherent(a, APP.annee); });
+  var actifs = T('Adherents').filter(function (a) { return ANNEE.effectif(a, APP.annee); });
   var tit = actifs.filter(function (a) { return a.type === 'Titulaire'; }).length;
   b.textContent = tit + '/' + (actifs.length - tit);
   b.title = 'Titulaires / sympathisants ' + APP.annee;
@@ -285,6 +306,14 @@ function majBadgeNav() {
 }
 
 /** Redessine toutes les rubriques (après chargement, enregistrement ou changement d'année). */
+/** Change l'année affichée depuis le code (ex. activité créée pour l'année suivante). */
+function changerAnnee(N) {
+  if (N === APP.annee) return;
+  APP.annee = N;
+  document.getElementById('annee-select').value = String(N);
+  rendreTout();
+}
+
 function rendreTout() {
   majTitresAnnee();
   majBadgeNav();
@@ -1195,6 +1224,7 @@ function demarrer() {
     rendreTout();
     notifier('Affichage de l\'année ' + APP.annee + '.', 'info');
   });
+
   document.getElementById('btn-actualiser').addEventListener('click', function () { chargerDonnees(true); });
   document.getElementById('btn-sauvegarder').addEventListener('click', sauvegarderMaintenant);
   Object.keys(RUBRIQUES).forEach(function (id) { if (RUBRIQUES[id].init) RUBRIQUES[id].init(); });

@@ -1,4 +1,4 @@
-# Guide d'utilisation de l'outil « Les Brunants » — lot 6c
+# Guide d'utilisation de l'outil « Les Brunants » — lot 8
 
 `Guide_utilisation_Brunants.html` est un fichier **autonome** (images, styles et script intégrés, environ 3 Mo). Il s'ouvre dans n'importe quel navigateur, même sans connexion internet, sur ordinateur comme sur téléphone, et s'imprime proprement (une rubrique par page).
 
@@ -8,9 +8,9 @@
 - **Les bases** : écran, année, zones, listes, formulaires, messages, numéros, Actualiser, Sauvegarder, mode entraînement.
 - **Une partie par rubrique** : Tableau de bord, Adhérents, Budget & Compta, Activités, Prestataires, Calendrier, rubriques à venir, Administration (partie bureau seulement).
   - Chaque partie reprend les zones de l'outil : **Indicateurs** (bleu), **Saisie** (vert), **Listes** (jaune), puis **Tutos** (orange).
-- **16 tutos illustrés**, dont les 10 exercices de la Prise en main.
-- **Glossaire** de 39 termes.
-- **68 captures**, toutes prises avec les **données fictives** de l'aperçu local (DEC-062).
+- **18 tutos illustrés**, dont les 10 exercices de la Prise en main (lot 8 : programmer une annonce, reporter une activité).
+- **Glossaire** de 44 termes.
+- **71 captures**, toutes prises avec les **données fictives** de l'aperçu local (DEC-062).
 
 ## Lien direct vers un endroit du guide (futur bouton « ? »)
 

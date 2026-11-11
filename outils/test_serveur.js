@@ -48,10 +48,10 @@ verif(racine.nom === 'Outil_Brunants', 'dossier Outil_Brunants créé');
 verif(G('DriveApp.getFolderById(FauxGAS.proprietes.ID_SAUVEGARDES)').nom === 'Sauvegardes', 'sous-dossier Sauvegardes');
 verif(G('DriveApp.getFolderById(FauxGAS.proprietes.ID_FICHES)').nom === 'Fiches_inscription', 'sous-dossier Fiches_inscription');
 verif(G('DriveApp.getFileById(FauxGAS.classeurLie.id)').parents[0] === props.ID_DOSSIER, 'classeur rangé dans Outil_Brunants');
-verif(G('FauxGAS.declencheurs').length === 1 && G('FauxGAS.declencheurs')[0].fn === 'sauvegardeMensuelle', 'déclencheur mensuel installé');
+verif(G('FauxGAS.declencheurs').length === 2 && G('FauxGAS.declencheurs')[0].fn === 'sauvegardeMensuelle' && G('FauxGAS.declencheurs')[1].fn === 'envoisProgrammes', 'déclencheurs installés : sauvegarde mensuelle + envois programmés (lot 8)');
 const nbCat = ss.brut('Categories').getLastRow() - 1;
 const nbBud = ss.brut('Budgets').getLastRow() - 1;
-verif(nbCat === 27, nbCat + ' catégories/sous-catégories du bureau chargées');
+verif(nbCat === 28, nbCat + ' catégories/sous-catégories du bureau chargées');
 verif(nbBud === 14, '14 budgets (7 catégories de dépenses × 2025-2026)');
 verif(ss.brut('Prestataires').d.filter(l => l && l[0] === 'PRE-000').length === 1, 'prestataire « Autre » PRE-000 présent');
 verif(ss.brut('Parametres').getLastRow() === G('PARAMETRES_DEF').length + 1, G('PARAMETRES_DEF').length + ' paramètres écrits');
@@ -62,7 +62,7 @@ verif(ss.brut('Categories').getLastRow() - 1 === nbCat, 'catégories inchangées
 verif(ss.brut('Budgets').getLastRow() - 1 === nbBud, 'budgets inchangés');
 verif(ss.brut('Prestataires').d.filter(l => l && l[0] === 'PRE-000').length === 1, 'un seul « Autre »');
 verif(ss.brut('Parametres').getLastRow() === G('PARAMETRES_DEF').length + 1, 'paramètres inchangés');
-verif(G('FauxGAS.declencheurs').length === 1, 'toujours un seul déclencheur');
+verif(G('FauxGAS.declencheurs').length === 2, 'toujours un seul exemplaire de chaque déclencheur');
 
 console.log('\n3. chargerTout()');
 let d = appelClient('chargerTout');

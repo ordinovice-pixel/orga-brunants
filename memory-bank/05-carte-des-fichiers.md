@@ -1,6 +1,6 @@
 # 05 — Carte des fichiers
 
-Mise à jour : 02/11/2026
+Mise à jour : 11/11/2026
 
 But : savoir **quel fichier fait quoi** sans parcourir les dossiers. À compléter à chaque création de fichier.
 
@@ -14,15 +14,15 @@ Dépôt privé **https://github.com/ordinovice-pixel/orga-brunants** (compte per
 | `.gitignore` | Exclusions : confidentiel, données personnelles réelles, fichiers lourds, journaux et temporaires |
 | `memory-bank/` | Cette memory bank (copie identique aux documents du projet claude.ai) |
 | `docs/` | Cahier des charges opérationnel, compte rendu du 11/08, `Description_des_tables.md` (générée depuis le schéma), `Presentation_vitrine.md` (cas client **anonymisé**, DEC-090), `captures/` (24 captures de l'outil + 6 du guide, adhérents aux noms inventés, galerie `captures/LISEZMOI.md`) |
-| `apps_script/` | **Code de l'outil, version lot 6c** (21 fichiers) + `LISEZMOI.md` (rôle de chaque fichier) |
-| `outils/` | Simulateur, tests serveur et interface, générateurs, versions de référence `reference_lot3` … `reference_lot6b` + `LISEZMOI.md` |
-| `livrables/` | LISEZMOI des lots 1 à 6c, assistant d'installation, assistant de mise à jour du lot 6c, aperçu local, modèle d'import, `guide/` (guide illustré) |
+| `apps_script/` | **Code de l'outil, version lot 8** (21 fichiers) + `LISEZMOI.md` (rôle de chaque fichier) |
+| `outils/` | Simulateur, tests serveur et interface, générateurs, versions de référence `reference_lot3` … `reference_lot6c` + `LISEZMOI.md` |
+| `livrables/` | LISEZMOI des lots 1 à 8 (le lot 8 avec checklist et changements pour le bureau), assistant d'installation, assistant de mise à jour du lot 8, aperçu local, modèle d'import, `guide/` (guide illustré) |
 
-Depuis le 02/11/2026, **le dépôt est la version de référence du code** (même contenu que `Outil_Brunants_Lot6c.zip`). Pour reprendre le développement : cloner le dépôt.
+Depuis le 02/11/2026, **le dépôt est la version de référence du code** (même contenu que `Outil_Brunants_Lot8.zip`). Pour reprendre le développement : cloner le dépôt.
 
 ## 1. Code Apps Script (21 fichiers, dossier `apps_script/` du dépôt)
 
-> **Version de référence : dossier `apps_script/` du dépôt GitHub** (lot 6c, `VERSION_OUTIL` « Lot 6c — adhérents réels, dons et sauvegardes (octobre 2026) »). Copie identique : `Outil_Brunants_Lot6c.zip`.
+> **Version de référence : dossier `apps_script/` du dépôt GitHub** (lot 8, `VERSION_OUTIL` « Lot 8 — annonces programmées, report d'activité, effectif en temps réel (novembre 2026) »). Copie identique : `Outil_Brunants_Lot8.zip`.
 
 | Fichier | Rôle | Si on cherche… |
 |---|---|---|
@@ -30,7 +30,7 @@ Depuis le 02/11/2026, **le dépôt est la version de référence du code** (mêm
 | `Code.gs` | `doGet()` (affiche l'outil), `include()`, **`setup()`** (installation, onglets, dossiers, déclencheur), menu « Brunants » du classeur | l'installation, la création des dossiers |
 | `Donnees.gs` | **Description des 12 onglets** (colonnes, validations), lecture robuste, écriture sous verrou, journal, paramètres | une colonne, une liste déroulante, une ligne ignorée |
 | `DonneesFictives.gs` | Jeu d'entraînement : catégories du bureau, budgets, adhérents fictifs, activités, inscriptions, mobil-home ; réinitialisation (n'écrase pas les adhérents réels, DEC-089) | les données de test |
-| `Automatisations.gs` | Paiement → recette, remboursement → dépense, échéances, mobil-home, fiche d'inscription, e-mails, sauvegardes | une automatisation |
+| `Automatisations.gs` | Paiement → recette, remboursement, échéances, mobil-home, fiche d'inscription, e-mails (Cci), **annonces programmées et relances** (`envoisProgrammes`), pièce jointe (`deposerPieceJointe`), **report** (`reporterActivite`), sauvegardes | une automatisation |
 | `Import.gs` | Assistant d'import côté serveur : contrôle, test dans une copie, ajouter / remplacer, marque ADHERENTS_REELS ; sauvegardes (liste, vérification, restauration) | l'import, la restauration |
 | `Index.html` | Squelette de la page unique et inclusion de tous les fichiers ci-dessous | l'ordre des rubriques |
 | `Styles.html` | Charte graphique du POC, 3 zones colorées | une couleur, une mise en forme |
@@ -51,8 +51,8 @@ Depuis le 02/11/2026, **le dépôt est la version de référence du code** (mêm
 | Fichier | Rôle |
 |---|---|
 | `faux_gas.js` | Simulateur des services Google pour tester hors ligne |
-| `test_serveur.js`, `test_serveur_lot2.js` … `_lot6c.js`, `test_serveur_import.js` | Tests automatiques du serveur, lot par lot (≈ 340 vérifications, tous rejoués à chaque lot) |
-| `test_interface_lot*.py` | Tests Playwright de l'interface sur l'aperçu (≈ 370 vérifications) |
+| `test_serveur.js`, `test_serveur_lot2.js` … `_lot8.js`, `test_serveur_import.js` | Tests automatiques du serveur, lot par lot (≈ 390 vérifications, tous rejoués à chaque lot) |
+| `test_interface_lot*.py` | Tests Playwright de l'interface sur l'aperçu (≈ 410 vérifications) |
 | `construire_apercu.py` | Fabrique `Apercu_local_Brunants.html` |
 | `construire_assistant_mise_a_jour.py` | Fabrique `Assistant_mise_a_jour_LotN.html` (fichiers modifiés seulement) |
 | `construire_assistant_installation.py` | Fabrique `Assistant_installation.html` (les 21 fichiers, nouvelle installation) |
@@ -68,7 +68,7 @@ Depuis le 02/11/2026, **le dépôt est la version de référence du code** (mêm
 | `LISEZMOI_LotN.md` | Étapes de mise à jour, contenu du lot, **tests manuels avec valeurs attendues**, choix à valider | Jeff |
 | `Apercu_local_Brunants.html` | Aperçu hors ligne (rien n'est enregistré) | Démonstration sans Google |
 
-Historique des ZIP : `Outil_Brunants_Lot1.zip` → `…Lot2.zip` (6 fichiers modifiés) → `…Lot3.zip` (9) → `…Lot4.zip` (11) → `…Lot4b/4c` → `…Lot5` → `…Lot6` → `…Lot6b` → `…Lot6c.zip`. Le dépôt GitHub garde tout ; garder aussi le dernier ZIP sur le poste de Jeff et sur le NAS.
+Historique des ZIP : `Outil_Brunants_Lot1.zip` → `…Lot2.zip` (6 fichiers modifiés) → `…Lot3.zip` (9) → `…Lot4.zip` (11) → `…Lot4b/4c` → `…Lot5` → `…Lot6` → `…Lot6b` → `…Lot6c` → `…Lot8.zip` (14 fichiers modifiés). Le dépôt GitHub garde tout ; garder aussi le dernier ZIP sur le poste de Jeff et sur le NAS.
 
 ## 4. Sur le Drive des Brunants
 
@@ -79,6 +79,7 @@ Historique des ZIP : `Outil_Brunants_Lot1.zip` → `…Lot2.zip` (6 fichiers mod
 | `Brunants_Donnees` | **Le classeur de données** (12 onglets) ; le projet Apps Script lui est rattaché (Extensions → Apps Script) |
 | `Sauvegardes/` | `Sauvegarde_Brunants_AAAA-MM-JJ` + export .xlsx |
 | `Fiches_inscription/` | Fiches d'inscription générées (Doc + PDF) |
+| `Pieces_jointes/` | Lot 8 : fiches et plaquettes jointes aux annonces d'activités (créé au premier envoi de fichier) |
 
 ## 5. Documents du projet claude.ai
 

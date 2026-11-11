@@ -40,9 +40,16 @@ def txt(page, sel):
 
 
 # ---------- recalcul indépendant (Python) ----------
-def actif(a, n):
+import datetime
+AUJ = datetime.date.today().isoformat()
+
+
+def actif(a, n, auj=None):
+    # lot 8 : effectif en temps réel — actif aujourd'hui (année en cours), au 31/12 (année passée)
+    auj = auj or AUJ
+    ref = auj if n >= int(auj[:4]) else f'{n}-12-31'
     fin_ = a['dateFin'] or (a['dateDeces'] if a['deces'] else '')
-    return bool(a['dateInscription']) and a['dateInscription'] <= f'{n}-12-31' and (not fin_ or fin_ >= f'{n}-01-01')
+    return bool(a['dateInscription']) and a['dateInscription'] <= ref and (not fin_ or fin_ > ref)
 
 
 def age(naiss, ref):
@@ -56,7 +63,7 @@ def age(naiss, ref):
 
 def indicateurs(tables, n, auj):
     A = tables['Adherents']
-    act = [a for a in A if actif(a, n)]
+    act = [a for a in A if actif(a, n, auj)]
     ref = auj if n >= int(auj[:4]) else f'{n}-12-31'
 
     def obs(a):
@@ -258,8 +265,8 @@ with sync_playwright() as p:
     page.click('.modale [data-r="oui"]')
     fin(page)
     verif('archives' in notif(page), 'message : ' + notif(page).split('\n')[0])
-    verif('Désinscrit' in page.inner_text('#liste-adherents tbody tr >> nth=0'), 'reste dans la liste 2026, marqué « Désinscrit » (il était adhérent cette année)')
-    verif(kpis()['effectif'] == effectif_avant, 'effectif 2026 inchangé (règle : actif à un moment de l\'année)')
+    verif(page.locator(f'#liste-adherents tbody tr:has-text("{nid}")').count() == 0, 'sort tout de suite de la liste 2026 (lot 8 : liste = effectif, sortants dans les Archives)')
+    verif(kpis()['effectif'] == effectif_avant - 1, 'effectif 2026 diminué de 1 en temps réel (lot 8)')
     page.fill('#liste-archives .liste-recherche', nid)
     page.wait_for_timeout(100)
     verif('Déménagement' in page.inner_text('#liste-archives tbody'), 'fiche présente dans « Anciens adhérents (archives) »')
@@ -301,19 +308,21 @@ with sync_playwright() as p:
     page.screenshot(path=str(CAPTURES / 'l2_04_apres_deces.png'))
 
     print('\n7. Suppression')
-    page.fill('#liste-adherents .liste-recherche', 'ADH-0001')
+    utilise = page.evaluate("T('Inscriptions').map(function (i) { return i.adherentId; }).filter(function (id) { return ANNEE.effectif(parId('Adherents', id), APP.annee); })[0]")
+    page.fill('#liste-adherents .liste-recherche', utilise)
     page.wait_for_timeout(100)
     page.click('#liste-adherents button[data-action="supprimer"]')
     page.click('.modale [data-r="oui"]')
     fin(page)
     verif('Suppression impossible' in notif(page), 'adhérent utilisé : suppression refusée (' + notif(page).split('\n')[0][:70] + '…)')
-    page.fill('#liste-adherents .liste-recherche', nid)
+    page.fill('#liste-adherents .liste-recherche', '')
+    page.fill('#liste-archives .liste-recherche', nid)   # décédée : la fiche est dans les Archives (lot 8)
     page.wait_for_timeout(100)
-    page.click('#liste-adherents button[data-action="supprimer"]')
+    page.click('#liste-archives button[data-action="supprimer"]')
     page.click('.modale [data-r="oui"]')
     fin(page)
     verif('supprimé' in notif(page), 'fiche sans lien supprimée : ' + notif(page).split('\n')[0])
-    page.fill('#liste-adherents .liste-recherche', '')
+    page.fill('#liste-archives .liste-recherche', '')
 
     print('\n8. Listes : pagination, tri, filtres, export')
     page.wait_for_timeout(100)
@@ -334,14 +343,14 @@ with sync_playwright() as p:
     t = tables()
     attendu_sp = sum(1 for a in t['Adherents'] if actif(a, 2026) and a['type'] == 'Sympathisant' and a['region'] == 'Province')
     verif(n_sp == attendu_sp, f'filtres Type + Région : {n_sp} = {attendu_sp}')
-    page.select_option('#liste-adherents .filtres-colonnes select >> nth=1', 'Décédé')
-    verif(int(page.inner_text('#liste-adherents .liste-compteur strong')) <= n_sp, 'filtre en tête de colonne « Désinscrit »')
+    page.select_option('#liste-adherents .filtres-colonnes select >> nth=1', 'Non')
+    verif(int(page.inner_text('#liste-adherents .liste-compteur strong')) == n_sp, 'filtre en tête de colonne « Désinscrit » = Non : toutes les lignes (lot 8 : plus de sortants dans la liste)')
     page.click('#liste-adherents .liste-raz')
     with page.expect_download() as d:
         page.click('#liste-adherents .liste-export')
     contenu = pathlib.Path(d.value.path()).read_text(encoding='utf-8-sig').splitlines()
-    verif(contenu[0].split(';')[:8] == ['N°', 'Nom', 'Prénom', 'Type', 'Adresse postale', 'Âge', 'Téléphone', 'Téléphone fixe'] and 'E-mail' in contenu[0]
-          and len(contenu) == kpis()['effectif'] + 1, f'export CSV : {len(contenu) - 1} lignes (toutes les pages), téléphone et e-mail séparés')
+    verif(contenu[0].split(';')[:11] == ['N°', 'Nom', 'Prénom', 'Type', 'Adresse', "Complément d'adresse", 'Code postal', 'Ville', 'Âge', 'Téléphone', 'Téléphone fixe'] and 'E-mail' in contenu[0]
+          and len(contenu) == kpis()['effectif'] + 1, f'export CSV : {len(contenu) - 1} lignes (toutes les pages), adresse / code postal / ville séparés (lot 8), téléphone et e-mail séparés')
     page.locator('#chantier-1 .zone-listes').screenshot(path=str(CAPTURES / 'l2_05_listes.png'))
 
     print('\n9. Changement d\'année et téléphone')

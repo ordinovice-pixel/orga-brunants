@@ -29,6 +29,21 @@
 
   /* ---------- Synonymes : un mot tapé cherche aussi ses équivalents ---------- */
   var SYN = {
+    // lot 8
+    programmer: ['envoi programme', 'annonce', 'relance'],
+    programme: ['envoi programme', 'annonce'],
+    rappel: ['relance', 'annonce'],
+    relancer: ['relance', 'annonce'],
+    plaquette: ['piece jointe', 'annonce'],
+    joindre: ['piece jointe', 'justificatif'],
+    reporter: ['report', 'reporte'],
+    decaler: ['report', 'reporter', 'date'],
+    agenda: ['google agenda', 'agendas', 'calendrier'],
+    cci: ['copie cachee'],
+    prix: ['cout pour l adherent', 'montant du'],
+    intendance: ['7.5'],
+    equipement: ['7.8', 'equipement du club'],
+    telephone: ['mobile', 'telephone'],
     payer: ['paye', 'paiement', 'echeance', 'encaisser', 'regler', 'recette'],
     paiement: ['paye', 'payer', 'echeance', 'reglement'],
     regler: ['paye', 'paiement', 'echeance'],
@@ -105,11 +120,12 @@
   }
 
   /* ---------- Construction de l'index de recherche ---------- */
-  var TYPES = { ind: 'Indicateur', sai: 'Saisie', lis: 'Liste', tuto: 'Tuto', base: 'Les bases', glo: 'Glossaire' };
+  var TYPES = { ind: 'Indicateur', sai: 'Saisie', lis: 'Liste', tuto: 'Tuto', base: 'Les bases', glo: 'Glossaire', rub: 'Rubrique' };
   var INDEX = [];
   function typeDe(el) {
     if (el.classList.contains('tuto')) return 'tuto';
     if (el.classList.contains('terme')) return 'glo';
+    if (el.getAttribute('data-type')) return el.getAttribute('data-type');   // lot 8 : fiche de rubrique hors zone
     var z = el.closest('.zone');
     if (z) { if (z.classList.contains('ind')) return 'ind'; if (z.classList.contains('sai')) return 'sai'; if (z.classList.contains('lis')) return 'lis'; }
     return 'base';

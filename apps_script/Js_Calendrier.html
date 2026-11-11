@@ -13,6 +13,15 @@ var CAL = { mois: null, annee: null };
 var JOURS_COURTS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 var COULEUR_ECHEANCE = '#34495E';   // ardoise : distincte des 8 couleurs de catégories
 
+/** Lot 8 : lien vers les agendas Google du compte des Brunants (paramètre LIEN_AGENDA). */
+function calRendreLienAgendas() {
+  var lien = String((APP.d.parametres || {}).LIEN_AGENDA || '').trim() || 'https://calendar.google.com/calendar/r';
+  if (!/^https?:\/\//i.test(lien)) lien = 'https://' + lien;
+  document.getElementById('cal-agendas-lien').href = lien;
+  var m = lien.match(/authuser=([^&#]+)/);
+  texteEl('cal-agendas-compte', m ? ' (' + decodeURIComponent(m[1]) + ')' : '');
+}
+
 enregistrerRubrique('chantier-4', {
   titre: 'Calendrier',
   sousTitre: 'Chantier 5 · Priorité moyenne',
@@ -31,6 +40,7 @@ enregistrerRubrique('chantier-4', {
   },
 
   rendre: function () {
+    calRendreLienAgendas();
     if (CAL.annee !== APP.annee) {   // changement d'année : mois en cours, sinon premier mois avec une activité
       CAL.annee = APP.annee;
       var auj = APP.d.aujourdhui;

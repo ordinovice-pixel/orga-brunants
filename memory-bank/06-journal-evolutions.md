@@ -1,11 +1,12 @@
 # 06 — Journal des évolutions
 
-Mise à jour : 02/11/2026
+Mise à jour : 11/11/2026
 
 Une ligne par étape, la plus récente en haut. Le détail des décisions est dans `03-decisions.md`.
 
 | Date | Version / étape | Ce qui a changé | Décisions |
 |---|---|---|---|
+| 11/11/2026 | **Lot 8 — Décisions du 10/11** | Annonce : aucun mail en préparation, envoi à l'enregistrement ou programmé (date + heure, déclencheur 15 min), relance unique aux non-inscrits, pièce jointe (dossier Pieces_jointes), mail = descriptif seul, Cci ; libellés de coût renommés ; fiche d'inscription dès la création ; bouton « Reporter » + recettes/dépenses par année ; effectif et liste en temps réel ; téléphones par paires ; CSV adresse découpée ; 7.5 Intendance, 7.8 Équipement du club ; lien Google Agenda ; fond moins blanc. Guide : 18 tutos, 44 termes, 71 captures, recherche agrandie. 798 vérifications automatiques | DEC-091 à DEC-099 |
 | 02/11/2026 | Captures pour GitHub | 24 captures de l'outil et 6 du guide dans `docs/captures/`, prises dans l'aperçu local avec un jeu d'essai aux noms de famille inventés (plantes, oiseaux) ; galerie et sélection dans le README | DEC-062 |
 | 02/11/2026 | **Transcription sur GitHub** | Le dépôt reçoit tout l'outil : code lot 6c (21 fichiers), simulateur, tests et versions de référence, livrables, guide ; README complet (raison du projet, fonctionnalités, avantages, stack, guide HTML, méthode IA) ; `docs/Presentation_vitrine.md` anonymisée ; `docs/Description_des_tables.md`. Données de test rendues fictives avant le dépôt | DEC-090 |
 | 22/10/2026 | **Lot 7 — Documentation** | Doc claude.ai « Documentation de l'outil Les Brunants » (installation et maintenance, prise en main avec 10 exercices, description des tables) ; dépannage multi-comptes Google ajouté | — |

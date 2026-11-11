@@ -14,6 +14,7 @@ var NOM_CLASSEUR = 'Brunants_Donnees';
 var NOM_DOSSIER = 'Outil_Brunants';
 var NOM_DOSSIER_SAUVEGARDES = 'Sauvegardes';
 var NOM_DOSSIER_FICHES = 'Fiches_inscription';
+var NOM_DOSSIER_PIECES = 'Pieces_jointes';   // lot 8 : fiches et plaquettes jointes aux annonces
 var NB_LIGNES_PREPAREES = 1000;   // lignes formatées à l'avance dans chaque onglet
 
 /* =====================================================================
@@ -162,6 +163,7 @@ function setup() {
   // 4. Données de départ (seulement dans les onglets vides)
   var ctx = contexte_(ss);
   chargerDonneesDeDepart_(ss, ctx, rapport);
+  marquerAnnoncesAnterieures_(ss, ctx, props, rapport);
   // lot 6b : un classeur qui a encore les anciennes catégories provisoires doit être réinitialisé
   var catsActuelles = lireTable_(ss, 'Categories', [], ctx);
   completerCategoriesBureau_(ss, ctx, catsActuelles, rapport);
@@ -173,6 +175,7 @@ function setup() {
   // 5. Sauvegarde automatique mensuelle
   installerDeclencheurs_();
   rapport.push('Sauvegarde automatique programmée le 1er de chaque mois vers 2 h.');
+  rapport.push('Annonces programmées et relances des activités vérifiées tous les quarts d\'heure.');
 
   journaliser_(ss, 'Installation', 'Classeur', '', 'setup() — ' + rapport.length + ' opération(s)');
   var texte = 'Installation terminée.\n- ' + rapport.join('\n- ');
@@ -199,6 +202,30 @@ function completerCategoriesBureau_(ss, ctx, cats, rapport) {
     ecrireLignesDeDepart_(ss, ctx, 'Categories', aAjouter);
     rapport.push('Catégories : sous-catégorie « 8.3 Dons » ajoutée.');
   }
+  // lot 8 (CR du 10/11/2026) : 7.5 « Local et logistique » devient « Intendance », nouvelle 7.8 « Équipement du club »
+  var c75 = cats.filter(function (c) { return c.categorie === '7. Fonctionnement association' && c.sousCategorie === '7.5 Local et logistique'; })[0];
+  var nouveaux75 = categoriesDeDepart_().filter(function (n) { return n.sousCategorie === '7.5 Intendance'; })[0];
+  if (c75 && !cats.some(function (c) { return c.sousCategorie === '7.5 Intendance'; })) {
+    var maj = { categorie: c75.categorie, sousCategorie: nouveaux75.sousCategorie,
+                descriptif: c75.descriptif === 'Intendance et équipements du club.' || !c75.descriptif ? nouveaux75.descriptif : c75.descriptif };
+    var fc5 = ss.getSheetByName('Categories'), v5 = fc5.getDataRange().getValues(), carte5 = carteColonnes_(v5[0], SCHEMA.Categories);
+    var l5 = ligneParId_(v5, carte5.id, c75.id);
+    if (l5 > 0) {
+      fc5.getRange(l5, carte5.sousCategorie + 1).setValue(maj.sousCategorie);
+      if (carte5.descriptif >= 0) fc5.getRange(l5, carte5.descriptif + 1).setValue(maj.descriptif);
+      var report5 = reporterRenommageCategorie_(ss, ctx, c75, Object.assign({}, c75, maj));
+      rapport.push('Catégories : « 7.5 Local et logistique » renommée « 7.5 Intendance ».' + report5);
+    }
+  }
+  var a78 = categoriesDeDepart_().filter(function (n) {
+    return n.sousCategorie === '7.8 Équipement du club' && !cats.some(function (c) { return c.sousCategorie === n.sousCategorie; });
+  });
+  if (a78.length) {
+    var fc8 = ss.getSheetByName('Categories'), base8 = baseId_('Categories', a78[0]), num8 = numeroMax_(fc8, 'Categories', base8);
+    a78.forEach(function (o) { o.id = formaterId_('Categories', base8, ++num8); });
+    ecrireLignesDeDepart_(ss, ctx, 'Categories', a78);
+    rapport.push('Catégories : sous-catégorie « 7.8 Équipement du club » ajoutée.');
+  }
   var ancien72 = 'Frais bancaires (Crédit Mutuel), assurances (MAIF), maintenance informatique, études et développement de nos outils.';
   var c72 = cats.filter(function (c) { return c.sousCategorie === '7.2 Gestion administrative et financière' && c.descriptif === ancien72; })[0];
   if (c72) {
@@ -209,6 +236,30 @@ function completerCategoriesBureau_(ss, ctx, cats, rapport) {
     for (var i = 1; i < v.length; i++) if (String(v[i][carte.id]) === c72.id) f.getRange(i + 1, carte.descriptif + 1).setValue(nouveau);
     rapport.push('Catégories : descriptif de 7.2 mis à jour (maintenance informatique en 7.7).');
   }
+}
+
+/**
+ * Lot 8 : les activités enregistrées avant la mise à jour ont déjà eu leur annonce (envoyée à la création).
+ * On le note une fois pour toutes, pour que les envois programmés ne les annoncent pas une seconde fois.
+ */
+function marquerAnnoncesAnterieures_(ss, ctx, props, rapport) {
+  if (props.getProperty('LOT8_ANNONCES_MARQUEES')) return;
+  var f = ss.getSheetByName('Activites');
+  var v = f.getDataRange().getValues();
+  var carte = carteColonnes_(v[0], SCHEMA.Activites);
+  var n = 0;
+  if (carte.annonceEnvoyee >= 0 && carte.relanceEnvoyee >= 0) {
+    for (var i = 1; i < v.length; i++) {
+      if (!String(v[i][carte.id]).trim()) continue;
+      var change = false;
+      if (estVide_(v[i][carte.annonceEnvoyee])) { v[i][carte.annonceEnvoyee] = 'Avant le lot 8 (annonce à la création)'; change = true; }
+      if (estVide_(v[i][carte.relanceEnvoyee])) { v[i][carte.relanceEnvoyee] = 'Sans objet (avant le lot 8)'; change = true; }
+      if (change) n++;
+    }
+    if (n) f.getRange(1, 1, v.length, v[0].length).setValues(v);
+  }
+  props.setProperty('LOT8_ANNONCES_MARQUEES', new Date().toISOString());
+  if (n) rapport.push('Activités : ' + n + ' activité(s) existante(s) marquée(s) « déjà annoncée(s) » (aucun mail ne repartira pour elles).');
 }
 
 function dossierMemorise_(props, cle) {
@@ -380,6 +431,8 @@ function preparerParametres_(ss, rapport) {
     if (existants[p.cle]) return;
     var valeur = p.defaut;
     if (p.cle === 'EMAIL_TEST') valeur = Session.getEffectiveUser().getEmail() || '';
+    // lot 8 : agendas Google du compte qui installe l'outil (celui des Brunants)
+    if (p.cle === 'LIEN_AGENDA') valeur = 'https://calendar.google.com/calendar/r' + (Session.getEffectiveUser().getEmail() ? '?authuser=' + Session.getEffectiveUser().getEmail() : '');
     if (p.type === 'oui_non') valeur = valeur ? 'Oui' : 'Non';
     ajouts.push([p.cle, p.libelle, valeur, p.description]);
   });

@@ -217,8 +217,8 @@ with sync_playwright() as p:
     opts = page.eval_on_selector_all(f + ' [data-champ="nbEcheances"] option', 'o => o.map(x => x.value)')
     verif(opts == [str(i) for i in range(1, 13)], 'nombre d\'échéances : 1 à 12')
     lib = page.eval_on_selector_all('#form-activite label', 'l => l.map(x => x.textContent)')
-    verif(any('Prix par personne' in x for x in lib) and not any('Récurrence' in x or 'taux' in x.lower() for x in lib),
-          '« Prix par personne » présent ; ni « Récurrence » ni « taux d\'inscription »' + ('' if any('Prix par personne' in x for x in lib) else f' {lib}'))
+    verif(any("Coût pour l'adhérent" in x for x in lib) and not any('Récurrence' in x or 'taux' in x.lower() for x in lib),
+          '« Coût pour l\'adhérent » présent (lot 8) ; ni « Récurrence » ni « taux d\'inscription »' + ('' if any("Coût pour l'adhérent" in x for x in lib) else f' {lib}'))
     page.click('#act-enregistrer')
     verif('obligatoire' in page.inner_text(f + ' .form-erreurs'), 'champs obligatoires signalés')
     page.fill(f + ' [data-champ="nom"]', 'Atelier cuisine test')
@@ -228,6 +228,7 @@ with sync_playwright() as p:
     page.select_option(f + ' [data-champ="sousCategorie"]', sc[0])
     page.fill(f + ' [data-champ="dateDebut"]', '2026-12-05')
     page.fill(f + ' [data-champ="lieu"]', 'Salle des fêtes')
+    page.fill(f + ' [data-champ="descriptif"]', 'Atelier cuisine test : apportez vos tabliers.')   # lot 8 : texte du mail
     page.fill(f + ' [data-champ="maxParticipants"]', '3')
     page.fill(f + ' [data-champ="budgetPrevu"]', '450')
     page.select_option(f + ' [data-champ="nbEcheances"]', '3')

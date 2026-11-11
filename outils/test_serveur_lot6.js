@@ -152,7 +152,7 @@ console.log('\n8. Mise à jour d\'une installation du lot 5');
   charger(path.join(__dirname, '..', 'apps_script'));
   vm.runInContext('setup()', c5);
   const apres = JSON.parse(JSON.stringify(c5.chargerTout()));
-  verif(apres.avertissements.length === 0 && /Lot 6/.test(apres.version) && ['Adherents', 'Recettes', 'Echeances'].every(t => apres.tables[t].length === avant.tables[t].length),
+  verif(apres.avertissements.length === 0 && /Lot (6|8)/.test(apres.version) && ['Adherents', 'Recettes', 'Echeances'].every(t => apres.tables[t].length === avant.tables[t].length),
     'setup du lot 6 sur un classeur du lot 5 : données conservées, aucun avertissement (' + apres.version + ')');
   const l = JSON.parse(JSON.stringify(c5.listerSauvegardes())).sauvegardes;
   verif(l.length === 1 && JSON.parse(JSON.stringify(c5.verifierSauvegarde(l[0].id))).manquants.length === 0, 'la sauvegarde faite avec le lot 5 est listée et vérifiable');

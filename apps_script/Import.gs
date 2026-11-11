@@ -535,6 +535,12 @@ function importerDonnees(table, lignes, mode, decalage) {
       details = viderPourRemplacement_(cible, table, futurs);
       if (table === 'Prestataires') assurerPrestataireAutre_(cible, ctxCible, []);
     }
+    // lot 8 : une activité importée déjà ouverte n'est pas annoncée automatiquement (pas d'envoi en masse à l'import)
+    if (table === 'Activites') bonnes.forEach(function (e) {
+      if (e.obj.statut === 'En préparation') return;
+      if (!e.obj.annonceEnvoyee) e.obj.annonceEnvoyee = 'Importée (pas d\'annonce automatique)';
+      if (!e.obj.relanceEnvoyee) e.obj.relanceEnvoyee = 'Sans objet (importée)';
+    });
     var ids = ecrireImport_(cible, ctxCible, table, bonnes);
     var stats = statsImport_(entrees);
     stats.importees = ids.length;

@@ -74,19 +74,25 @@ enregistrerRubrique('chantier-1', {
         { cle: 'prenom', titre: 'Prénom' },
         { cle: 'type', titre: 'Type', type: 'liste', rendu: function (a) {
             return '<span class="badge ' + (a.type === 'Titulaire' ? 'badge-blue' : 'badge-gray') + '">' + echapper(a.type) + '</span>'; } },
-        { cle: 'adresseComplete', titre: 'Adresse postale', classe: 'coupe', valeur: function (a) { return CALC.adresseComplete(a); } },
+        { cle: 'adresseComplete', titre: 'Adresse postale', classe: 'coupe', valeur: function (a) { return CALC.adresseComplete(a); },
+          exporter: [   // lot 8 : adresse, code postal et ville dans des colonnes séparées (publipostage, étiquettes)
+            { titre: 'Adresse', valeur: function (a) { return a.adresse || ''; } },
+            { titre: 'Complément d\'adresse', valeur: function (a) { return a.complementAdresse || ''; } },
+            { titre: 'Code postal', valeur: function (a) { return a.codePostal || ''; } },
+            { titre: 'Ville', valeur: function (a) { return a.ville || ''; } }
+          ] },
         { cle: 'age', titre: 'Âge', type: 'nombre', classe: 'center', valeur: function (a) { return CALC.ageAnnee(a, APP.annee); } },
         { cle: 'contact', titre: 'Téléphone · E-mail', classe: 'coupe',
-          valeur: function (a) { return [a.mobile, a.telFixe, a.email].filter(Boolean).join(' '); },
+          valeur: function (a) { return [a.mobile, a.telFixe, fmtTel(a.mobile), fmtTel(a.telFixe), a.email].filter(Boolean).join(' '); },
           rendu: function (a) {
             var tel = a.mobile || a.telFixe;
-            return (tel ? '<span class="nowrap">&#128222; ' + echapper(tel) + '</span>' : '') +
-              (a.mobile && a.telFixe ? '<small>' + echapper(a.telFixe) + ' (fixe)</small>' : '') +
+            return (tel ? '<span class="nowrap">&#128222; ' + echapper(fmtTel(tel)) + '</span>' : '') +
+              (a.mobile && a.telFixe ? '<small>' + echapper(fmtTel(a.telFixe)) + ' (fixe)</small>' : '') +
               (a.email ? '<small class="contact-mail">&#9993; ' + echapper(a.email).replace('@', '@<wbr>') + '</small>' : '<small>Pas d\'e-mail</small>');
           },
           exporter: [
-            { titre: 'Téléphone', valeur: function (a) { return a.mobile || a.telFixe || ''; } },
-            { titre: 'Téléphone fixe', valeur: function (a) { return a.mobile ? a.telFixe : ''; } },
+            { titre: 'Téléphone', valeur: function (a) { return fmtTel(a.mobile || a.telFixe || ''); } },
+            { titre: 'Téléphone fixe', valeur: function (a) { return a.mobile ? fmtTel(a.telFixe) : ''; } },
             { titre: 'E-mail', valeur: function (a) { return a.email || ''; } }
           ] },
         { cle: 'cotisation', titre: 'Cotisation', type: 'montant', classe: 'number retour' },
@@ -102,7 +108,7 @@ enregistrerRubrique('chantier-1', {
             return '<input type="checkbox" class="case-liste" data-action="desinscrire" data-id="' + echapper(a.id) + '" title="Désinscrire cet adhérent" aria-label="Désinscrire ' + echapper(a.nom + ' ' + a.prenom) + '">';
           } }
       ],
-      lignes: function () { return T('Adherents').filter(function (a) { return ANNEE.adherent(a, APP.annee); }); },
+      lignes: function () { return T('Adherents').filter(function (a) { return ANNEE.effectif(a, APP.annee); }); },   // sortants : voir Archives
       // la colonne Actions ne contient que Modifier / Supprimer : l'historique s'ouvre en cliquant le montant
       filtres: [
         { cle: 'type', titre: 'Type' },
@@ -139,7 +145,7 @@ enregistrerRubrique('chantier-1', {
         { cle: 'motifFin', titre: 'Motif', type: 'liste', rendu: function (a) {
             return a.motifFin ? '<span class="badge ' + (a.motifFin === 'Décès' ? 'badge-red' : 'badge-gray') + '">' + echapper(a.motifFin) + '</span>' : ''; } },
         { cle: 'contact', titre: 'Contact conservé', valeur: function (a) {
-            return a.email || (a.adresse ? 'Courrier postal' : (a.mobile || a.telFixe || '—')); } },
+            return a.email || (a.adresse ? 'Courrier postal' : (fmtTel(a.mobile || a.telFixe) || '—')); } },
         { cle: 'info', titre: 'Info diffusée', type: 'liste', valeur: function (a) { return a.neRienEnvoyer ? 'Non' : 'Oui'; },
           rendu: function (a) { return a.neRienEnvoyer ? '<span class="badge badge-gray">Non</span>' : '<span class="badge badge-blue">Oui</span>'; } }
       ],
@@ -209,15 +215,16 @@ var TRANCHES_AGE = [
 function adhRendreIndicateurs() {
   var N = APP.annee;
   var tous = T('Adherents');
-  var actifs = tous.filter(function (a) { return ANNEE.adherent(a, N); });
+  var actifs = tous.filter(function (a) { return ANNEE.effectif(a, N); });   // lot 8 : effectif en temps réel
   var total = actifs.length;
+  var auJour = N < anneeDe(APP.d.aujourdhui) ? N + '-12-31' : APP.d.aujourdhui;
   var compte = function (liste, f) { return liste.filter(f).length; };
 
   // Effectif
   var tit = compte(actifs, function (a) { return a.type === 'Titulaire'; });
   var sym = compte(actifs, function (a) { return a.type === 'Sympathisant'; });
   texteEl('adh-kpi-effectif', fmtNombre(total));
-  texteEl('adh-kpi-effectif-detail', tit + ' titulaires (' + pct(tit, total) + ' %) · ' + sym + ' sympathisants (' + pct(sym, total) + ' %)');
+  texteEl('adh-kpi-effectif-detail', 'au ' + fmtDate(auJour) + ' · ' + tit + ' titulaires (' + pct(tit, total) + ' %) · ' + sym + ' sympathisants (' + pct(sym, total) + ' %)');
 
   // Nouveaux arrivants (comparaison avec l'année précédente)
   var nouveaux = compte(tous, function (a) { return anneeDe(a.dateInscription) === N; });
@@ -248,7 +255,7 @@ function adhRendreIndicateurs() {
     (deces.length > 3 ? '…' : '') : 'aucun décès enregistré');
 
   // Répartitions
-  document.getElementById('adh-badge-repartition').textContent = 'Sur les ' + total + ' adhérents et sympathisants de ' + N;
+  document.getElementById('adh-badge-repartition').textContent = 'Sur les ' + total + ' adhérents et sympathisants au ' + fmtDate(auJour);
   var h = compte(actifs, function (a) { return a.sexe === 'H'; }), fe = compte(actifs, function (a) { return a.sexe === 'F'; });
   texteEl('adh-kpi-hf', h + ' / ' + fe);
   texteEl('adh-kpi-hf-detail', pct(h, total) + ' % / ' + pct(fe, total) + ' %' + (total - h - fe ? ' · ' + (total - h - fe) + ' non renseigné(s)' : ''));

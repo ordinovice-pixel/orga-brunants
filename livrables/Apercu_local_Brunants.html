@@ -23,17 +23,20 @@
   --purple: #8E44AD;
   --dark: #1C2833;
   --mid: #5D6D7E;
-  --light-bg: #F8F9FA;
+  --light-bg: #ECEEEF;          /* lot 8 : fond général moins blanc (gêne visuelle) */
   --light-blue: #D6EAF8;
   --light-green: #E8F8F5;
   --light-amber: #FEF5E7;
   --light-red: #FDEDEC;
   --border: #DEE2E6;
   --white: #FFFFFF;
-  /* Les trois zones de chaque rubrique */
-  --zone-indicateurs: #E3F2FD;
-  --zone-saisie: #E8F5E9;
-  --zone-listes: #FFF8E1;
+  /* lot 8 : panneaux et champs sur un blanc cassé, moins lumineux que le blanc pur */
+  --surface: #F7F6F2;
+  --surface-champ: #FCFBF8;
+  /* Les trois zones de chaque rubrique (teintes adoucies au lot 8) */
+  --zone-indicateurs: #DCE9F5;
+  --zone-saisie: #DFEDE1;
+  --zone-listes: #F6EED6;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -68,7 +71,7 @@ body {
 }
 .sidebar-logo {
   width: 80px; height: 80px;
-  background: var(--white);
+  background: var(--surface);
   border-radius: 8px;
   margin: 0 auto 12px;
   padding: 6px;
@@ -141,7 +144,7 @@ body {
 .bandeau-entrainement span { background: rgba(255,255,255,0.85); padding: 2px 10px; border-radius: 4px; }
 
 .topbar {
-  background: var(--white);
+  background: var(--surface);
   padding: 14px 30px;
   border-bottom: 1px solid var(--border);
   display: flex; align-items: center; justify-content: space-between;
@@ -162,7 +165,7 @@ body {
 }
 .annee-selecteur select {
   font-family: inherit; font-size: 17px; font-weight: 700; color: var(--primary);
-  border: none; background: var(--white); border-radius: 4px; padding: 4px 8px; cursor: pointer;
+  border: none; background: var(--surface); border-radius: 4px; padding: 4px 8px; cursor: pointer;
 }
 .utilisateur { font-size: 14px; color: var(--mid); padding: 0 6px; max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -187,7 +190,7 @@ body {
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-primary { background: var(--primary); color: var(--white); }
 .btn-primary:hover:not(:disabled) { background: #144766; }
-.btn-secondary { background: var(--white); color: var(--primary); border: 1px solid var(--border); }
+.btn-secondary { background: var(--surface); color: var(--primary); border: 1px solid var(--border); }
 .btn-secondary:hover:not(:disabled) { background: var(--light-bg); }
 .btn-accent { background: var(--accent); color: var(--white); }
 .btn-accent:hover:not(:disabled) { background: #d68910; }
@@ -230,7 +233,7 @@ body {
 /* ═══ KPI (POC) ═══ */
 .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 18px; }
 .kpi-card {
-  background: var(--white);
+  background: var(--surface);
   padding: 18px 20px;
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.06);
@@ -254,7 +257,7 @@ body {
 
 /* ═══ PANNEAUX (contours du POC : bord gauche bleu en lecture, ambre en saisie) ═══ */
 .panel {
-  background: var(--white);
+  background: var(--surface);
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.06);
   margin-bottom: 18px;
@@ -274,7 +277,7 @@ body {
 .panel-body.no-padding { padding: 0; }
 .a-venir {
   color: var(--mid); font-style: italic; font-size: 15px;
-  border: 2px dashed var(--border); border-radius: 6px; padding: 14px 18px; background: var(--white);
+  border: 2px dashed var(--border); border-radius: 6px; padding: 14px 18px; background: var(--surface);
 }
 
 /* ═══ GRILLES ═══ */
@@ -315,7 +318,7 @@ body {
 }
 .filtres-colonnes input, .filtres-colonnes select {
   width: 100%; min-width: 70px; font-family: inherit; font-size: 14px;
-  padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--white); color: var(--dark);
+  padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-champ); color: var(--dark);
 }
 .filtres-colonnes .actif { border-color: var(--accent); background: var(--light-amber); }
 .liste-vide { text-align: center; color: var(--mid); font-style: italic; padding: 18px !important; }
@@ -341,7 +344,7 @@ body {
 .form-input, .form-select, .form-textarea {
   width: 100%; padding: 8px 12px;
   border: 1px solid var(--border); border-radius: 5px;
-  font-size: 15px; font-family: inherit; background: var(--white); color: var(--dark);
+  font-size: 15px; font-family: inherit; background: var(--surface-champ); color: var(--dark);
   transition: border 0.15s;
 }
 .form-input:focus, .form-select:focus, .form-textarea:focus {
@@ -394,7 +397,7 @@ body {
   display: flex; align-items: center; justify-content: center;
 }
 .chargement-boite {
-  background: var(--white); padding: 22px 30px; border-radius: 10px;
+  background: var(--surface); padding: 22px 30px; border-radius: 10px;
   box-shadow: 0 6px 24px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 14px;
   font-size: 16px; color: var(--primary); font-weight: 600;
 }
@@ -410,7 +413,7 @@ body {
   display: flex; flex-direction: column; gap: 10px; max-width: 440px;
 }
 .notification {
-  background: var(--white); border-left: 5px solid var(--green);
+  background: var(--surface); border-left: 5px solid var(--green);
   box-shadow: 0 6px 20px rgba(0,0,0,0.18); border-radius: 6px;
   padding: 12px 36px 12px 16px; font-size: 15px; position: relative;
   animation: entrer 0.2s ease-out;
@@ -428,7 +431,7 @@ body {
   display: flex; align-items: center; justify-content: center; padding: 16px;
 }
 .modale {
-  background: var(--white); border-radius: 10px; max-width: 480px; width: 100%;
+  background: var(--surface); border-radius: 10px; max-width: 480px; width: 100%;
   box-shadow: 0 10px 40px rgba(0,0,0,0.25); overflow: hidden; border-top: 4px solid var(--accent);
 }
 .modale.danger { border-top-color: var(--red); }
@@ -496,7 +499,7 @@ body {
 .help-text.alerte strong { color: var(--red); }
 .data-table.dense .filtres-colonnes input, .data-table.dense .filtres-colonnes select { min-width: 48px; }
 .data-table.avec-actions tr > :last-child { position: sticky; right: 0; z-index: 1; }
-.data-table.avec-actions tbody td:last-child { background: var(--white); box-shadow: -6px 0 8px -6px rgba(0,0,0,0.18); }
+.data-table.avec-actions tbody td:last-child { background: var(--surface); box-shadow: -6px 0 8px -6px rgba(0,0,0,0.18); }
 .data-table.avec-actions tbody tr:hover td:last-child { background: var(--light-bg); }
 .data-table.avec-actions thead tr:first-child th:last-child { background: var(--primary); }
 .data-table.avec-actions thead tr.filtres-colonnes th:last-child { background: #EAF2F8; }
@@ -576,7 +579,7 @@ body {
 .valeur-encadree { padding: 8px 10px; background: var(--light-blue); border-radius: 4px; font-size: 18px; font-weight: 700; color: var(--green); }
 .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
 .calendar-day-header { background: var(--primary); color: var(--white); padding: 8px; text-align: center; font-weight: 600; font-size: 14px; text-transform: uppercase; }
-.calendar-day { background: var(--white); min-height: 96px; padding: 6px; font-size: 14px; min-width: 0; }
+.calendar-day { background: var(--surface); min-height: 96px; padding: 6px; font-size: 14px; min-width: 0; }
 .calendar-day.outside { background: var(--light-bg); color: var(--mid); }
 .calendar-day.aujourdhui { box-shadow: inset 0 0 0 2px var(--accent); }
 .calendar-day-number { font-weight: 600; margin-bottom: 4px; }
@@ -610,6 +613,25 @@ body {
 tr.ligne-manquante td { background: #FDEDEC; }
 .descriptif-souscat { background: var(--light-blue); border-left: 3px solid var(--secondary); padding: 6px 10px; border-radius: 3px; font-style: normal; color: var(--dark); margin-top: 6px; }
 .descriptif-souscat strong { color: var(--primary); }
+
+/* ═══ LOT 8 : annonce programmée, agendas Google, historique financier ═══ */
+.bloc-annonce { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px 4px; margin: 4px 0 14px; background: var(--surface-champ); }
+.bloc-annonce > .case { font-weight: 600; margin-bottom: 8px; }
+#act-annonce-champs.desactive, #act-annonce-champs.desactive + #act-pj-bloc { opacity: 0.45; }
+.pj-ligne { display: flex; gap: 8px; align-items: center; }
+.pj-ligne .form-input { flex: 1; min-width: 0; }
+.annonce-etat { padding: 8px 12px; border-radius: 6px; margin: 4px 0 8px; font-weight: 600; border-left: 4px solid var(--secondary); background: var(--light-blue); }
+.annonce-etat.ok { border-left-color: var(--green); background: var(--light-green); }
+.annonce-etat.alerte { border-left-color: var(--red); background: var(--light-red); }
+.annonce-etat.neutre { border-left-color: var(--mid); background: var(--light-bg); color: var(--mid); }
+.annonce-etat:empty { display: none; }
+.bandeau-agenda { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  background: var(--surface); border-left: 5px solid var(--secondary); border-radius: 8px; padding: 14px 18px; margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.bandeau-agenda .btn { white-space: nowrap; text-decoration: none; }
+.historique-financier { margin-top: 12px; }
+.historique-financier table { margin-top: 6px; max-width: 640px; }
+@media (max-width: 700px) { .pj-ligne { flex-wrap: wrap; } }
 </style>
 
 
@@ -1051,7 +1073,7 @@ var SERVEUR = (function () {
  * =====================================================================
  */
 
-var VERSION_OUTIL = 'Lot 6c — adhérents réels, dons et sauvegardes (octobre 2026)';
+var VERSION_OUTIL = 'Lot 8 — annonces programmées, report d\'activité, effectif en temps réel (novembre 2026)';
 
 /* ---------------------------------------------------------------------
  * Listes de valeurs autorisées (listes déroulantes)
@@ -1155,17 +1177,25 @@ var SCHEMA = {
       c_('dateDebut', 'Date de début', 'date', { requis: true, lecture: true }),
       c_('dateFin', 'Date de fin', 'date'),
       c_('lieu', 'Lieu', 'texte'),
-      c_('descriptif', 'Descriptif', 'texte'),
+      c_('descriptif', 'Descriptif (texte du mail aux adhérents)', 'texte', { anciensTitres: ['Descriptif'] }),
       c_('maxParticipants', 'Nombre maximum de participants', 'nombre', { min: 1, entier: true }),
-      c_('budgetPrevu', 'Budget prévu (€)', 'montant'),
-      c_('prixParPersonne', 'Prix par personne (€)', 'montant'),
-      c_('coutReelParPersonne', 'Coût réel par personne (€)', 'montant'),
-      c_('participationEuro', 'Participation association par personne (€)', 'montant'),
-      c_('participationPct', 'Participation association par personne (%)', 'nombre', { min: 0, max: 100 }),
+      c_('budgetPrevu', 'Budget prévu global (€)', 'montant', { anciensTitres: ['Budget prévu (€)'] }),
+      c_('prixParPersonne', "Coût pour l'adhérent (€)", 'montant', { anciensTitres: ['Prix par personne (€)'] }),
+      c_('coutReelParPersonne', "Coût réel pour l'association, par personne (€)", 'montant', { anciensTitres: ['Coût réel par personne (€)'] }),
+      c_('participationEuro', "Participation de l'association par personne (automatique, €)", 'montant', { anciensTitres: ['Participation association par personne (€)'] }),
+      c_('participationPct', "Participation de l'association par personne (automatique, %)", 'nombre', { min: 0, max: 100, anciensTitres: ['Participation association par personne (%)'] }),
       c_('nbEcheances', "Nombre d'échéances", 'nombre', { min: 1, max: 12, entier: true, defaut: 1 }),
       c_('datesEcheances', 'Dates des échéances (JJ/MM/AAAA séparées par « ; »)', 'texte'),
       c_('notification', 'Notification par mail', 'oui_non', { defaut: true }),
-      c_('statut', 'Statut', 'liste', { valeurs: LISTES.STATUT_ACT, defaut: 'En préparation' })
+      c_('statut', 'Statut', 'liste', { valeurs: LISTES.STATUT_ACT, defaut: 'En préparation' }),
+      // lot 8 : annonce programmée, relance unique, pièce jointe, report
+      c_('dateEnvoi', "Envoi de l'annonce programmé le", 'date'),
+      c_('heureEnvoi', "Heure d'envoi (HH:MM)", 'texte'),
+      c_('dateRelance', 'Relance programmée le', 'date'),
+      c_('pieceJointe', 'Pièce jointe du mail (lien Drive)', 'texte'),
+      c_('annonceEnvoyee', 'Annonce envoyée le', 'texte', { serveur: true }),
+      c_('relanceEnvoyee', 'Relance envoyée le', 'texte', { serveur: true }),
+      c_('dateInitiale', 'Date initiale (avant report)', 'date', { serveur: true })
     ]
   },
 
@@ -1331,7 +1361,9 @@ var PARAMETRES_DEF = [
   { cle: 'EMAIL_LISTE', libelle: 'Adresse de la liste de diffusion (facultatif)', type: 'email', defaut: '',
     description: "Adresse d'un groupe Google réunissant les adhérents : les notifications d'activité partent vers cette seule adresse (1 envoi au lieu d'un par adhérent, utile avec le quota de 100 destinataires par jour)." },
   { cle: 'COTISATION_DEFAUT', libelle: 'Cotisation par défaut (€)', type: 'montant', defaut: 15,
-    description: "Montant proposé pour un nouvel adhérent (modifiable fiche par fiche pour un don supérieur)." }
+    description: "Montant proposé pour un nouvel adhérent (modifiable fiche par fiche pour un don supérieur)." },
+  { cle: 'LIEN_AGENDA', libelle: 'Lien vers les agendas Google', type: 'texte', defaut: '',
+    description: "Adresse ouverte par le bouton « Ouvrir les agendas Google » de la rubrique Calendrier (compte Google des Brunants)." }
 ];
 
 var TITRES_PARAMETRES = ['Clé', 'Paramètre', 'Valeur', 'Description'];
@@ -1803,6 +1835,9 @@ function validerObjet_(table, obj, existants) {
         break;
     }
   });
+  if (table === 'Activites' && !estVide_(obj.heureEnvoi) && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(String(obj.heureEnvoi).trim())) {
+    erreurs.push('« ' + "Heure d'envoi" + ' » : format HH:MM attendu (ex. 09:00).');
+  }
   if (sch.unicite) {
     var doublon = (existants[table] || []).filter(function (x) {
       return x.id !== obj.id && sch.unicite.every(function (k) {
@@ -1878,6 +1913,11 @@ function ecrireEnregistrement_(ss, ctx, table, brut, origineJournal, actionJourn
   var norm = normaliserEntree_(table, brut, ctx);
   var obj = norm.obj;
   var existants = lireExistants_(ss, table, ctx);
+  // champs tenus par l'outil (ex. « Annonce envoyée le ») : une modification depuis un formulaire ne les efface pas
+  if (obj.id) {
+    var ancien = (existants[table] || []).filter(function (x) { return x.id === obj.id; })[0];
+    if (ancien) sch.champs.forEach(function (ch) { if (ch.serveur && brut[ch.cle] === undefined) obj[ch.cle] = ancien[ch.cle]; });
+  }
   var erreurs = norm.erreurs.concat(reglesMetier_(table, obj, existants, ctx, origineJournal));
   erreurs = erreurs.concat(validerObjet_(table, obj, existants));
   if (erreurs.length) throw new Error(erreurs.join('\n'));
@@ -2475,6 +2515,7 @@ var NOM_CLASSEUR = 'Brunants_Donnees';
 var NOM_DOSSIER = 'Outil_Brunants';
 var NOM_DOSSIER_SAUVEGARDES = 'Sauvegardes';
 var NOM_DOSSIER_FICHES = 'Fiches_inscription';
+var NOM_DOSSIER_PIECES = 'Pieces_jointes';   // lot 8 : fiches et plaquettes jointes aux annonces
 var NB_LIGNES_PREPAREES = 1000;   // lignes formatées à l'avance dans chaque onglet
 
 /* =====================================================================
@@ -2623,6 +2664,7 @@ function setup() {
   // 4. Données de départ (seulement dans les onglets vides)
   var ctx = contexte_(ss);
   chargerDonneesDeDepart_(ss, ctx, rapport);
+  marquerAnnoncesAnterieures_(ss, ctx, props, rapport);
   // lot 6b : un classeur qui a encore les anciennes catégories provisoires doit être réinitialisé
   var catsActuelles = lireTable_(ss, 'Categories', [], ctx);
   completerCategoriesBureau_(ss, ctx, catsActuelles, rapport);
@@ -2634,6 +2676,7 @@ function setup() {
   // 5. Sauvegarde automatique mensuelle
   installerDeclencheurs_();
   rapport.push('Sauvegarde automatique programmée le 1er de chaque mois vers 2 h.');
+  rapport.push('Annonces programmées et relances des activités vérifiées tous les quarts d\'heure.');
 
   journaliser_(ss, 'Installation', 'Classeur', '', 'setup() — ' + rapport.length + ' opération(s)');
   var texte = 'Installation terminée.\n- ' + rapport.join('\n- ');
@@ -2660,6 +2703,30 @@ function completerCategoriesBureau_(ss, ctx, cats, rapport) {
     ecrireLignesDeDepart_(ss, ctx, 'Categories', aAjouter);
     rapport.push('Catégories : sous-catégorie « 8.3 Dons » ajoutée.');
   }
+  // lot 8 (CR du 10/11/2026) : 7.5 « Local et logistique » devient « Intendance », nouvelle 7.8 « Équipement du club »
+  var c75 = cats.filter(function (c) { return c.categorie === '7. Fonctionnement association' && c.sousCategorie === '7.5 Local et logistique'; })[0];
+  var nouveaux75 = categoriesDeDepart_().filter(function (n) { return n.sousCategorie === '7.5 Intendance'; })[0];
+  if (c75 && !cats.some(function (c) { return c.sousCategorie === '7.5 Intendance'; })) {
+    var maj = { categorie: c75.categorie, sousCategorie: nouveaux75.sousCategorie,
+                descriptif: c75.descriptif === 'Intendance et équipements du club.' || !c75.descriptif ? nouveaux75.descriptif : c75.descriptif };
+    var fc5 = ss.getSheetByName('Categories'), v5 = fc5.getDataRange().getValues(), carte5 = carteColonnes_(v5[0], SCHEMA.Categories);
+    var l5 = ligneParId_(v5, carte5.id, c75.id);
+    if (l5 > 0) {
+      fc5.getRange(l5, carte5.sousCategorie + 1).setValue(maj.sousCategorie);
+      if (carte5.descriptif >= 0) fc5.getRange(l5, carte5.descriptif + 1).setValue(maj.descriptif);
+      var report5 = reporterRenommageCategorie_(ss, ctx, c75, Object.assign({}, c75, maj));
+      rapport.push('Catégories : « 7.5 Local et logistique » renommée « 7.5 Intendance ».' + report5);
+    }
+  }
+  var a78 = categoriesDeDepart_().filter(function (n) {
+    return n.sousCategorie === '7.8 Équipement du club' && !cats.some(function (c) { return c.sousCategorie === n.sousCategorie; });
+  });
+  if (a78.length) {
+    var fc8 = ss.getSheetByName('Categories'), base8 = baseId_('Categories', a78[0]), num8 = numeroMax_(fc8, 'Categories', base8);
+    a78.forEach(function (o) { o.id = formaterId_('Categories', base8, ++num8); });
+    ecrireLignesDeDepart_(ss, ctx, 'Categories', a78);
+    rapport.push('Catégories : sous-catégorie « 7.8 Équipement du club » ajoutée.');
+  }
   var ancien72 = 'Frais bancaires (Crédit Mutuel), assurances (MAIF), maintenance informatique, études et développement de nos outils.';
   var c72 = cats.filter(function (c) { return c.sousCategorie === '7.2 Gestion administrative et financière' && c.descriptif === ancien72; })[0];
   if (c72) {
@@ -2670,6 +2737,30 @@ function completerCategoriesBureau_(ss, ctx, cats, rapport) {
     for (var i = 1; i < v.length; i++) if (String(v[i][carte.id]) === c72.id) f.getRange(i + 1, carte.descriptif + 1).setValue(nouveau);
     rapport.push('Catégories : descriptif de 7.2 mis à jour (maintenance informatique en 7.7).');
   }
+}
+
+/**
+ * Lot 8 : les activités enregistrées avant la mise à jour ont déjà eu leur annonce (envoyée à la création).
+ * On le note une fois pour toutes, pour que les envois programmés ne les annoncent pas une seconde fois.
+ */
+function marquerAnnoncesAnterieures_(ss, ctx, props, rapport) {
+  if (props.getProperty('LOT8_ANNONCES_MARQUEES')) return;
+  var f = ss.getSheetByName('Activites');
+  var v = f.getDataRange().getValues();
+  var carte = carteColonnes_(v[0], SCHEMA.Activites);
+  var n = 0;
+  if (carte.annonceEnvoyee >= 0 && carte.relanceEnvoyee >= 0) {
+    for (var i = 1; i < v.length; i++) {
+      if (!String(v[i][carte.id]).trim()) continue;
+      var change = false;
+      if (estVide_(v[i][carte.annonceEnvoyee])) { v[i][carte.annonceEnvoyee] = 'Avant le lot 8 (annonce à la création)'; change = true; }
+      if (estVide_(v[i][carte.relanceEnvoyee])) { v[i][carte.relanceEnvoyee] = 'Sans objet (avant le lot 8)'; change = true; }
+      if (change) n++;
+    }
+    if (n) f.getRange(1, 1, v.length, v[0].length).setValues(v);
+  }
+  props.setProperty('LOT8_ANNONCES_MARQUEES', new Date().toISOString());
+  if (n) rapport.push('Activités : ' + n + ' activité(s) existante(s) marquée(s) « déjà annoncée(s) » (aucun mail ne repartira pour elles).');
 }
 
 function dossierMemorise_(props, cle) {
@@ -2841,6 +2932,8 @@ function preparerParametres_(ss, rapport) {
     if (existants[p.cle]) return;
     var valeur = p.defaut;
     if (p.cle === 'EMAIL_TEST') valeur = Session.getEffectiveUser().getEmail() || '';
+    // lot 8 : agendas Google du compte qui installe l'outil (celui des Brunants)
+    if (p.cle === 'LIEN_AGENDA') valeur = 'https://calendar.google.com/calendar/r' + (Session.getEffectiveUser().getEmail() ? '?authuser=' + Session.getEffectiveUser().getEmail() : '');
     if (p.type === 'oui_non') valeur = valeur ? 'Oui' : 'Non';
     ajouts.push([p.cle, p.libelle, valeur, p.description]);
   });
@@ -3122,9 +3215,10 @@ var CATEGORIES_BUREAU_ = [
   ['7. Fonctionnement association', '7.2 Gestion administrative et financière', 'Frais bancaires (Crédit Mutuel), assurances (MAIF), études et développement de nos outils (la maintenance informatique est en 7.7).'],
   ['7. Fonctionnement association', '7.3 Communication et information', 'Le Maillon : imprimerie, affranchissement, enveloppes, timbres et fournitures de communication.'],
   ['7. Fonctionnement association', '7.4 Gestion des adhérents', 'Fleurs pour décès ou autres circonstances ; cadeaux divers (tombola, départs du CA, etc.).'],
-  ['7. Fonctionnement association', '7.5 Local et logistique', 'Intendance et équipements du club.'],
+  ['7. Fonctionnement association', '7.5 Intendance', 'Fonctionnement courant du club : fournitures et consommables, produits d\'entretien, petit matériel, courses pour les réunions et les manifestations, petites réparations du local.'],
   ['7. Fonctionnement association', '7.6 Administration courante (fonctionnement)', 'Repas d\'étude et d\'animation du CA, fournitures de bureau, photos, vidéos et dépenses diverses à expliciter.'],
   ['7. Fonctionnement association', '7.7 Services et outils informatiques', 'Logiciel Zoom, abonnement Adobe, maintenance informatique.'],
+  ['7. Fonctionnement association', '7.8 Équipement du club', 'Achat d\'équipements durables pour le club (mobilier, sonorisation, vidéoprojecteur, matériel informatique…), isolés des autres dépenses même s\'ils sont rares.'],
   ['8. Subvention et Adhésions', '8.1 Subvention', 'Subventions reçues (commune, département, autres organismes).', 'Recette'],
   ['8. Subvention et Adhésions', '8.2 Adhésion', 'Cotisations annuelles des adhérents.', 'Recette'],
   ['8. Subvention et Adhésions', '8.3 Dons', 'Dons reçus des adhérents ou d\'autres personnes (dons ponctuels, legs).', 'Recette']
@@ -3401,7 +3495,9 @@ function activitesFictives_(adherents) {
       descriptif: 'Activité fictive pour l\'entraînement.',
       maxParticipants: d[6], budgetPrevu: cout * Math.round(d[6] * 0.8), prixParPersonne: prix,
       coutReelParPersonne: cout, participationEuro: part, participationPct: Math.round(100 * part / cout),
-      nbEcheances: d[9], notification: true, statut: d[10], _genre: d[11]
+      nbEcheances: d[9], notification: true, statut: d[10], _genre: d[11],
+      // déjà annoncées : le déclencheur des envois programmés ne doit rien envoyer pour l'entraînement
+      annonceEnvoyee: 'Données d\'entraînement', relanceEnvoyee: 'Données d\'entraînement'
     };
   });
 }
@@ -3596,10 +3692,10 @@ function depensesFictives_(adherents, activites, inscriptions, mobilhome, presta
   });
 
   // 4. Dépenses hors budget (imprévues)
-  ajouter('2025-05-20', 'Vidéoprojecteur pour les réunions', 480, '7. Fonctionnement association', '7.5 Local et logistique', ID_PRESTATAIRE_AUTRE, '', 'Hors budget');
+  ajouter('2025-05-20', 'Vidéoprojecteur pour les réunions', 480, '7. Fonctionnement association', '7.8 Équipement du club', ID_PRESTATAIRE_AUTRE, '', 'Hors budget');
   ajouter('2025-11-30', 'Cadeau de départ de l\'ancien trésorier', 150, '7. Fonctionnement association', '7.4 Gestion des adhérents', ID_PRESTATAIRE_AUTRE, '', 'Hors budget');
-  ajouter('2026-03-12', 'Réparation de la sonorisation', 230, '7. Fonctionnement association', '7.5 Local et logistique', ID_PRESTATAIRE_AUTRE, '', 'Hors budget');
-  ajouter('2026-06-18', 'Remplacement de l\'imprimante du bureau', 189, '7. Fonctionnement association', '7.5 Local et logistique', PRE_.papeterie, '', 'Hors budget');
+  ajouter('2026-03-12', 'Réparation de la sonorisation', 230, '7. Fonctionnement association', '7.5 Intendance', ID_PRESTATAIRE_AUTRE, '', 'Hors budget');
+  ajouter('2026-06-18', 'Remplacement de l\'imprimante du bureau', 189, '7. Fonctionnement association', '7.8 Équipement du club', PRE_.papeterie, '', 'Hors budget');
 
   lignes.sort(function (a, b) { return a.date.localeCompare(b.date); });
   return lignes;
@@ -3765,9 +3861,12 @@ var TAILLE_LOT_EMAILS = 50;   // destinataires par message (en copie cachée)
 /** (Ré)installe le déclencheur mensuel. Appelé par setup(). */
 function installerDeclencheurs_() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
-    if (t.getHandlerFunction() === 'sauvegardeMensuelle') ScriptApp.deleteTrigger(t);
+    var f = t.getHandlerFunction();
+    if (f === 'sauvegardeMensuelle' || f === 'envoisProgrammes') ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('sauvegardeMensuelle').timeBased().onMonthDay(1).atHour(2).create();
+  // lot 8 : annonces programmées et relances, vérifiées tous les quarts d'heure
+  ScriptApp.newTrigger('envoisProgrammes').timeBased().everyMinutes(15).create();
 }
 
 /** Lancée automatiquement le 1er de chaque mois, la nuit. */
@@ -3999,7 +4098,7 @@ function restaurerSauvegarde(id) {
  *  - Mode réel : destinataires en copie cachée, par paquets de 50.
  * Renvoie { envoyes, message }.
  */
-function envoyerMail_(destinataires, sujet, corpsHtml, ss) {
+function envoyerMail_(destinataires, sujet, corpsHtml, ss, piecesJointes) {
   ss = ss || classeur_();
   var p = contexte_(ss).params;
   var uniques = [];
@@ -4007,18 +4106,21 @@ function envoyerMail_(destinataires, sujet, corpsHtml, ss) {
     d = String(d || '').trim();
     if (d && EMAIL_RE_.test(d) && uniques.indexOf(d) < 0) uniques.push(d);
   });
-  if (!uniques.length) return { envoyes: 0, message: 'Aucun destinataire avec une adresse e-mail valide.' };
+  if (!uniques.length) return { envoyes: 0, prevus: 0, message: 'Aucun destinataire avec une adresse e-mail valide.' };
+  var pj = piecesJointes && piecesJointes.length ? { attachments: piecesJointes } : {};
 
   var quota = MailApp.getRemainingDailyQuota();
   if (p.MODE_ENTRAINEMENT) {
     if (!p.EMAIL_TEST) throw new Error('Mode entraînement : renseignez l\'e-mail de test dans Administration > Paramètres.');
     if (quota < 1) throw new Error('Quota d\'envoi d\'e-mails atteint pour aujourd\'hui. Réessayez demain.');
     var bandeau = '<div style="font-family:Calibri,Arial;font-size:14px;border:2px solid #F39C12;background:#FEF5E7;padding:10px;margin-bottom:14px">' +
-      '<strong>MODE ENTRAÎNEMENT</strong> — ce message aurait été envoyé à ' + uniques.length + ' destinataire(s) :<br>' +
+      '<strong>MODE ENTRAÎNEMENT</strong> — en mode réel, ce message partirait du compte de l\'association : ' +
+      'champ « À » = ' + echapperHtml_(Session.getEffectiveUser().getEmail()) + ' (preuve de l\'envoi dans « Messages envoyés »), ' +
+      'adhérents en <strong>copie cachée (Cci)</strong>, invisibles les uns des autres. ' + uniques.length + ' destinataire(s) en Cci :<br>' +
       uniques.map(echapperHtml_).join(', ') + '</div>';
-    MailApp.sendEmail({ to: p.EMAIL_TEST, subject: '[ENTRAÎNEMENT] ' + sujet, htmlBody: bandeau + corpsHtml, name: 'Les Brunants' });
+    MailApp.sendEmail(Object.assign({ to: p.EMAIL_TEST, subject: '[ENTRAÎNEMENT] ' + sujet, htmlBody: bandeau + corpsHtml, name: 'Les Brunants' }, pj));
     journaliser_(ss, 'E-mail', '', '', 'Mode entraînement : « ' + sujet + ' » redirigé vers ' + p.EMAIL_TEST + ' (' + uniques.length + ' destinataire(s) prévus)');
-    return { envoyes: 1, message: 'Mode entraînement : le message a été envoyé uniquement à ' + p.EMAIL_TEST + ' (au lieu de ' + uniques.length + ' destinataire(s)).' };
+    return { envoyes: 1, prevus: uniques.length, message: 'Mode entraînement : le message a été envoyé uniquement à ' + p.EMAIL_TEST + ' (au lieu de ' + uniques.length + ' destinataire(s)).' };
   }
 
   if (quota < uniques.length) {
@@ -4027,11 +4129,12 @@ function envoyerMail_(destinataires, sujet, corpsHtml, ss) {
   }
   var expediteur = Session.getEffectiveUser().getEmail();
   for (var i = 0; i < uniques.length; i += TAILLE_LOT_EMAILS) {
-    MailApp.sendEmail({ to: expediteur, bcc: uniques.slice(i, i + TAILLE_LOT_EMAILS).join(','),
-                        subject: sujet, htmlBody: corpsHtml, name: 'Les Brunants' });
+    // « À » = le compte de l'association (copie dans « Messages envoyés »), adhérents en copie cachée
+    MailApp.sendEmail(Object.assign({ to: expediteur, bcc: uniques.slice(i, i + TAILLE_LOT_EMAILS).join(','),
+                        subject: sujet, htmlBody: corpsHtml, name: 'Les Brunants' }, pj));
   }
-  journaliser_(ss, 'E-mail', '', '', '« ' + sujet + ' » envoyé à ' + uniques.length + ' destinataire(s)');
-  return { envoyes: uniques.length, message: 'E-mail envoyé à ' + uniques.length + ' destinataire(s).' };
+  journaliser_(ss, 'E-mail', '', '', '« ' + sujet + ' » envoyé en copie cachée à ' + uniques.length + ' destinataire(s)');
+  return { envoyes: uniques.length, prevus: uniques.length, message: 'E-mail envoyé en copie cachée (Cci) à ' + uniques.length + ' destinataire(s).' };
 }
 
 /** Bouton « Envoyer un e-mail de test » (Administration). */
@@ -4052,11 +4155,12 @@ function envoyerMailTest() {
  *  ACTIVITÉS : enregistrement et notification
  * ===================================================================== */
 
-/** Création ou modification d'une activité depuis la fiche. Notification envoyée à la création si la case est cochée. */
+/** Création ou modification d'une activité depuis la fiche, puis règle d'envoi de l'annonce (lot 8). */
 function enregistrerActivite(obj) {
   obj = obj || {};
   var appliquer = obj.appliquerEcheances === true;
   delete obj.appliquerEcheances;
+  if (obj.heureEnvoi) obj.heureEnvoi = heureNormalisee_(obj.heureEnvoi) || obj.heureEnvoi;
   var res = avecVerrou_(function () {
     var ss = classeur_();
     var ctx = contexte_(ss);
@@ -4068,52 +4172,237 @@ function enregistrerActivite(obj) {
     return r;
   });
   var message = res.message;
-  if (res.creation && res.obj.notification) {
-    try {
-      message += '\n' + notifierActivite_(res.id).message;
-    } catch (e) {
-      message += '\nNotification non envoyée : ' + e.message;
-    }
+  try {
+    message += annoncerSiPrevu_(res.id);
+  } catch (e) {
+    message += '\nAnnonce non envoyée : ' + e.message;
   }
   return reponse_(message, res.id);
 }
 
-/** Bouton « Envoyer la notification » (renvoi manuel). */
-function notifierActivite(id) {
-  var r = notifierActivite_(id);
-  return reponse_(r.message, id);
+/* ---------------------------------------------------------------------
+ *  Annonce par mail : règle d'envoi (CR du 10/11/2026)
+ *   - « En préparation » : aucun envoi ;
+ *   - « Ouvert aux inscriptions » sans date d'envoi : envoi à l'enregistrement ;
+ *   - « Ouvert aux inscriptions » avec date et heure : envoi à ce moment-là ;
+ *   - une seule relance, à la date de relance, aux adhérents pas encore inscrits.
+ *  Le mail ne contient que le descriptif, et la pièce jointe éventuelle.
+ * ------------------------------------------------------------------- */
+var HEURE_ENVOI_DEFAUT = '09:00';
+
+/** « 9:5 » refusé, « 9:05 » → « 09:05 » ; '' si illisible. */
+function heureNormalisee_(h) {
+  var m = String(h || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+  return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? ('0' + m[1]).slice(-2) + ':' + m[2] : '';
+}
+/** Maintenant, « yyyy-MM-dd HH:mm » dans le fuseau du classeur (comparable comme un texte). */
+function maintenantIso_(ctx) {
+  return Utilities.formatDate(new Date(), (ctx && ctx.tz) || 'Europe/Paris', 'yyyy-MM-dd HH:mm');
+}
+function horodatageFr_(ctx) {
+  return Utilities.formatDate(new Date(), (ctx && ctx.tz) || 'Europe/Paris', 'dd/MM/yyyy HH:mm');
+}
+/** Moment prévu de l'annonce (« yyyy-MM-dd HH:mm »), '' = dès l'enregistrement. */
+function momentAnnonce_(act) {
+  return act.dateEnvoi ? act.dateEnvoi + ' ' + (heureNormalisee_(act.heureEnvoi) || HEURE_ENVOI_DEFAUT) : '';
+}
+/** Moment prévu de la relance, '' = pas de relance. */
+function momentRelance_(act) {
+  return act.dateRelance ? act.dateRelance + ' ' + (heureNormalisee_(act.heureEnvoi) || HEURE_ENVOI_DEFAUT) : '';
+}
+function annonceReussie_(act) { return !!act.annonceEnvoyee && !/^Échec/.test(String(act.annonceEnvoyee)); }
+
+/** Après un enregistrement : envoie, programme ou n'envoie pas l'annonce. Renvoie un complément de message. */
+function annoncerSiPrevu_(id) {
+  return avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    var act = lireEnregistrement_(ss, ctx, 'Activites', id);
+    if (!act.notification || act.annonceEnvoyee) return '';   // pas d'annonce demandée, ou déjà partie
+    var prevu = momentAnnonce_(act);
+    var quand = prevu ? ' le ' + isoVersFr_(act.dateEnvoi) + ' à ' + prevu.slice(11) : '';
+    if (act.statut === 'En préparation') {
+      return '\nAucun mail envoyé : l\'activité est « En préparation ». L\'annonce partira quand elle sera « Ouvert aux inscriptions »' +
+        (quand ? ', au plus tôt' + quand : '') + '.';
+    }
+    if (act.statut !== 'Ouvert aux inscriptions') return '';
+    if (prevu && prevu > maintenantIso_(ctx)) return '\nAnnonce programmée' + quand + '.' + (act.dateRelance ? ' Relance prévue le ' + isoVersFr_(act.dateRelance) + '.' : '');
+    return '\n' + envoyerAnnonce_(ss, ctx, act, 'annonce').message;
+  });
+}
+
+/** Corps du mail : uniquement le texte rédigé (descriptif), retours à la ligne conservés. */
+function corpsAnnonce_(act) {
+  return '<div style="font-family:Calibri,Arial;font-size:15px;color:#1C2833;line-height:1.5">' +
+    echapperHtml_(String(act.descriptif || '').trim()).replace(/\r?\n/g, '<br>') + '</div>';
+}
+
+/** ID d'un fichier Drive à partir de son lien (…/d/ID/…, ?id=ID ou l'ID seul). */
+function idDrive_(lien) {
+  var t = String(lien || '').trim();
+  var m = t.match(/\/d\/([-\w]{10,})/) || t.match(/[?&]id=([-\w]{10,})/) || t.match(/^([-\w]{25,})$/);
+  return m ? m[1] : '';
+}
+
+/** Fichier joint au mail (null s'il n'y en a pas). Erreur claire si le lien est illisible. */
+function pieceJointeBlob_(lien) {
+  if (!String(lien || '').trim()) return null;
+  var id = idDrive_(lien);
+  if (!id) throw new Error('pièce jointe : le lien n\'est pas un lien Google Drive (« ' + lien + ' »).');
+  try {
+    return DriveApp.getFileById(id).getBlob();
+  } catch (e) {
+    throw new Error('pièce jointe introuvable sur le Drive ou non partagée avec le compte qui envoie (« ' + lien + ' »).');
+  }
+}
+
+/** Écrit quelques champs d'une activité (sans repasser par les contrôles du formulaire). */
+function majChampsActivite_(ss, ctx, id, valeurs) {
+  var f = ss.getSheetByName('Activites');
+  var v = f.getDataRange().getValues();
+  var carte = carteColonnes_(v[0], SCHEMA.Activites);
+  var ligne = ligneParId_(v, carte.id, id);
+  if (ligne < 0) return;
+  SCHEMA.Activites.champs.forEach(function (ch) {
+    if (valeurs[ch.cle] !== undefined && carte[ch.cle] >= 0) f.getRange(ligne, carte[ch.cle] + 1).setValue(versCellule_(valeurs[ch.cle], ch));
+  });
 }
 
 /**
- * Envoie l'annonce d'une activité aux adhérents concernés :
- * adhérents actifs, avec une adresse e-mail, sans « Ne plus rien envoyer ».
- * Si une liste de diffusion est paramétrée, un seul message part vers elle.
+ * Envoie l'annonce (ou la relance) d'une activité et note la date d'envoi dans la fiche.
+ * Destinataires : adhérents actifs avec une adresse e-mail, sans « Ne plus rien envoyer » ;
+ * pour la relance, sans ceux qui sont déjà inscrits. Liste de diffusion paramétrée : un seul envoi vers elle.
  */
-function notifierActivite_(id) {
-  var ss = classeur_();
-  var ctx = contexte_(ss);
-  var act = lireEnregistrement_(ss, ctx, 'Activites', id);
+function envoyerAnnonce_(ss, ctx, act, nature) {
+  var relance = nature === 'relance';
+  if (!String(act.descriptif || '').trim()) throw new Error('le descriptif de l\'activité (texte du mail) est vide.');
   var auj = aujourdhuiIso_(ctx);
+  var inscrits = {};
+  if (relance) lireTable_(ss, 'Inscriptions', [], ctx).forEach(function (i) { if (i.activiteId === act.id && i.statut === 'Inscrit') inscrits[i.adherentId] = true; });
   var destinataires = ctx.params.EMAIL_LISTE ? [ctx.params.EMAIL_LISTE] :
     lireTable_(ss, 'Adherents', [], ctx).filter(function (a) {
-      return !a.desinscrit && !a.deces && !a.neRienEnvoyer && a.email && (!a.dateFin || a.dateFin >= auj);
+      return !a.desinscrit && !a.deces && !a.neRienEnvoyer && a.email && (!a.dateFin || a.dateFin >= auj) && !inscrits[a.id];
     }).map(function (a) { return a.email; });
-  var lignes = [
-    ['Dates', isoVersFr_(act.dateDebut) + (act.dateFin ? ' au ' + isoVersFr_(act.dateFin) : '')],
-    ['Lieu', act.lieu || '—'],
-    ['Prix par personne', act.prixParPersonne === '' ? '—' : (Number(act.prixParPersonne) ? act.prixParPersonne + ' €' : 'gratuit')],
-    ['Paiement', Number(act.nbEcheances) > 1 ? 'en ' + act.nbEcheances + ' fois' : 'en une fois'],
-    ['Nombre de places', act.maxParticipants || '—']
-  ];
-  var corps = '<div style="font-family:Calibri,Arial;font-size:15px;color:#1C2833">' +
-    '<h2 style="color:#1A5276;margin:0 0 8px">' + echapperHtml_(act.nom) + '</h2>' +
-    (act.descriptif ? '<p>' + echapperHtml_(act.descriptif) + '</p>' : '') +
-    '<table style="border-collapse:collapse">' + lignes.map(function (l) {
-      return '<tr><td style="padding:3px 12px 3px 0;color:#5D6D7E">' + l[0] + '</td><td style="padding:3px 0"><b>' + echapperHtml_(String(l[1])) + '</b></td></tr>';
-    }).join('') + '</table>' +
-    '<p>Pour vous inscrire, contactez l\'organisateur ou un membre du bureau.</p><p>Le bureau des Brunants</p></div>';
-  var r = envoyerMail_(destinataires, 'Nouvelle activité : ' + act.nom, corps, ss);
-  return { message: 'Notification : ' + r.message };
+  var pj = pieceJointeBlob_(act.pieceJointe);
+  var r = envoyerMail_(destinataires, (relance ? 'Rappel : ' : '') + act.nom, corpsAnnonce_(act), ss, pj ? [pj] : null);
+  var trace = horodatageFr_(ctx) + ' — ' + (r.prevus || 0) + ' destinataire(s)' + (ctx.params.MODE_ENTRAINEMENT ? ' (mode entraînement)' : '');
+  var champs = {};
+  champs[relance ? 'relanceEnvoyee' : 'annonceEnvoyee'] = trace;
+  // relance demandée mais déjà dépassée (activité restée longtemps « En préparation ») : 10 jours après l'envoi réel
+  if (!relance && act.dateRelance && act.dateRelance <= auj) champs.dateRelance = ajouterJours_(auj, 10);
+  majChampsActivite_(ss, ctx, act.id, champs);
+  journaliser_(ss, relance ? 'Relance' : 'Annonce', 'Activites', act.id, act.nom + ' — ' + r.message + (pj ? ' Pièce jointe : ' + pj.getName() + '.' : ''));
+  return { message: (relance ? 'Relance' : 'Annonce') + ' : ' + r.message };
+}
+
+/** Bouton « Envoyer l'annonce maintenant » (premier envoi manuel ou renvoi). */
+function notifierActivite(id) {
+  var msg = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    var act = lireEnregistrement_(ss, ctx, 'Activites', id);
+    if (act.statut === 'En préparation') throw new Error('Activité « En préparation » : aucun mail n\'est envoyé. Passez-la d\'abord à « Ouvert aux inscriptions ».');
+    return envoyerAnnonce_(ss, ctx, act, 'annonce').message;
+  });
+  return reponse_(msg, id);
+}
+
+/**
+ * Lancée automatiquement tous les quarts d'heure (déclencheur installé par setup) :
+ * envoie les annonces programmées et les relances arrivées à échéance.
+ * Un échec est noté dans la fiche (« Échec … ») et au journal, sans nouvel essai automatique.
+ */
+function envoisProgrammes() {
+  var ss = classeur_();
+  var ctx = contexte_(ss);
+  var maintenant = maintenantIso_(ctx), auj = aujourdhuiIso_(ctx);
+  var bilan = [];
+  lireTable_(ss, 'Activites', [], ctx).forEach(function (a) {
+    if (!a.notification || a.statut !== 'Ouvert aux inscriptions') return;
+    var nature = '';
+    if (!a.annonceEnvoyee) nature = momentAnnonce_(a) <= maintenant ? 'annonce' : '';
+    else if (annonceReussie_(a) && !a.relanceEnvoyee && a.dateRelance && momentRelance_(a) <= maintenant && (!a.dateDebut || a.dateDebut >= auj)) nature = 'relance';
+    if (!nature) return;
+    try {
+      bilan.push(avecVerrou_(function () {
+        var act = lireEnregistrement_(ss, ctx, 'Activites', a.id);   // relue sous verrou : jamais deux envois
+        if (nature === 'annonce' ? act.annonceEnvoyee : act.relanceEnvoyee) return '';
+        return envoyerAnnonce_(ss, ctx, act, nature).message;
+      }));
+    } catch (e) {
+      var champs = {};
+      champs[nature === 'relance' ? 'relanceEnvoyee' : 'annonceEnvoyee'] = 'Échec ' + horodatageFr_(ctx) + ' : ' + e.message;
+      majChampsActivite_(ss, ctx, a.id, champs);
+      journaliser_(ss, 'Erreur', 'Activites', a.id, (nature === 'relance' ? 'Relance' : 'Annonce') + ' programmée non envoyée : ' + e.message);
+    }
+  });
+  return bilan.filter(Boolean);
+}
+
+/**
+ * Pièce jointe choisie sur le PC (fiche ou plaquette) : rangée dans Outil_Brunants/Pieces_jointes.
+ * Renvoie le lien Drive à mettre dans la fiche activité.
+ */
+function deposerPieceJointe(nom, typeMime, base64) {
+  if (!base64) throw new Error('Fichier vide.');
+  var props = PropertiesService.getScriptProperties();
+  var dossier = dossierMemorise_(props, 'ID_PIECES');
+  if (!dossier) {
+    var racine = dossierMemorise_(props, 'ID_DOSSIER');
+    if (!racine) throw new Error('Dossier Outil_Brunants introuvable : relancez setup().');
+    dossier = sousDossier_(racine, NOM_DOSSIER_PIECES);
+    props.setProperty('ID_PIECES', dossier.getId());
+  }
+  var blob = Utilities.newBlob(Utilities.base64Decode(base64), typeMime || 'application/octet-stream', String(nom || 'piece_jointe'));
+  var fichier = dossier.createFile(blob);
+  journaliser_(classeur_(), 'Pièce jointe', 'Activites', '', 'Fichier « ' + nom + ' » déposé dans ' + NOM_DOSSIER_PIECES);
+  return { ok: true, url: fichier.getUrl(), nom: String(nom || ''), message: 'Fichier « ' + nom + ' » déposé sur le Drive (dossier ' + NOM_DOSSIER_PIECES + ').' };
+}
+
+/**
+ * Report d'une activité à une autre date (ex. sortie reportée à l'année suivante).
+ * L'activité garde son ID, ses inscrits et ses paiements ; les dates des échéances non payées
+ * sont décalées du même nombre de jours. Les recettes et dépenses déjà passées restent
+ * dans l'année où elles ont été payées (la fiche les rappelle pour information).
+ */
+function reporterActivite(id, nouvelleDate, decalerEcheances) {
+  var res = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    var act = lireEnregistrement_(ss, ctx, 'Activites', id);
+    var iso = texteVersIso_(nouvelleDate);
+    if (!iso) throw new Error('Nouvelle date de début invalide.');
+    if (iso === act.dateDebut) throw new Error('La nouvelle date est identique à la date actuelle.');
+    var jours = Math.round((isoVersDate_(iso) - isoVersDate_(act.dateDebut)) / 86400000);
+    var champs = { dateDebut: iso };
+    if (act.dateFin) champs.dateFin = ajouterJours_(act.dateFin, jours);
+    if (!act.dateInitiale) champs.dateInitiale = act.dateDebut;
+    if (act.datesEcheances) {
+      champs.datesEcheances = datesEcheancesActivite_(act).map(function (d) { return d ? isoVersFr_(ajouterJours_(d, jours)) : ''; }).join('; ');
+    }
+    if (act.statut === 'Annulé') champs.statut = 'En préparation';
+    majChampsActivite_(ss, ctx, id, champs);
+    var n = 0;
+    if (decalerEcheances !== false) {
+      var insIds = {};
+      lireTable_(ss, 'Inscriptions', [], ctx).forEach(function (i) { if (i.activiteId === id) insIds[i.id] = true; });
+      var f = ss.getSheetByName('Echeances');
+      var v = f.getDataRange().getValues();
+      var carte = carteColonnes_(v[0], SCHEMA.Echeances);
+      var ech = lireTable_(ss, 'Echeances', [], ctx);
+      ech.forEach(function (e) {
+        if (!insIds[e.inscriptionId] || e.paye || !e.datePrevue) return;
+        var ligne = ligneParId_(v, carte.id, e.id);
+        if (ligne > 0) { f.getRange(ligne, carte.datePrevue + 1).setValue(isoVersDate_(ajouterJours_(e.datePrevue, jours))); n++; }
+      });
+    }
+    var resume = '« ' + act.nom + ' » reportée du ' + isoVersFr_(act.dateDebut) + ' au ' + isoVersFr_(iso) +
+      (n ? ' ; ' + n + ' échéance(s) non payée(s) décalée(s) de ' + jours + ' jour(s)' : '') + '.';
+    journaliser_(ss, 'Report', 'Activites', id, resume);
+    return { message: 'Activité ' + id + ' ' + resume + (champs.statut ? ' Statut remis à « En préparation ».' : '') +
+      ' Les recettes et dépenses déjà enregistrées restent dans leur année de paiement.' };
+  });
+  return reponse_(res.message, id);
 }
 
 /* =====================================================================
@@ -4506,11 +4795,11 @@ function genererFicheInscription(activiteId) {
       ['Descriptif', act.descriptif || '—'],
       ['Date(s)', isoVersFr_(act.dateDebut) + (act.dateFin ? ' au ' + isoVersFr_(act.dateFin) : '')],
       ['Lieu', act.lieu || '—'],
-      ['Organisateur', org ? nomComplet_(org) + (org.mobile || org.telFixe ? ' — ' + (org.mobile || org.telFixe) : '') : '—'],
+      ['Organisateur', org ? nomComplet_(org) + (org.mobile || org.telFixe ? ' — ' + telLisible_(org.mobile || org.telFixe) : '') : '—'],
       ['Nombre maximum de participants', String(act.maxParticipants || '—')],
-      ['Budget prévu', act.budgetPrevu === '' ? '—' : act.budgetPrevu + ' €'],
-      ['Participation demandée par personne', prix ? prix + ' €' + (n > 1 ? ' (en ' + n + ' fois)' : '') : 'gratuit'],
-      ['Somme subventionnée par l\'association par personne', part + ' €']
+      ['Budget prévu global', act.budgetPrevu === '' ? '—' : act.budgetPrevu + ' €'],
+      ['Coût pour l\'adhérent', prix ? prix + ' €' + (n > 1 ? ' (en ' + n + ' fois)' : '') : 'gratuit'],
+      ['Participation de l\'association par personne', part + ' €']
     ];
     var tInfos = body.appendTable(infos);
     tInfos.setBorderWidth(0);
@@ -4524,7 +4813,7 @@ function genererFicheInscription(activiteId) {
     for (var i = 0; i < nbLignes; i++) {
       var ins = inscriptions[i];
       var a = ins ? adherents[ins.adherentId] || {} : null;
-      var l = [String(i + 1), a ? a.nom : '', a ? a.prenom : '', a ? a.email || '' : '', a ? a.mobile || a.telFixe || '' : ''];
+      var l = [String(i + 1), a ? a.nom : '', a ? a.prenom : '', a ? a.email || '' : '', a ? telLisible_(a.mobile || a.telFixe || '') : ''];
       for (var j = 1; j <= n; j++) {
         var e = ins ? echeances.filter(function (x) { return x.inscriptionId === ins.id && Number(x.numero) === j; })[0] : null;
         l.push(e && e.paye ? '☑' : '☐', e && e.paye ? isoVersFr_(e.datePaiement) : '');
@@ -4580,6 +4869,15 @@ function reinitialiserDonnees() {
       (reels ? '\nVos ' + reels.nb + ' adhérents réels ont été conservés tels quels.' : '') };
   });
   return reponse_(res.message);
+}
+
+/** Téléphone lisible : « 0632455489 » → « 06 32 45 54 89 » (autres formats inchangés). */
+function telLisible_(t) {
+  var brut = String(t || '').trim();
+  var c = brut.replace(/[\s.\-()]/g, '');
+  if (/^0\d{9}$/.test(c)) return c.replace(/(\d{2})(?=\d)/g, '$1 ');
+  if (/^\+33\d{9}$/.test(c)) return '+33 ' + c.slice(3, 4) + ' ' + c.slice(4).replace(/(\d{2})(?=\d)/g, '$1 ');
+  return brut;
 }
 
 /**
@@ -5119,6 +5417,12 @@ function importerDonnees(table, lignes, mode, decalage) {
       details = viderPourRemplacement_(cible, table, futurs);
       if (table === 'Prestataires') assurerPrestataireAutre_(cible, ctxCible, []);
     }
+    // lot 8 : une activité importée déjà ouverte n'est pas annoncée automatiquement (pas d'envoi en masse à l'import)
+    if (table === 'Activites') bonnes.forEach(function (e) {
+      if (e.obj.statut === 'En préparation') return;
+      if (!e.obj.annonceEnvoyee) e.obj.annonceEnvoyee = 'Importée (pas d\'annonce automatique)';
+      if (!e.obj.relanceEnvoyee) e.obj.relanceEnvoyee = 'Sans objet (importée)';
+    });
     var ids = ecrireImport_(cible, ctxCible, table, bonnes);
     var stats = statsImport_(entrees);
     stats.importees = ids.length;
@@ -5171,7 +5475,7 @@ function ecrireRapportAssistant_(test, table, entrees, stats, details, ctx) {
 }
 
   setup();
-  return { actifALaDate_: actifALaDate_, activitesFictives_: activitesFictives_, adherentsFictifs_: adherentsFictifs_, adherentsReels_: adherentsReels_, ajouterEnBloc_: ajouterEnBloc_, ajouterJours_: ajouterJours_, analyserImport_: analyserImport_, annulerPaiement: annulerPaiement, annulerRemboursement: annulerRemboursement, appliquerDatesEcheances_: appliquerDatesEcheances_, arrondi2_: arrondi2_, assurerLignes_: assurerLignes_, assurerPrestataireAutre_: assurerPrestataireAutre_, attribuerIdsParDate_: attribuerIdsParDate_, aujourdhuiIso_: aujourdhuiIso_, avecVerrou_: avecVerrou_, avertissement_: avertissement_, baseId_: baseId_, budgetsDeDepart_: budgetsDeDepart_, c_: c_, calculerChamps_: calculerChamps_, carteColonnes_: carteColonnes_, categoriesDeDepart_: categoriesDeDepart_, champsImport: champsImport, chargerDonneesDeDepart_: chargerDonneesDeDepart_, chargerTout: chargerTout, cheminDossier_: cheminDossier_, classeur_: classeur_, completerCategoriesBureau_: completerCategoriesBureau_, contexteEcheance_: contexteEcheance_, contexte_: contexte_, controlesLecture_: controlesLecture_, convertirLecture_: convertirLecture_, creerCopieTest_: creerCopieTest_, dateIso_: dateIso_, datesEcheancesActivite_: datesEcheancesActivite_, decalerIso_: decalerIso_, depensesFictives_: depensesFictives_, desinscrire: desinscrire, desinscrireActivite: desinscrireActivite, deuxChiffres_: deuxChiffres_, doGet: doGet, dossierFiches_: dossierFiches_, dossierMemorise_: dossierMemorise_, dossierSauvegardes_: dossierSauvegardes_, echapperHtml_: echapperHtml_, echeancesFictives_: echeancesFictives_, ecrireEnregistrement_: ecrireEnregistrement_, ecrireImport_: ecrireImport_, ecrireLignesDeDepart_: ecrireLignesDeDepart_, ecrireRapportAssistant_: ecrireRapportAssistant_, ecrireRapportImport_: ecrireRapportImport_, effectuerSauvegarde_: effectuerSauvegarde_, emailUtilisateur_: emailUtilisateur_, enregistrer: enregistrer, enregistrerActivite: enregistrerActivite, enregistrerBudgets: enregistrerBudgets, enregistrerLocation: enregistrerLocation, enregistrerParametres: enregistrerParametres, envoyerMailTest: envoyerMailTest, envoyerMail_: envoyerMail_, estCopieTest_: estCopieTest_, estDansDossier_: estDansDossier_, estVide_: estVide_, filtrerOnglet_: filtrerOnglet_, formaterId_: formaterId_, genererFicheInscription: genererFicheInscription, genererId_: genererId_, hasard_: hasard_, importerDonnees: importerDonnees, include: include, infosImport: infosImport, inscriptionsFictives_: inscriptionsFictives_, inscrireActivite: inscrireActivite, installerDeclencheurs_: installerDeclencheurs_, isoFictif_: isoFictif_, isoVersDate_: isoVersDate_, isoVersFr_: isoVersFr_, jeuDeDepart_: jeuDeDepart_, journaliser_: journaliser_, ligneParId_: ligneParId_, lignesOnglet_: lignesOnglet_, lireEnregistrement_: lireEnregistrement_, lireExistants_: lireExistants_, lireFichierImport_: lireFichierImport_, lireJournal_: lireJournal_, lireParametres_: lireParametres_, lireTable_: lireTable_, listerSauvegardes: listerSauvegardes, menuInfoCopieTest: menuInfoCopieTest, menuOuvrirOutil: menuOuvrirOutil, menuSauvegarder: menuSauvegarder, menuSetup: menuSetup, messageLigneAutomatique_: messageLigneAutomatique_, mettreEnFormeJournal_: mettreEnFormeJournal_, mettreEnFormeTable_: mettreEnFormeTable_, migrerBudgetsFictifsLot1_: migrerBudgetsFictifsLot1_, mobilHomeFictif_: mobilHomeFictif_, modifierEcheance: modifierEcheance, nomComplet_: nomComplet_, normaliserEntete_: normaliserEntete_, normaliserEntree_: normaliserEntree_, normaliserLigneImport_: normaliserLigneImport_, notifierActivite: notifierActivite, notifierActivite_: notifierActivite_, numeroMax_: numeroMax_, objetsDepuisLignes_: objetsDepuisLignes_, onOpen: onOpen, ongletSansDonnees_: ongletSansDonnees_, ouvrirSauvegarde_: ouvrirSauvegarde_, payerEcheance: payerEcheance, planifierEcheances_: planifierEcheances_, premierParent_: premierParent_, preparerEntetes_: preparerEntetes_, preparerParametres_: preparerParametres_, prestatairesFictifs_: prestatairesFictifs_, purgerSauvegardes_: purgerSauvegardes_, recalculerAides_: recalculerAides_, recettesFictives_: recettesFictives_, regionDepuisCp_: regionDepuisCp_, reglesMetier_: reglesMetier_, reglesMouvement_: reglesMouvement_, reinitialiserDonnees: reinitialiserDonnees, reinscrire: reinscrire, rembourserEcheance: rembourserEcheance, reponse_: reponse_, reporterRenommageCategorie_: reporterRenommageCategorie_, restaurerSauvegarde: restaurerSauvegarde, resumeEnregistrement_: resumeEnregistrement_, resumeLigneImport_: resumeLigneImport_, sansAccentsMail_: sansAccentsMail_, sansAccents_: sansAccents_, sauvegardeMensuelle: sauvegardeMensuelle, sauvegarderMaintenant: sauvegarderMaintenant, sauvegardesDisponibles_: sauvegardesDisponibles_, schemaPourInterface_: schemaPourInterface_, setup: setup, sousCategoriePour_: sousCategoriePour_, sousDossier_: sousDossier_, statsImport_: statsImport_, styliserEntetes_: styliserEntetes_, supprimer: supprimer, supprimerFeuillesParDefaut_: supprimerFeuillesParDefaut_, supprimerLocation: supprimerLocation, supprimerParIds_: supprimerParIds_, telFictif_: telFictif_, testerImportAdherents: testerImportAdherents, texteVersIso_: texteVersIso_, texteVersNombre_: texteVersNombre_, trouverFichierImport_: trouverFichierImport_, typesCompatibles_: typesCompatibles_, usagesEnregistrement_: usagesEnregistrement_, validerObjet_: validerObjet_, verifierImport: verifierImport, verifierReferences_: verifierReferences_, verifierSauvegarde: verifierSauvegarde, versCellule_: versCellule_, viderPourRemplacement_: viderPourRemplacement_ };
+  return { actifALaDate_: actifALaDate_, activitesFictives_: activitesFictives_, adherentsFictifs_: adherentsFictifs_, adherentsReels_: adherentsReels_, ajouterEnBloc_: ajouterEnBloc_, ajouterJours_: ajouterJours_, analyserImport_: analyserImport_, annonceReussie_: annonceReussie_, annoncerSiPrevu_: annoncerSiPrevu_, annulerPaiement: annulerPaiement, annulerRemboursement: annulerRemboursement, appliquerDatesEcheances_: appliquerDatesEcheances_, arrondi2_: arrondi2_, assurerLignes_: assurerLignes_, assurerPrestataireAutre_: assurerPrestataireAutre_, attribuerIdsParDate_: attribuerIdsParDate_, aujourdhuiIso_: aujourdhuiIso_, avecVerrou_: avecVerrou_, avertissement_: avertissement_, baseId_: baseId_, budgetsDeDepart_: budgetsDeDepart_, c_: c_, calculerChamps_: calculerChamps_, carteColonnes_: carteColonnes_, categoriesDeDepart_: categoriesDeDepart_, champsImport: champsImport, chargerDonneesDeDepart_: chargerDonneesDeDepart_, chargerTout: chargerTout, cheminDossier_: cheminDossier_, classeur_: classeur_, completerCategoriesBureau_: completerCategoriesBureau_, contexteEcheance_: contexteEcheance_, contexte_: contexte_, controlesLecture_: controlesLecture_, convertirLecture_: convertirLecture_, corpsAnnonce_: corpsAnnonce_, creerCopieTest_: creerCopieTest_, dateIso_: dateIso_, datesEcheancesActivite_: datesEcheancesActivite_, decalerIso_: decalerIso_, depensesFictives_: depensesFictives_, deposerPieceJointe: deposerPieceJointe, desinscrire: desinscrire, desinscrireActivite: desinscrireActivite, deuxChiffres_: deuxChiffres_, doGet: doGet, dossierFiches_: dossierFiches_, dossierMemorise_: dossierMemorise_, dossierSauvegardes_: dossierSauvegardes_, echapperHtml_: echapperHtml_, echeancesFictives_: echeancesFictives_, ecrireEnregistrement_: ecrireEnregistrement_, ecrireImport_: ecrireImport_, ecrireLignesDeDepart_: ecrireLignesDeDepart_, ecrireRapportAssistant_: ecrireRapportAssistant_, ecrireRapportImport_: ecrireRapportImport_, effectuerSauvegarde_: effectuerSauvegarde_, emailUtilisateur_: emailUtilisateur_, enregistrer: enregistrer, enregistrerActivite: enregistrerActivite, enregistrerBudgets: enregistrerBudgets, enregistrerLocation: enregistrerLocation, enregistrerParametres: enregistrerParametres, envoisProgrammes: envoisProgrammes, envoyerAnnonce_: envoyerAnnonce_, envoyerMailTest: envoyerMailTest, envoyerMail_: envoyerMail_, estCopieTest_: estCopieTest_, estDansDossier_: estDansDossier_, estVide_: estVide_, filtrerOnglet_: filtrerOnglet_, formaterId_: formaterId_, genererFicheInscription: genererFicheInscription, genererId_: genererId_, hasard_: hasard_, heureNormalisee_: heureNormalisee_, horodatageFr_: horodatageFr_, idDrive_: idDrive_, importerDonnees: importerDonnees, include: include, infosImport: infosImport, inscriptionsFictives_: inscriptionsFictives_, inscrireActivite: inscrireActivite, installerDeclencheurs_: installerDeclencheurs_, isoFictif_: isoFictif_, isoVersDate_: isoVersDate_, isoVersFr_: isoVersFr_, jeuDeDepart_: jeuDeDepart_, journaliser_: journaliser_, ligneParId_: ligneParId_, lignesOnglet_: lignesOnglet_, lireEnregistrement_: lireEnregistrement_, lireExistants_: lireExistants_, lireFichierImport_: lireFichierImport_, lireJournal_: lireJournal_, lireParametres_: lireParametres_, lireTable_: lireTable_, listerSauvegardes: listerSauvegardes, maintenantIso_: maintenantIso_, majChampsActivite_: majChampsActivite_, marquerAnnoncesAnterieures_: marquerAnnoncesAnterieures_, menuInfoCopieTest: menuInfoCopieTest, menuOuvrirOutil: menuOuvrirOutil, menuSauvegarder: menuSauvegarder, menuSetup: menuSetup, messageLigneAutomatique_: messageLigneAutomatique_, mettreEnFormeJournal_: mettreEnFormeJournal_, mettreEnFormeTable_: mettreEnFormeTable_, migrerBudgetsFictifsLot1_: migrerBudgetsFictifsLot1_, mobilHomeFictif_: mobilHomeFictif_, modifierEcheance: modifierEcheance, momentAnnonce_: momentAnnonce_, momentRelance_: momentRelance_, nomComplet_: nomComplet_, normaliserEntete_: normaliserEntete_, normaliserEntree_: normaliserEntree_, normaliserLigneImport_: normaliserLigneImport_, notifierActivite: notifierActivite, numeroMax_: numeroMax_, objetsDepuisLignes_: objetsDepuisLignes_, onOpen: onOpen, ongletSansDonnees_: ongletSansDonnees_, ouvrirSauvegarde_: ouvrirSauvegarde_, payerEcheance: payerEcheance, pieceJointeBlob_: pieceJointeBlob_, planifierEcheances_: planifierEcheances_, premierParent_: premierParent_, preparerEntetes_: preparerEntetes_, preparerParametres_: preparerParametres_, prestatairesFictifs_: prestatairesFictifs_, purgerSauvegardes_: purgerSauvegardes_, recalculerAides_: recalculerAides_, recettesFictives_: recettesFictives_, regionDepuisCp_: regionDepuisCp_, reglesMetier_: reglesMetier_, reglesMouvement_: reglesMouvement_, reinitialiserDonnees: reinitialiserDonnees, reinscrire: reinscrire, rembourserEcheance: rembourserEcheance, reponse_: reponse_, reporterActivite: reporterActivite, reporterRenommageCategorie_: reporterRenommageCategorie_, restaurerSauvegarde: restaurerSauvegarde, resumeEnregistrement_: resumeEnregistrement_, resumeLigneImport_: resumeLigneImport_, sansAccentsMail_: sansAccentsMail_, sansAccents_: sansAccents_, sauvegardeMensuelle: sauvegardeMensuelle, sauvegarderMaintenant: sauvegarderMaintenant, sauvegardesDisponibles_: sauvegardesDisponibles_, schemaPourInterface_: schemaPourInterface_, setup: setup, sousCategoriePour_: sousCategoriePour_, sousDossier_: sousDossier_, statsImport_: statsImport_, styliserEntetes_: styliserEntetes_, supprimer: supprimer, supprimerFeuillesParDefaut_: supprimerFeuillesParDefaut_, supprimerLocation: supprimerLocation, supprimerParIds_: supprimerParIds_, telFictif_: telFictif_, telLisible_: telLisible_, testerImportAdherents: testerImportAdherents, texteVersIso_: texteVersIso_, texteVersNombre_: texteVersNombre_, trouverFichierImport_: trouverFichierImport_, typesCompatibles_: typesCompatibles_, usagesEnregistrement_: usagesEnregistrement_, validerObjet_: validerObjet_, verifierImport: verifierImport, verifierReferences_: verifierReferences_, verifierSauvegarde: verifierSauvegarde, versCellule_: versCellule_, viderPourRemplacement_: viderPourRemplacement_ };
 })();
 
 /* google.script.run simulé : JSON uniquement, Date interdite, fonctions « _ » privées */
@@ -6093,7 +6397,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="panel-body no-padding">
           <div class="table-scroll">
             <table class="data-table">
-              <thead><tr><th>Activité</th><th>Catégorie</th><th class="center">Inscrits</th><th class="number">Coût total</th><th class="number">Prix / pers.</th><th class="number">Part. asso</th><th class="center">Recouvrement</th></tr></thead>
+              <thead><tr><th>Activité</th><th>Catégorie</th><th class="center">Inscrits</th><th class="number">Coût total</th><th class="number">Coût adhérent / pers.</th><th class="number">Part. asso</th><th class="center">Recouvrement</th></tr></thead>
               <tbody id="act-couts"></tbody>
             </table>
           </div>
@@ -6136,13 +6440,15 @@ document.addEventListener('DOMContentLoaded', function () {
               <div class="form-group"><label class="form-label">Lieu</label>
                 <input class="form-input" type="text" data-champ="lieu"></div>
             </div>
-            <div class="form-group"><label class="form-label">Description / détails</label>
-              <textarea class="form-textarea" rows="2" data-champ="descriptif"></textarea></div>
+            <div class="form-group"><label class="form-label">Descriptif — texte du mail envoyé aux adhérents</label>
+              <textarea class="form-textarea" rows="5" data-champ="descriptif" placeholder="Rédigez ici le texte de l'annonce, tel qu'il sera lu par les adhérents."></textarea>
+              <div class="form-hint">Le mail d'annonce ne contient <strong>que ce texte</strong> (et la pièce jointe éventuelle) : ni date, ni prix, ni nombre de places ne sont ajoutés.</div></div>
             <div class="form-row-3">
               <div class="form-group"><label class="form-label">Places max</label>
                 <input class="form-input" type="number" min="1" step="1" data-champ="maxParticipants"></div>
-              <div class="form-group"><label class="form-label">Budget prévu (€)</label>
-                <input class="form-input" type="number" min="0" step="0.01" data-champ="budgetPrevu"></div>
+              <div class="form-group"><label class="form-label">Budget prévu global (€)</label>
+                <input class="form-input" type="number" min="0" step="0.01" data-champ="budgetPrevu">
+                <div class="form-hint">ex. 20 places × 60 € = 1 200 €</div></div>
               <div class="form-group"><label class="form-label">Nombre d'échéances</label>
                 <select class="form-select" data-champ="nbEcheances"></select>
                 <div class="form-hint">Paiement en 1 à 12 fois</div></div>
@@ -6155,15 +6461,37 @@ document.addEventListener('DOMContentLoaded', function () {
               <label class="case hidden" id="act-appliquer-bloc"><input type="checkbox" id="act-appliquer-echeances"> Appliquer aussi ces dates aux échéances non payées des inscrits actuels</label>
             </div>
             <div class="form-row-3">
-              <div class="form-group"><label class="form-label">Prix par personne (€)</label>
-                <input class="form-input" type="number" min="0" step="0.01" data-champ="prixParPersonne"></div>
-              <div class="form-group"><label class="form-label">Coût réel par personne (€)</label>
+              <div class="form-group"><label class="form-label">Coût pour l'adhérent (€)</label>
+                <input class="form-input" type="number" min="0" step="0.01" data-champ="prixParPersonne">
+                <div class="form-hint">Ce que la personne paie réellement</div></div>
+              <div class="form-group"><label class="form-label">Coût réel pour l'association, par personne (€)</label>
                 <input class="form-input" type="number" min="0" step="0.01" data-champ="coutReelParPersonne"></div>
-              <div class="form-group"><label class="form-label">Participation de l'association / pers.</label>
-                <input class="form-input champ-calcule" type="text" id="act-participation" readonly tabindex="-1" placeholder="calculée : coût − prix"></div>
+              <div class="form-group"><label class="form-label">Participation de l'association par personne (automatique)</label>
+                <input class="form-input champ-calcule" type="text" id="act-participation" readonly tabindex="-1" placeholder="calculée : coût réel − coût pour l'adhérent"></div>
             </div>
-            <label class="case"><input type="checkbox" data-champ="notification"> Notification par mail aux adhérents à la création de l'activité</label>
-            <div class="form-hint" style="margin-bottom:10px">En mode entraînement, l'e-mail part uniquement vers l'adresse de test.</div>
+            <div class="bloc-annonce" id="act-annonce-bloc">
+              <label class="case"><input type="checkbox" data-champ="notification"> Annoncer l'activité par mail aux adhérents</label>
+              <div class="form-row-3" id="act-annonce-champs">
+                <div class="form-group"><label class="form-label">Envoi programmé le</label>
+                  <input class="form-input" type="date" data-champ="dateEnvoi">
+                  <div class="form-hint">Vide = envoi à l'enregistrement</div></div>
+                <div class="form-group"><label class="form-label">à (heure)</label>
+                  <input class="form-input" type="time" step="900" data-champ="heureEnvoi">
+                  <div class="form-hint">Envoi dans le quart d'heure qui suit</div></div>
+                <div class="form-group"><label class="form-label">Relance unique le</label>
+                  <input class="form-input" type="date" data-champ="dateRelance">
+                  <div class="form-hint">Environ 10 jours après l'envoi, aux non-inscrits. Vide = pas de relance</div></div>
+              </div>
+              <div class="form-group" id="act-pj-bloc"><label class="form-label">Pièce jointe (fiche ou plaquette)</label>
+                <div class="pj-ligne">
+                  <input class="form-input" type="text" data-champ="pieceJointe" placeholder="Lien Google Drive du fichier, ou bouton à droite">
+                  <button type="button" class="btn btn-secondary btn-sm" id="act-pj-choisir">&#128206; Choisir sur le PC</button>
+                  <input type="file" id="act-pj-fichier" class="hidden" accept=".pdf,.doc,.docx,.odt,.jpg,.jpeg,.png">
+                </div>
+                <div class="form-hint">Le fichier choisi sur le PC est rangé sur le Drive (dossier Outil_Brunants/Pieces_jointes) puis joint au mail. 10 Mo au plus.</div></div>
+              <div class="annonce-etat" id="act-annonce-etat"></div>
+              <div class="form-hint">« En préparation » : aucun mail. « Ouvert aux inscriptions » : envoi à l'enregistrement, ou à la date programmée. Les adhérents sont en copie cachée. En mode entraînement, seule l'adresse de test reçoit les mails.</div>
+            </div>
             <div class="form-actions">
               <button type="button" class="btn btn-secondary" id="act-annuler">Annuler</button>
               <button type="button" class="btn btn-primary" id="act-enregistrer">Enregistrer l'activité</button>
@@ -6182,7 +6510,8 @@ document.addEventListener('DOMContentLoaded', function () {
           <div class="boutons-filtres" style="margin:12px 0">
             <button class="btn btn-secondary btn-sm" id="act-modifier-selection">&#9998; Modifier la fiche</button>
             <button class="btn btn-secondary btn-sm" id="act-fiche-inscription">&#128424; Générer la fiche d'inscription</button>
-            <button class="btn btn-secondary btn-sm" id="act-notifier">&#9993;&#65039; Envoyer la notification</button>
+            <button class="btn btn-secondary btn-sm" id="act-notifier">&#9993;&#65039; Envoyer l'annonce maintenant</button>
+            <button class="btn btn-secondary btn-sm" id="act-reporter">&#128197; Reporter à une autre date</button>
           </div>
           <div id="act-fiche-liens" class="help-text hidden"></div>
 
@@ -6194,7 +6523,7 @@ document.addEventListener('DOMContentLoaded', function () {
               <input type="hidden" id="ins-adherent"></div>
             <div class="form-group"><label class="form-label">Montant dû (€)</label>
               <input class="form-input" type="number" min="0" step="0.01" id="ins-montant">
-              <div class="form-hint">Prix par personne par défaut</div></div>
+              <div class="form-hint">Coût pour l'adhérent par défaut</div></div>
             <div class="form-group"><button type="button" class="btn btn-primary" id="ins-inscrire">Inscrire</button></div>
           </form>
 
@@ -6421,6 +6750,12 @@ document.addEventListener('DOMContentLoaded', function () {
       <strong>Chantier 5 — Calendrier des activités</strong> — Agenda alimenté automatiquement par les activités de l'année choisie en haut de page (rubrique Activités). Mis à jour par Guy (backup Gérard), consulté par le CA et les organisateurs hors CA.
     </div>
 
+    <div class="bandeau-agenda" id="cal-agendas">
+      <div><strong>&#128198; Le calendrier général est dans Google Agenda</strong> : activités au club, anniversaires, congés du bureau, options d'activités, tâches, vacances scolaires.
+        <div class="texte-discret" style="font-style:normal">Connectez-vous d'abord au <strong>compte Google des Brunants</strong><span id="cal-agendas-compte"></span>, sinon vous verrez vos propres agendas.</div></div>
+      <a class="btn btn-primary" id="cal-agendas-lien" href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">Ouvrir les agendas Google &#8599;</a>
+    </div>
+
     <!-- ── Zone 1 : INDICATEURS ── -->
     <div class="zone zone-indicateurs"><div class="zone-titre">Indicateurs</div>
       <div class="kpi-grid">
@@ -6463,7 +6798,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <span class="badge badge-amber">Fonctionnalité phase 2</span>
           </div>
           <div class="panel-body">
-            <div class="bandeau-poc">Repris du POC à titre d'aperçu : non actif. Aujourd'hui, la notification part à la création de l'activité (case « Notification par mail » de la fiche).</div>
+            <div class="bandeau-poc">Repris du POC à titre d'aperçu : non actif. Aujourd'hui, l'annonce se règle dans la fiche activité (case « Annoncer l'activité par mail », date et heure d'envoi, relance, pièce jointe).</div>
             <p style="margin-top:0">Lors de la création ou modification d'un événement, l'outil pourra envoyer automatiquement un e-mail aux personnes intéressées.</p>
             <div class="form-group">
               <label class="form-label">Cibler les personnes intéressées par :</label>
@@ -7103,6 +7438,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 <div class="form-hint">Adresse d'un groupe Google des adhérents : les notifications partent en un seul envoi (quota de 100 destinataires par jour).</div>
               </div>
               <div class="form-group">
+                <label class="form-label">Lien vers les agendas Google</label>
+                <input class="form-input" type="url" data-champ="LIEN_AGENDA" placeholder="https://calendar.google.com/calendar/r?authuser=…">
+                <div class="form-hint">Ouvert par le bouton « Ouvrir les agendas Google » de la rubrique Calendrier.</div>
+              </div>
+              <div class="form-group">
                 <label class="form-label">Départements d'Île-de-France</label>
                 <input class="form-input" type="text" data-champ="DEPARTEMENTS_IDF">
                 <div class="form-hint">Sert à calculer la région à partir du code postal.</div>
@@ -7365,6 +7705,15 @@ function lienJustificatif(j) {
   return ' <span class="texte-justif" title="Justificatif">&#128206; ' + echapper(j) + '</span>';
 }
 
+/** Téléphone lisible : « 0632455489 » → « 06 32 45 54 89 » ; « +33632455489 » → « +33 6 32 45 54 89 » ; autre format inchangé. */
+function fmtTel(t) {
+  var brut = String(t || '').trim();
+  var c = brut.replace(/[\s.\-()]/g, '');
+  if (/^0\d{9}$/.test(c)) return c.replace(/(\d{2})(?=\d)/g, '$1 ');
+  if (/^\+33\d{9}$/.test(c)) return '+33 ' + c.slice(3, 4) + ' ' + c.slice(4).replace(/(\d{2})(?=\d)/g, '$1 ');
+  return brut;
+}
+
 /* Petits utilitaires de dates (côté navigateur) */
 function isoVersDateClient(iso) { return new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)), 12); }
 function ajouterJoursClient(iso, n) {
@@ -7421,6 +7770,18 @@ function texteChamp(v, type) {
 function anneeDe(iso) { return iso ? Number(String(iso).slice(0, 4)) : null; }
 
 var ANNEE = {
+  /**
+   * Effectif en temps réel (lot 8, CR du 10/11/2026) : adhérents actifs AUJOURD'HUI pour l'année en cours
+   * (un décès ou une désinscription les retire tout de suite), actifs au 31/12 pour une année passée.
+   * Sert aux chiffres d'effectif et à la liste des adhérents ; les sortants sont dans les Archives.
+   */
+  effectif: function (a, N) {
+    var auj = APP.d.aujourdhui;
+    var jour = N < anneeDe(auj) ? N + '-12-31' : auj;
+    if (!a.dateInscription || a.dateInscription > jour) return false;
+    var fin = ANNEE.finAdhesion(a);
+    return !fin || fin > jour;
+  },
   /** Adhérent actif à un moment de N : inscrit au plus tard le 31/12/N, fin au plus tôt le 01/01/N. */
   adherent: function (a, N) {
     if (!a.dateInscription || a.dateInscription > N + '-12-31') return false;
@@ -7557,7 +7918,7 @@ function majEntete() {
 
 function majBadgeNav() {
   var b = document.getElementById('badge-adherents');
-  var actifs = T('Adherents').filter(function (a) { return ANNEE.adherent(a, APP.annee); });
+  var actifs = T('Adherents').filter(function (a) { return ANNEE.effectif(a, APP.annee); });
   var tit = actifs.filter(function (a) { return a.type === 'Titulaire'; }).length;
   b.textContent = tit + '/' + (actifs.length - tit);
   b.title = 'Titulaires / sympathisants ' + APP.annee;
@@ -7565,6 +7926,14 @@ function majBadgeNav() {
 }
 
 /** Redessine toutes les rubriques (après chargement, enregistrement ou changement d'année). */
+/** Change l'année affichée depuis le code (ex. activité créée pour l'année suivante). */
+function changerAnnee(N) {
+  if (N === APP.annee) return;
+  APP.annee = N;
+  document.getElementById('annee-select').value = String(N);
+  rendreTout();
+}
+
 function rendreTout() {
   majTitresAnnee();
   majBadgeNav();
@@ -8475,6 +8844,7 @@ function demarrer() {
     rendreTout();
     notifier('Affichage de l\'année ' + APP.annee + '.', 'info');
   });
+
   document.getElementById('btn-actualiser').addEventListener('click', function () { chargerDonnees(true); });
   document.getElementById('btn-sauvegarder').addEventListener('click', sauvegarderMaintenant);
   Object.keys(RUBRIQUES).forEach(function (id) { if (RUBRIQUES[id].init) RUBRIQUES[id].init(); });
@@ -8548,7 +8918,7 @@ function tdbActivites(N) {
 function tdbRendreIndicateurs() {
   var N = APP.annee;
   var tous = T('Adherents');
-  var actifs = tous.filter(function (a) { return ANNEE.adherent(a, N); });
+  var actifs = tous.filter(function (a) { return ANNEE.effectif(a, N); });   // lot 8 : effectif en temps réel
   var tit = actifs.filter(function (a) { return a.type === 'Titulaire'; }).length;
   var sym = actifs.length - tit;
   var nouveaux = tous.filter(function (a) { return anneeDe(a.dateInscription) === N; }).length;
@@ -8827,19 +9197,25 @@ enregistrerRubrique('chantier-1', {
         { cle: 'prenom', titre: 'Prénom' },
         { cle: 'type', titre: 'Type', type: 'liste', rendu: function (a) {
             return '<span class="badge ' + (a.type === 'Titulaire' ? 'badge-blue' : 'badge-gray') + '">' + echapper(a.type) + '</span>'; } },
-        { cle: 'adresseComplete', titre: 'Adresse postale', classe: 'coupe', valeur: function (a) { return CALC.adresseComplete(a); } },
+        { cle: 'adresseComplete', titre: 'Adresse postale', classe: 'coupe', valeur: function (a) { return CALC.adresseComplete(a); },
+          exporter: [   // lot 8 : adresse, code postal et ville dans des colonnes séparées (publipostage, étiquettes)
+            { titre: 'Adresse', valeur: function (a) { return a.adresse || ''; } },
+            { titre: 'Complément d\'adresse', valeur: function (a) { return a.complementAdresse || ''; } },
+            { titre: 'Code postal', valeur: function (a) { return a.codePostal || ''; } },
+            { titre: 'Ville', valeur: function (a) { return a.ville || ''; } }
+          ] },
         { cle: 'age', titre: 'Âge', type: 'nombre', classe: 'center', valeur: function (a) { return CALC.ageAnnee(a, APP.annee); } },
         { cle: 'contact', titre: 'Téléphone · E-mail', classe: 'coupe',
-          valeur: function (a) { return [a.mobile, a.telFixe, a.email].filter(Boolean).join(' '); },
+          valeur: function (a) { return [a.mobile, a.telFixe, fmtTel(a.mobile), fmtTel(a.telFixe), a.email].filter(Boolean).join(' '); },
           rendu: function (a) {
             var tel = a.mobile || a.telFixe;
-            return (tel ? '<span class="nowrap">&#128222; ' + echapper(tel) + '</span>' : '') +
-              (a.mobile && a.telFixe ? '<small>' + echapper(a.telFixe) + ' (fixe)</small>' : '') +
+            return (tel ? '<span class="nowrap">&#128222; ' + echapper(fmtTel(tel)) + '</span>' : '') +
+              (a.mobile && a.telFixe ? '<small>' + echapper(fmtTel(a.telFixe)) + ' (fixe)</small>' : '') +
               (a.email ? '<small class="contact-mail">&#9993; ' + echapper(a.email).replace('@', '@<wbr>') + '</small>' : '<small>Pas d\'e-mail</small>');
           },
           exporter: [
-            { titre: 'Téléphone', valeur: function (a) { return a.mobile || a.telFixe || ''; } },
-            { titre: 'Téléphone fixe', valeur: function (a) { return a.mobile ? a.telFixe : ''; } },
+            { titre: 'Téléphone', valeur: function (a) { return fmtTel(a.mobile || a.telFixe || ''); } },
+            { titre: 'Téléphone fixe', valeur: function (a) { return a.mobile ? fmtTel(a.telFixe) : ''; } },
             { titre: 'E-mail', valeur: function (a) { return a.email || ''; } }
           ] },
         { cle: 'cotisation', titre: 'Cotisation', type: 'montant', classe: 'number retour' },
@@ -8855,7 +9231,7 @@ enregistrerRubrique('chantier-1', {
             return '<input type="checkbox" class="case-liste" data-action="desinscrire" data-id="' + echapper(a.id) + '" title="Désinscrire cet adhérent" aria-label="Désinscrire ' + echapper(a.nom + ' ' + a.prenom) + '">';
           } }
       ],
-      lignes: function () { return T('Adherents').filter(function (a) { return ANNEE.adherent(a, APP.annee); }); },
+      lignes: function () { return T('Adherents').filter(function (a) { return ANNEE.effectif(a, APP.annee); }); },   // sortants : voir Archives
       // la colonne Actions ne contient que Modifier / Supprimer : l'historique s'ouvre en cliquant le montant
       filtres: [
         { cle: 'type', titre: 'Type' },
@@ -8892,7 +9268,7 @@ enregistrerRubrique('chantier-1', {
         { cle: 'motifFin', titre: 'Motif', type: 'liste', rendu: function (a) {
             return a.motifFin ? '<span class="badge ' + (a.motifFin === 'Décès' ? 'badge-red' : 'badge-gray') + '">' + echapper(a.motifFin) + '</span>' : ''; } },
         { cle: 'contact', titre: 'Contact conservé', valeur: function (a) {
-            return a.email || (a.adresse ? 'Courrier postal' : (a.mobile || a.telFixe || '—')); } },
+            return a.email || (a.adresse ? 'Courrier postal' : (fmtTel(a.mobile || a.telFixe) || '—')); } },
         { cle: 'info', titre: 'Info diffusée', type: 'liste', valeur: function (a) { return a.neRienEnvoyer ? 'Non' : 'Oui'; },
           rendu: function (a) { return a.neRienEnvoyer ? '<span class="badge badge-gray">Non</span>' : '<span class="badge badge-blue">Oui</span>'; } }
       ],
@@ -8962,15 +9338,16 @@ var TRANCHES_AGE = [
 function adhRendreIndicateurs() {
   var N = APP.annee;
   var tous = T('Adherents');
-  var actifs = tous.filter(function (a) { return ANNEE.adherent(a, N); });
+  var actifs = tous.filter(function (a) { return ANNEE.effectif(a, N); });   // lot 8 : effectif en temps réel
   var total = actifs.length;
+  var auJour = N < anneeDe(APP.d.aujourdhui) ? N + '-12-31' : APP.d.aujourdhui;
   var compte = function (liste, f) { return liste.filter(f).length; };
 
   // Effectif
   var tit = compte(actifs, function (a) { return a.type === 'Titulaire'; });
   var sym = compte(actifs, function (a) { return a.type === 'Sympathisant'; });
   texteEl('adh-kpi-effectif', fmtNombre(total));
-  texteEl('adh-kpi-effectif-detail', tit + ' titulaires (' + pct(tit, total) + ' %) · ' + sym + ' sympathisants (' + pct(sym, total) + ' %)');
+  texteEl('adh-kpi-effectif-detail', 'au ' + fmtDate(auJour) + ' · ' + tit + ' titulaires (' + pct(tit, total) + ' %) · ' + sym + ' sympathisants (' + pct(sym, total) + ' %)');
 
   // Nouveaux arrivants (comparaison avec l'année précédente)
   var nouveaux = compte(tous, function (a) { return anneeDe(a.dateInscription) === N; });
@@ -9001,7 +9378,7 @@ function adhRendreIndicateurs() {
     (deces.length > 3 ? '…' : '') : 'aucun décès enregistré');
 
   // Répartitions
-  document.getElementById('adh-badge-repartition').textContent = 'Sur les ' + total + ' adhérents et sympathisants de ' + N;
+  document.getElementById('adh-badge-repartition').textContent = 'Sur les ' + total + ' adhérents et sympathisants au ' + fmtDate(auJour);
   var h = compte(actifs, function (a) { return a.sexe === 'H'; }), fe = compte(actifs, function (a) { return a.sexe === 'F'; });
   texteEl('adh-kpi-hf', h + ' / ' + fe);
   texteEl('adh-kpi-hf-detail', pct(h, total) + ' % / ' + pct(fe, total) + ' %' + (total - h - fe ? ' · ' + (total - h - fe) + ' non renseigné(s)' : ''));
@@ -9712,6 +10089,20 @@ enregistrerRubrique('chantier-3', {
       f.querySelector('[data-champ="organisateur"]'), function (a) { return !CALC.estArchive(a); });
     document.getElementById('act-enregistrer').onclick = actEnregistrer;
     document.getElementById('act-annuler').onclick = actNouvelle;
+    // lot 8 : annonce programmée, relance, pièce jointe
+    ['statut', 'notification', 'dateEnvoi', 'heureEnvoi', 'dateRelance', 'descriptif'].forEach(function (c) {
+      f.querySelector('[data-champ="' + c + '"]').addEventListener('change', actRendreAnnonceEtat);
+    });
+    f.querySelector('[data-champ="dateEnvoi"]').addEventListener('change', function () {
+      var rel = f.querySelector('[data-champ="dateRelance"]'), h = f.querySelector('[data-champ="heureEnvoi"]');
+      if (this.value && !h.value) h.value = '09:00';
+      // relance proposée 10 jours après l'envoi, tant que la date de relance n'a pas été choisie à la main
+      if (this.value && (!rel.value || rel.getAttribute('data-auto') === '1')) { rel.value = ajouterJoursClient(this.value, 10); rel.setAttribute('data-auto', '1'); }
+      actRendreAnnonceEtat();
+    });
+    f.querySelector('[data-champ="dateRelance"]').addEventListener('input', function () { this.removeAttribute('data-auto'); });
+    document.getElementById('act-pj-choisir').onclick = function () { document.getElementById('act-pj-fichier').click(); };
+    document.getElementById('act-pj-fichier').addEventListener('change', actDeposerPieceJointe);
     document.getElementById('act-nouvelle').onclick = function () { actNouvelle(); actAller('panneau-fiche-activite'); f.querySelector('[data-champ="nom"]').focus(); };
 
     // ---- Activité sélectionnée
@@ -9719,6 +10110,7 @@ enregistrerRubrique('chantier-3', {
     document.getElementById('act-modifier-selection').onclick = function () { var a = parId('Activites', ACT.selection); if (a) actModifier(a); };
     document.getElementById('act-fiche-inscription').onclick = actGenererFiche;
     document.getElementById('act-notifier').onclick = actNotifier;
+    document.getElementById('act-reporter').onclick = actReporter;
     document.getElementById('act-voir-desinscrits').addEventListener('change', actRendreSuivi);
     document.getElementById('act-graph-mesure').addEventListener('change', actDessinerParts);
     document.getElementById('act-suivi-recherche').addEventListener('input', actRendreSuivi);
@@ -9753,7 +10145,7 @@ enregistrerRubrique('chantier-3', {
         { cle: 'lieu', titre: 'Lieu', classe: 'coupe' },
         { cle: 'inscrits', titre: 'Inscrits', type: 'nombre', classe: 'center', filtre: false, valeur: function (a) { return actInscrits(a.id).length; },
           rendu: function (a) { return actInscrits(a.id).length + (a.maxParticipants ? ' / ' + a.maxParticipants : ''); } },
-        { cle: 'prixParPersonne', titre: 'Prix / pers.', type: 'montant', classe: 'number nowrap' },
+        { cle: 'prixParPersonne', titre: 'Coût adhérent', type: 'montant', classe: 'number nowrap' },
         { cle: 'statut', titre: 'Statut', type: 'liste', rendu: function (a) { return '<span class="badge ' + actBadgeStatut(a.statut) + '">' + echapper(a.statut) + '</span>'; } }
       ],
       lignes: function () { return actActivitesAnnee(APP.annee); },
@@ -9828,6 +10220,11 @@ enregistrerRubrique('chantier-3', {
     remplirSousCategories(f.querySelector('[data-champ="sousCategorie"]'), cat.value, 'Les deux');
     var id = f.querySelector('[data-champ="id"]').value;
     if (id && !parId('Activites', id)) actNouvelle();
+    if (!f.querySelector('[data-champ="id"]').value) {   // nouvelle fiche ouverte avant le chargement des données : relance à J+10
+      var rel = f.querySelector('[data-champ="dateRelance"]');
+      if (!rel.value && rel.getAttribute('data-auto') === '1' && !f.querySelector('[data-champ="dateEnvoi"]').value) rel.value = ajouterJoursClient(APP.d.aujourdhui, 10);
+      actRendreAnnonceEtat();
+    }
     ACT.recherches.organisateur.majListe();
     ACT.recherches.organisateur.afficher();
     // activité sélectionnée
@@ -10048,11 +10445,14 @@ function actMajParticipation() {
 }
 
 function actNouvelle() {
-  remplirFormulaire(actForm(), { id: '', statut: 'En préparation', nbEcheances: '1', notification: true });
+  remplirFormulaire(actForm(), { id: '', statut: 'En préparation', nbEcheances: '1', notification: true,
+    dateRelance: APP.d ? ajouterJoursClient(APP.d.aujourdhui, 10) : '' });
+  actForm().querySelector('[data-champ="dateRelance"]').setAttribute('data-auto', '1');
   if (APP.d) remplirSousCategories(actForm().querySelector('[data-champ="sousCategorie"]'), '', 'Les deux');
   if (ACT.recherches.organisateur) ACT.recherches.organisateur.afficher();
   actMajParticipation();
   actRendreDatesEcheances();
+  actRendreAnnonceEtat();
   texteEl('act-form-titre', 'Enregistrer une nouvelle activité');
   texteEl('act-form-badge', 'Nouvelle activité');
   texteEl('act-enregistrer', 'Enregistrer l\'activité');
@@ -10069,6 +10469,8 @@ function actModifier(a) {
   ACT.recherches.organisateur.afficher();
   actMajParticipation();
   actRendreDatesEcheances();
+  f.querySelector('[data-champ="dateRelance"]').removeAttribute('data-auto');
+  actRendreAnnonceEtat();
   texteEl('act-form-titre', 'Fiche activité — ' + a.id + ' · ' + a.nom);
   texteEl('act-form-badge', 'Modification');
   texteEl('act-enregistrer', 'Enregistrer les modifications');
@@ -10084,14 +10486,19 @@ function actEnregistrer() {
   var e = validerObjet('Activites', o);
   if (o.dateFin && o.dateDebut && o.dateFin < o.dateDebut) e.push({ cle: 'dateFin', message: 'La date de fin est antérieure à la date de début.' });
   if (document.getElementById('act-organisateur-saisie').value.trim() && !o.organisateur) e.push({ cle: 'organisateur', message: 'Organisateur : choisissez une personne dans la liste proposée.' });
+  if (o.notification && o.statut === 'Ouvert aux inscriptions' && !o.descriptif) e.push({ cle: 'descriptif', message: 'Descriptif : rédigez le texte du mail d\'annonce (c\'est le seul contenu du mail).' });
+  if (o.dateRelance && o.dateEnvoi && o.dateRelance <= o.dateEnvoi) e.push({ cle: 'dateRelance', message: 'La relance doit être programmée après l\'envoi de l\'annonce.' });
+  if (o.heureEnvoi && !o.dateEnvoi) o.heureEnvoi = '';
   var existante = o.id ? parId('Activites', o.id) : null;
   if (existante && actInscrits(o.id).length && (Number(o.nbEcheances) !== Number(existante.nbEcheances) || Number(o.prixParPersonne) !== Number(existante.prixParPersonne))) {
     notifier('Les échéances déjà créées pour les inscrits ne changent pas : le nouveau prix et le nouveau nombre d\'échéances s\'appliquent aux prochaines inscriptions.', 'info');
   }
   afficherErreurs(f, e);
   if (e.length) return;
-  appelServeur('enregistrerActivite', [o], { attente: o.id ? 'Enregistrement…' : 'Création de l\'activité' + (o.notification ? ' et envoi de la notification…' : '…') })
-    .then(function (rep) { actNouvelle(); ACT.selection = rep.id; actRendreSelectionApresChargement(rep.id); })
+  var envoiImmediat = o.notification && o.statut === 'Ouvert aux inscriptions' && !o.dateEnvoi;
+  var creation = !o.id;
+  appelServeur('enregistrerActivite', [o], { attente: (creation ? 'Création de l\'activité' : 'Enregistrement') + (envoiImmediat ? ' et envoi de l\'annonce…' : '…') })
+    .then(function (rep) { actNouvelle(); ACT.selection = rep.id; actRendreSelectionApresChargement(rep.id, creation); })
     .catch(function (err) { afficherErreurs(f, err.message.split('\n').map(function (m) { return { message: m }; })); });
 }
 
@@ -10121,15 +10528,22 @@ function actLireDatesEcheances() {
   actForm().querySelector('[data-champ="datesEcheances"]').value = dates.join('; ');
 }
 
-function actRendreSelectionApresChargement(id) {
+function actRendreSelectionApresChargement(id, creation) {
   var a = parId('Activites', id);
   if (a && anneeDe(a.dateDebut) !== APP.annee) {
-    notifier('Cette activité est en ' + anneeDe(a.dateDebut) + ' : choisissez cette année en haut de page pour la voir dans les listes.', 'info');
-    return;
+    if (!creation) {
+      notifier('Cette activité est en ' + anneeDe(a.dateDebut) + ' : choisissez cette année en haut de page pour la voir dans les listes.', 'info');
+      return;
+    }
+    // nouvelle activité d'une autre année (ex. programme de l'année suivante) : on passe sur son année
+    changerAnnee(anneeDe(a.dateDebut));
+    notifier('Activité enregistrée en ' + APP.annee + ' : l\'année affichée passe à ' + APP.annee + '.', 'info');
   }
+  ACT.selection = id;
   document.getElementById('act-selection').value = id;
   actRendreSelection();
   APP.listes.activites.surligner(id);
+  if (creation) actAller('panneau-activite-selectionnee');   // « Générer la fiche d'inscription » est là, tout de suite
 }
 
 function actSupprimer(a) {
@@ -10156,7 +10570,8 @@ function actRendreSelection() {
     document.getElementById('act-suivi-filtre').value = '';
   }
   var zone = document.getElementById('act-fiche-resume');
-  ['act-modifier-selection', 'act-fiche-inscription', 'act-notifier', 'ins-inscrire'].forEach(function (b) { document.getElementById(b).disabled = !a; });
+  ['act-modifier-selection', 'act-fiche-inscription', 'act-notifier', 'act-reporter', 'ins-inscrire'].forEach(function (b) { document.getElementById(b).disabled = !a; });
+  if (a) document.getElementById('act-notifier').disabled = a.statut === 'En préparation';
   document.getElementById('act-fiche-liens').classList.add('hidden');
   if (!a) { zone.innerHTML = '<p class="texte-discret">Aucune activité pour cette année : enregistrez-en une ci-dessus.</p>'; document.getElementById('act-suivi').innerHTML = ''; return; }
   var ins = actInscrits(a.id), p = actPaiements(a.id);
@@ -10169,8 +10584,9 @@ function actRendreSelection() {
       (a.maxParticipants ? Math.max(0, a.maxParticipants - ins.length) + ' place(s) restante(s)' : 'sans limite') + '</div></div>' +
     '<div class="kpi-card green"><div class="kpi-label">Encaissé</div><div class="kpi-value">' + fmtEuro(p.encaisse, 0) + '</div><div class="kpi-trend neutre">' + p.nbPayees + ' / ' + p.nbTotal + ' échéance(s) payée(s)</div></div>' +
     '<div class="kpi-card red"><div class="kpi-label">Reste dû</div><div class="kpi-value">' + fmtEuro(p.reste, 0) + '</div><div class="kpi-trend neutre">' + (p.nbTotal - p.nbPayees) + ' échéance(s) en attente</div></div>' +
-    '<div class="kpi-card accent"><div class="kpi-label">Prix · part asso / pers.</div><div class="kpi-value petit">' + (Number(a.prixParPersonne) ? fmtEuro(a.prixParPersonne) : 'Gratuit') +
-      ' · ' + fmtEuro(a.participationEuro || 0) + '</div><div class="kpi-trend neutre">en ' + (a.nbEcheances || 1) + ' fois · coût réel ' + (a.coutReelParPersonne === '' ? '—' : fmtEuro(a.coutReelParPersonne)) + '</div></div></div>';
+    '<div class="kpi-card accent"><div class="kpi-label">Coût adhérent · part asso / pers.</div><div class="kpi-value petit">' + (Number(a.prixParPersonne) ? fmtEuro(a.prixParPersonne) : 'Gratuit') +
+      ' · ' + fmtEuro(a.participationEuro || 0) + '</div><div class="kpi-trend neutre">en ' + (a.nbEcheances || 1) + ' fois · coût réel asso ' + (a.coutReelParPersonne === '' ? '—' : fmtEuro(a.coutReelParPersonne)) + '</div></div></div>' +
+    actResumeAnnonce(a) + actHistoriqueFinancier(a);
   document.getElementById('ins-montant').value = a.prixParPersonne === '' ? '' : a.prixParPersonne;
   document.getElementById('ins-adherent').value = '';
   ACT.recherches.inscription.majListe();
@@ -10300,9 +10716,124 @@ function actGenererFiche() {
 
 function actNotifier() {
   var a = parId('Activites', ACT.selection);
-  confirmer('Envoyer l\'annonce de « ' + a.nom + ' » aux adhérents actifs ayant un e-mail ?' + (APP.d.parametres.MODE_ENTRAINEMENT ? '\n(Mode entraînement : seule l\'adresse de test la recevra.)' : ''),
-    { titre: 'Notification par mail', bouton: 'Envoyer' })
-    .then(function (ok) { if (ok) appelServeur('notifierActivite', [a.id], { attente: 'Envoi de la notification…' }).catch(function () {}); });
+  confirmer((annonceReussie(a) ? 'L\'annonce de « ' + a.nom + ' » est déjà partie (' + texteEnvoi('Annonce', a.annonceEnvoyee) + ').\nLa renvoyer maintenant' : 'Envoyer maintenant l\'annonce de « ' + a.nom + ' »') +
+    ' aux adhérents actifs ayant un e-mail (en copie cachée) ?\nLe mail contient uniquement le descriptif' + (a.pieceJointe ? ' et la pièce jointe' : '') + '.' +
+    (APP.d.parametres.MODE_ENTRAINEMENT ? '\n(Mode entraînement : seule l\'adresse de test la recevra.)' : ''),
+    { titre: 'Annonce par mail', bouton: 'Envoyer' })
+    .then(function (ok) { if (ok) appelServeur('notifierActivite', [a.id], { attente: 'Envoi de l\'annonce…' }).catch(function () {}); });
+}
+
+/* ---------------------------------------------------------------------
+   Lot 8 : annonce programmée, relance, pièce jointe, report
+   ------------------------------------------------------------------- */
+function annonceReussie(a) { return !!a.annonceEnvoyee && !/^Échec/.test(String(a.annonceEnvoyee)); }
+/** « Annonce envoyée le 11/11/2026 09:00 — 230 destinataire(s) », ou « Annonce : Données d'entraînement ». */
+function texteEnvoi(nature, trace) {
+  trace = String(trace || '');
+  if (/^Échec/.test(trace)) return nature + ' : ' + trace;
+  return /^\d/.test(trace) ? nature + ' envoyée le ' + trace : nature + ' : ' + trace;
+}
+
+/** Ce qui va se passer pour l'annonce de la fiche en cours de saisie (texte sous les champs). */
+function actRendreAnnonceEtat() {
+  var f = actForm(), o = lireFormulaire(f), z = document.getElementById('act-annonce-etat');
+  var existante = o.id ? parId('Activites', o.id) : null;
+  document.getElementById('act-annonce-champs').classList.toggle('desactive', !o.notification);
+  var t, cls = 'info';
+  if (!o.notification) { t = 'Pas d\'annonce par mail pour cette activité.'; cls = 'neutre'; }
+  else if (existante && existante.annonceEnvoyee) {
+    t = (annonceReussie(existante) ? '✉️ ' : '⚠️ ') + texteEnvoi('Annonce', existante.annonceEnvoyee) +
+      (existante.relanceEnvoyee ? ' · ' + texteEnvoi('Relance', existante.relanceEnvoyee) : (o.dateRelance ? ' · Relance prévue le ' + fmtDate(o.dateRelance) : ''));
+    cls = annonceReussie(existante) ? 'ok' : 'alerte';
+  }
+  else if (o.statut === 'En préparation') { t = '⏸ En préparation : aucun mail ne part. L\'annonce partira quand l\'activité sera « Ouvert aux inscriptions »' + (o.dateEnvoi ? ', au plus tôt le ' + fmtDate(o.dateEnvoi) + ' à ' + (o.heureEnvoi || '09:00') : '') + '.'; cls = 'neutre'; }
+  else if (o.statut !== 'Ouvert aux inscriptions') { t = 'Statut « ' + o.statut + ' » : pas d\'annonce automatique.'; cls = 'neutre'; }
+  else if (o.dateEnvoi && (o.dateEnvoi + ' ' + (o.heureEnvoi || '09:00')) > (APP.d.aujourdhui + ' ' + heureCourante())) t = '🕘 Annonce programmée le ' + fmtDate(o.dateEnvoi) + ' à ' + (o.heureEnvoi || '09:00') + (o.dateRelance ? ' · relance le ' + fmtDate(o.dateRelance) : '') + '.';
+  else t = '✉️ L\'annonce partira à l\'enregistrement' + (o.dateRelance ? ' · relance le ' + fmtDate(o.dateRelance) : '') + '.';
+  z.textContent = t;
+  z.className = 'annonce-etat ' + cls;
+}
+function heureCourante() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+
+/** Ligne « annonce » du résumé de l'activité sélectionnée. */
+function actResumeAnnonce(a) {
+  var t;
+  if (!a.notification) t = 'Pas d\'annonce par mail.';
+  else if (a.annonceEnvoyee) t = texteEnvoi('Annonce', a.annonceEnvoyee) + (a.relanceEnvoyee ? ' · ' + texteEnvoi('Relance', a.relanceEnvoyee) : (a.dateRelance ? ' · relance prévue le ' + fmtDate(a.dateRelance) : ''));
+  else if (a.statut === 'En préparation') t = 'En préparation : aucun mail envoyé' + (a.dateEnvoi ? ' (envoi prévu le ' + fmtDate(a.dateEnvoi) + ' à ' + (a.heureEnvoi || '09:00') + ' dès l\'ouverture)' : '') + '.';
+  else if (a.statut === 'Ouvert aux inscriptions' && a.dateEnvoi) t = 'Annonce programmée le ' + fmtDate(a.dateEnvoi) + ' à ' + (a.heureEnvoi || '09:00') + (a.dateRelance ? ' · relance le ' + fmtDate(a.dateRelance) : '') + '.';
+  else t = 'Annonce non envoyée.';
+  var pj = a.pieceJointe ? ' · ' + lienJustificatif(a.pieceJointe) : '';
+  return '<div class="help-text annonce-resume" style="margin-top:10px">&#9993;&#65039; ' + echapper(t) + pj +
+    (a.dateInitiale ? '<br>&#128197; Reportée : date initiale le ' + fmtDate(a.dateInitiale) + '.' : '') + '</div>';
+}
+
+/** Recettes et dépenses de l'activité par année de paiement (pour information, utile après un report). */
+function actHistoriqueFinancier(a) {
+  var parAn = {};
+  function ajout(m, sens) {
+    if (m.activiteId !== a.id || !m.date) return;
+    var an = anneeDe(m.date);
+    parAn[an] = parAn[an] || { r: 0, d: 0 };
+    parAn[an][sens] += Number(m.montant || 0);
+  }
+  T('Recettes').forEach(function (m) { ajout(m, 'r'); });
+  T('Depenses').forEach(function (m) { ajout(m, 'd'); });
+  var annees = Object.keys(parAn).map(Number).sort();
+  var anAct = anneeDe(a.dateDebut);
+  if (!a.dateInitiale && !annees.some(function (x) { return x !== anAct; })) return '';
+  return '<div class="historique-financier"><strong>Recettes et dépenses par année de paiement</strong> <span class="texte-discret">(pour information : chaque somme reste dans le budget de l\'année où elle a été payée)</span>' +
+    '<table class="data-table compact"><thead><tr><th>Année</th><th class="number">Recettes</th><th class="number">Dépenses</th><th class="number">Solde</th></tr></thead><tbody>' +
+    annees.map(function (x) {
+      var p = parAn[x], solde = p.r - p.d;
+      return '<tr><td>' + x + (x === anAct ? ' (année de l\'activité)' : '') + '</td><td class="number">' + fmtEuro(p.r) + '</td><td class="number">' + fmtEuro(p.d) +
+        '</td><td class="number ' + (solde < 0 ? 'montant-negatif' : 'montant-positif') + '">' + fmtEuro(solde) + '</td></tr>';
+    }).join('') + (annees.length ? '' : '<tr><td colspan="4" class="texte-discret">Aucune recette ni dépense enregistrée.</td></tr>') + '</tbody></table></div>';
+}
+
+/** Pièce jointe choisie sur le PC : envoyée sur le Drive, le lien est mis dans la fiche. */
+function actDeposerPieceJointe() {
+  var entree = document.getElementById('act-pj-fichier'), fichier = entree.files && entree.files[0];
+  if (!fichier) return;
+  if (fichier.size > 10 * 1024 * 1024) { notifier('Fichier trop lourd (' + Math.round(fichier.size / 1048576) + ' Mo) : 10 Mo au plus.', 'erreur'); entree.value = ''; return; }
+  var lecteur = new FileReader();
+  lecteur.onload = function () {
+    var b64 = String(lecteur.result).split(',')[1] || '';
+    appelServeur('deposerPieceJointe', [fichier.name, fichier.type, b64], { attente: 'Envoi du fichier sur le Drive…' })
+      .then(function (rep) { actForm().querySelector('[data-champ="pieceJointe"]').value = rep.url; })
+      .catch(function () {})
+      .then(function () { entree.value = ''; });
+  };
+  lecteur.readAsDataURL(fichier);
+}
+
+/** « Reporter à une autre date » : même activité (ID, inscrits, paiements), nouvelle date. */
+function actReporter() {
+  var a = parId('Activites', ACT.selection);
+  if (!a) return;
+  var suivante = String(anneeDe(a.dateDebut) + 1) + a.dateDebut.slice(4);
+  fenetreFormulaire({
+    titre: 'Reporter « ' + a.nom + ' »',
+    intro: 'L\'activité garde son numéro (' + a.id + '), ses inscrits et ses paiements. Les recettes et dépenses déjà enregistrées restent dans l\'année où elles ont été payées ; la fiche les rappelle pour information.',
+    champsHtml: '<div class="form-group"><label class="form-label">Date actuelle</label><div>' + fmtDate(a.dateDebut) + (a.dateFin ? ' → ' + fmtDate(a.dateFin) : '') + '</div></div>' +
+      '<div class="form-group"><label class="form-label">Nouvelle date de début <span class="required">*</span></label><input class="form-input" type="date" data-champ="date"></div>' +
+      (a.dateFin ? '<div class="form-hint" style="margin-bottom:8px">La date de fin est décalée d\'autant.</div>' : '') +
+      '<label class="case"><input type="checkbox" data-champ="decaler"> Décaler aussi les échéances non payées des inscrits</label>',
+    valeurs: { date: suivante, decaler: true },
+    bouton: 'Reporter',
+    valider: function (o) {
+      if (!o.date) return [{ cle: 'date', message: 'Choisissez la nouvelle date.' }];
+      if (o.date === a.dateDebut) return [{ cle: 'date', message: 'La nouvelle date est identique à la date actuelle.' }];
+      return [];
+    }
+  }).then(function (o) {
+    if (!o) return;
+    appelServeur('reporterActivite', [a.id, o.date, o.decaler], { attente: 'Report de l\'activité…' })
+      .then(function (rep) {
+        if (anneeDe(o.date) !== APP.annee) changerAnnee(anneeDe(o.date));
+        ACT.selection = rep.id; document.getElementById('act-selection').value = rep.id; actRendreSelection();
+      }).catch(function () {});
+  });
 }
 
 /* ---------------------------------------------------------------------
@@ -10660,6 +11191,15 @@ var CAL = { mois: null, annee: null };
 var JOURS_COURTS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 var COULEUR_ECHEANCE = '#34495E';   // ardoise : distincte des 8 couleurs de catégories
 
+/** Lot 8 : lien vers les agendas Google du compte des Brunants (paramètre LIEN_AGENDA). */
+function calRendreLienAgendas() {
+  var lien = String((APP.d.parametres || {}).LIEN_AGENDA || '').trim() || 'https://calendar.google.com/calendar/r';
+  if (!/^https?:\/\//i.test(lien)) lien = 'https://' + lien;
+  document.getElementById('cal-agendas-lien').href = lien;
+  var m = lien.match(/authuser=([^&#]+)/);
+  texteEl('cal-agendas-compte', m ? ' (' + decodeURIComponent(m[1]) + ')' : '');
+}
+
 enregistrerRubrique('chantier-4', {
   titre: 'Calendrier',
   sousTitre: 'Chantier 5 · Priorité moyenne',
@@ -10678,6 +11218,7 @@ enregistrerRubrique('chantier-4', {
   },
 
   rendre: function () {
+    calRendreLienAgendas();
     if (CAL.annee !== APP.annee) {   // changement d'année : mois en cours, sinon premier mois avec une activité
       CAL.annee = APP.annee;
       var auj = APP.d.aujourdhui;
@@ -10872,7 +11413,7 @@ enregistrerRubrique('chantier-7', {
 
 /** Onglets et règle de rattachement à l'année (affichées dans « Contenu du classeur »). */
 var ADM_TABLES = [
-  { t: 'Adherents', regle: 'Actif à un moment de l\'année', f: ANNEE.adherent },
+  { t: 'Adherents', regle: 'Effectif : actif aujourd\'hui (année en cours) ou au 31/12 (année passée)', f: ANNEE.effectif },
   { t: 'Activites', regle: 'Date de début', f: ANNEE.activite },
   { t: 'Inscriptions', regle: 'Année de l\'activité', f: ANNEE.inscription },
   { t: 'Echeances', regle: 'Année de l\'activité', f: ANNEE.echeance },
@@ -11219,7 +11760,7 @@ function impTable() { return document.getElementById('imp-table').value; }
 function impLigneEntetes() { return Math.max(1, Number(document.getElementById('imp-ligne-entetes').value) || 1); }
 function impMode() { return document.querySelector('input[name="imp-mode"]:checked').value; }
 function impChamps(table) {
-  return APP.d.schema.tables[table].champs.filter(function (c) { return c.type !== 'calcule'; });
+  return APP.d.schema.tables[table].champs.filter(function (c) { return c.type !== 'calcule' && !c.serveur; });
 }
 /** Champ obligatoire sans valeur par défaut : une colonne doit lui être associée. */
 function impRequis(c) { return c.requis && c.defaut === undefined && !c.defautParam; }

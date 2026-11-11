@@ -1,21 +1,28 @@
 # 07 — Questions ouvertes
 
-Mise à jour : 02/11/2026
+Mise à jour : 11/11/2026
 
 Quand une question est tranchée, elle devient une décision dans `03-decisions.md` et est retirée d'ici.
 
 ## A. Points à valider
 
-Aucun pour l'instant. Lot 6 : Q-64 → DEC-088, Q-65 → DEC-085 (choix 1, toutes les tables), Q-66 → DEC-089 (vrais adhérents importés dès maintenant, en mode entraînement). Lot 6b : Q-67 à Q-69 → DEC-087. Dépôt GitHub : DEC-090.
+- **Q-75** · Relire les descriptifs « Ce qu'elle recouvre » de **7.5 Intendance** et **7.8 Équipement du club** (rédigés par Claude, lot 8). · Jeff
+
+Tranchés : Lot 8 → DEC-091 à DEC-099 (choix du 11/11 : bouton de report, liste = effectif, relance aux non-inscrits, vue du calendrier gardée). Lot 6 : Q-64 → DEC-088, Q-65 → DEC-085 (choix 1, toutes les tables), Q-66 → DEC-089 (vrais adhérents importés dès maintenant, en mode entraînement). Lot 6b : Q-67 à Q-69 → DEC-087. Dépôt GitHub : DEC-090.
 
 ## B. En attente d'informations du bureau
 
 | N° | Sujet | Qui | Bloquant pour |
 |---|---|---|---|
 | Q-06 | **Adresses des listes de diffusion Gmail** des adhérents (sans elles, une annonce à tous dépasse le quota de 100 e-mails par jour). Jeff les donnera plus tard ; **rappel automatique chaque lundi de novembre à mars** | Jeff / bureau | Passage en mode réel |
-| Q-11 | **Liste de ce que le CA doit voir** (calendrier, inscriptions, évolution du budget…) et choix : droits différenciés ou outil léger séparé | Président | Après le MVP |
+| Q-11 | **Liste de ce que le CA doit voir** (captures, extractions…). Accès du CA à l'outil **non retenu** à ce stade (DEC-098) | Gérard et Guy | Après la prise en main par le bureau |
+| Q-70 | **Texte type et mise en forme** des mails automatiques (l'outil envoie le descriptif tel quel, DEC-092) | Bureau | Avant la prochaine mise à jour |
+| Q-71 | **Colonnes de la liste des adhérents** (date d'entrée dans l'association plutôt que dans l'ancienne société ; plus d'indicateur sur les dates JMB) | Gérard et Guy | Réunion du 23/11 |
+| Q-72 | **Suivi des inscriptions au fil de l'eau** : fiche de l'organisateur renvoyée à Maryse, ou tableau partagé sur le Drive | Bureau | À trancher |
+| Q-73 | **Activités et cotisations à cheval sur deux années** (ski, Grand Rex, mobil-home ; cotisation 2027 reçue en 2026) : validation comptable ; l'outil impute à l'année de paiement (DEC-096) | Bureau avec Maryse | — |
+| Q-74 | **Fiches de poste** (qui fait quoi, ex. allocation des mobil-homes) | Gérard | À planifier |
 | Q-12 | Liste des **prestataires réels**, des **campings**, des **activités réelles** et des **comptes** (DEC-082 : plus tard). Ils pourront être chargés avec l'assistant d'import | Bureau | Passage complet au réel |
-| Q-14 | Suivi « intendance » : contenu attendu | Bureau | À définir |
+| Q-14 | Suivi « intendance » : contenu attendu (la sous-catégorie 7.5 s'appelle désormais « Intendance », DEC-097) | Bureau | À définir |
 | Q-15 | Rubrique **AG** : fonctionnement attendu (inscription, venue seul ou accompagné, sondages) | Bureau | Version suivante |
 
 ## C. Points de la réunion du 11/08 non encore tranchés
@@ -23,11 +30,11 @@ Aucun pour l'instant. Lot 6 : Q-64 → DEC-088, Q-65 → DEC-085 (choix 1, toute
 | N° | Sujet |
 |---|---|
 | Q-20 | Équipements et investissements (~20 000 € depuis 2020) : cumul, listing avec factures, ou rien |
-| Q-21 | Rattachement des couples pour n'envoyer qu'un Maillon postal par foyer (champ « rattaché à » présent, usage à décider) |
+| Q-21 | **Règles du Maillon** : un seul envoi par foyer ; si les deux conjoints sont titulaires, prendre le prénom de madame ; si titulaire + sympathisant, prendre le titulaire (règles « à peaufiner », Gérard et Guy) |
 | Q-22 | Plafond de 600 € de participation par personne : contrôle automatique dans la fiche activité ou simple mention ? |
 | Q-23 | Format de la formation du CA |
 | Q-24 | Volet RGPD : responsable du fichier, politique de conformité, durée de conservation des archives (plus pressant maintenant que les vrais adhérents sont dans l'outil) |
-| Q-25 | Date et modalités du partage de l'outil avec le bureau, puis du passage complet en mode réel (vider activités et comptes fictifs, couper le mode entraînement) |
+| Q-25 | Passage complet en mode réel : **base vierge (hors adhérents) au 1er janvier, voire au 25 décembre** ; refaire l'ensemble des tests avant le 31/12 ; séance avec Maryse et Patrice le 09/12 |
 
 ## D. Import des vraies données
 

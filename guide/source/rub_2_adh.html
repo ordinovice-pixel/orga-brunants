@@ -8,11 +8,11 @@
     <h3 class="zone-titre" id="adh-indicateurs">Indicateurs</h3>
     <figure class="capture"><img src="captures/adh-indicateurs.webp" alt="Indicateurs de la rubrique Adhérents"></figure>
     <div class="fiches-2">
-      <article class="fiche" id="adh-effectif" data-mots="effectif total titulaires sympathisants">
+      <article class="fiche" id="adh-effectif" data-mots="effectif total titulaires sympathisants temps reel aujourd hui deces desinscription">
         <h4>Effectif total</h4>
         <dl class="grille">
-          <dt>Ce que ça montre</dt><dd>Le nombre d'adhérents de l'année, avec le détail titulaires / sympathisants (et leur %).</dd>
-          <dt>Comment c'est calculé</dt><dd>Toute personne adhérente à un moment de l'année, y compris celles parties ou décédées en cours d'année (voir <a href="#bases-annee">règles de l'année</a>).</dd>
+          <dt>Ce que ça montre</dt><dd>Le nombre d'adhérents « au JJ/MM/AAAA », avec le détail titulaires / sympathisants (et leur %).</dd>
+          <dt>Comment c'est calculé</dt><dd>Les adhérents <strong>en cours d'adhésion</strong>, en temps réel : pour l'année en cours, ceux qui sont adhérents <strong>aujourd'hui</strong> (un décès ou une désinscription les retire aussitôt) ; pour une année passée, ceux qui l'étaient au 31 décembre. Les personnes parties sont dans les <a href="#adh-archives">archives</a>. Les répartitions (âge, sexe, région, participation) portent sur ces mêmes personnes.</dd>
           <dt>À quoi ça sert</dt><dd>Le chiffre de référence pour l'AG et les demandes de subvention.</dd>
         </dl>
       </article>
@@ -116,7 +116,7 @@
         <dt>Deux façons</dt><dd><strong>Départ</strong> : cochez la case de la colonne « Désinscrit » dans la liste, puis choisissez le motif et la date (voir le <a href="#tuto-desinscrire">tuto</a>). <strong>Décès</strong> : ouvrez la fiche (✎), cochez « Décès » et saisissez la date (voir le <a href="#tuto-deces">tuto</a>). On peut aussi choisir le motif « Décès » dans la fenêtre de désinscription.</dd>
         <dt>Motifs</dt><dd>Déménagement, Non renouvellement, Décès, Santé, Autre.</dd>
         <dt>Contrôles</dt><dd>Date obligatoire, pas dans le futur, et pas avant la date d'inscription.</dd>
-        <dt>Effet</dt><dd>La fiche passe dans les <a href="#adh-archives">archives</a>. Elle reste comptée dans l'effectif de l'année de son départ, grisée dans la liste avec la mention « Désinscrit » ou « Décédé ».</dd>
+        <dt>Effet</dt><dd>La fiche passe dans les <a href="#adh-archives">archives</a> et <strong>sort aussitôt</strong> de la liste des adhérents et de l'effectif (qui se met à jour en temps réel). Le décès reste compté dans l'indicateur « Décès » de l'année.</dd>
       </dl>
     </article>
 
@@ -134,10 +134,10 @@
       <h4>Liste des adhérents</h4>
       <figure class="capture"><img src="captures/adh-liste.webp" alt="Liste des adhérents"></figure>
       <dl class="grille">
-        <dt>Ce qu'elle affiche</dt><dd>Une ligne par adhérent : N°, Nom (et conjoint), Prénom, Type, Adresse postale, Âge, Téléphone · E-mail, Cotisation, Participation Association (€), Désinscrit.</dd>
-        <dt>Critères</dt><dd>Les adhérents de l'année choisie, <strong>y compris ceux partis en cours d'année</strong> (lignes grisées, avec la date de départ). Triée par nom.</dd>
+        <dt>Ce qu'elle affiche</dt><dd>Une ligne par adhérent : N°, Nom (et conjoint), Prénom, Type, Adresse postale, Âge, Téléphone · E-mail (numéros écrits par paires : <strong>06 32 45 54 89</strong>), Cotisation, Participation Association (€), Désinscrit.</dd>
+        <dt>Critères</dt><dd>Les mêmes personnes que l'<a href="#adh-effectif">effectif</a> : les adhérents d'aujourd'hui pour l'année en cours, ceux du 31 décembre pour une année passée. Les personnes parties ou décédées sont dans les <a href="#adh-archives">archives</a>. Triée par nom.</dd>
         <dt>Filtres</dt><dd>Type · Région · Sexe · Maillon (papier ou non) · Communications par mail · Participation (participant ou non) · <a href="#adh-acompleter">À compléter</a>.</dd>
-        <dt>Boutons</dt><dd><span class="bouton plein">+ Nouvel adhérent</span> · case <strong>Désinscrit</strong> · clic sur le <strong>montant de Participation</strong> → <a href="#adh-historique">historique</a> · ✎ · 🗑 · Exporter en CSV (téléphone, fixe et e-mail en colonnes séparées).</dd>
+        <dt>Boutons</dt><dd><span class="bouton plein">+ Nouvel adhérent</span> · case <strong>Désinscrit</strong> · clic sur le <strong>montant de Participation</strong> → <a href="#adh-historique">historique</a> · ✎ · 🗑 · Exporter en CSV : <strong>adresse, complément, code postal et ville</strong> dans des colonnes séparées, ainsi que téléphone, fixe et e-mail (pratique pour les étiquettes et le publipostage).</dd>
         <dt>À quoi elle sert</dt><dd>Retrouver un adhérent, préparer un envoi, sortir une liste pour un organisateur.</dd>
       </dl>
     </article>
@@ -255,8 +255,7 @@
       <ol class="etapes">
         <li>Choisissez l'année en cours en haut de page.</li>
         <li>Dans la liste des adhérents, filtre <strong>Maillon → Maillon papier</strong>.</li>
-        <li>Pour exclure les personnes parties, filtre de colonne « Désinscrit » → <strong>Non</strong>.</li>
-        <li>Cliquez sur <span class="bouton">📥 Exporter en CSV</span> et ouvrez le fichier dans Excel (étiquettes, publipostage…).</li>
+        <li>Cliquez sur <span class="bouton">📥 Exporter en CSV</span> et ouvrez le fichier dans Excel : adresse, code postal et ville sont dans des colonnes séparées (étiquettes, publipostage…). Les personnes parties n'y sont pas.</li>
       </ol>
       <div class="encadre astuce">Même principe pour une liste d'e-mails : filtre <em>Communications par mail → Tout par mail</em>, puis export.</div>
     </div>

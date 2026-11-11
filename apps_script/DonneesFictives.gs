@@ -102,9 +102,10 @@ var CATEGORIES_BUREAU_ = [
   ['7. Fonctionnement association', '7.2 Gestion administrative et financière', 'Frais bancaires (Crédit Mutuel), assurances (MAIF), études et développement de nos outils (la maintenance informatique est en 7.7).'],
   ['7. Fonctionnement association', '7.3 Communication et information', 'Le Maillon : imprimerie, affranchissement, enveloppes, timbres et fournitures de communication.'],
   ['7. Fonctionnement association', '7.4 Gestion des adhérents', 'Fleurs pour décès ou autres circonstances ; cadeaux divers (tombola, départs du CA, etc.).'],
-  ['7. Fonctionnement association', '7.5 Local et logistique', 'Intendance et équipements du club.'],
+  ['7. Fonctionnement association', '7.5 Intendance', 'Fonctionnement courant du club : fournitures et consommables, produits d\'entretien, petit matériel, courses pour les réunions et les manifestations, petites réparations du local.'],
   ['7. Fonctionnement association', '7.6 Administration courante (fonctionnement)', 'Repas d\'étude et d\'animation du CA, fournitures de bureau, photos, vidéos et dépenses diverses à expliciter.'],
   ['7. Fonctionnement association', '7.7 Services et outils informatiques', 'Logiciel Zoom, abonnement Adobe, maintenance informatique.'],
+  ['7. Fonctionnement association', '7.8 Équipement du club', 'Achat d\'équipements durables pour le club (mobilier, sonorisation, vidéoprojecteur, matériel informatique…), isolés des autres dépenses même s\'ils sont rares.'],
   ['8. Subvention et Adhésions', '8.1 Subvention', 'Subventions reçues (commune, département, autres organismes).', 'Recette'],
   ['8. Subvention et Adhésions', '8.2 Adhésion', 'Cotisations annuelles des adhérents.', 'Recette'],
   ['8. Subvention et Adhésions', '8.3 Dons', 'Dons reçus des adhérents ou d\'autres personnes (dons ponctuels, legs).', 'Recette']
@@ -381,7 +382,9 @@ function activitesFictives_(adherents) {
       descriptif: 'Activité fictive pour l\'entraînement.',
       maxParticipants: d[6], budgetPrevu: cout * Math.round(d[6] * 0.8), prixParPersonne: prix,
       coutReelParPersonne: cout, participationEuro: part, participationPct: Math.round(100 * part / cout),
-      nbEcheances: d[9], notification: true, statut: d[10], _genre: d[11]
+      nbEcheances: d[9], notification: true, statut: d[10], _genre: d[11],
+      // déjà annoncées : le déclencheur des envois programmés ne doit rien envoyer pour l'entraînement
+      annonceEnvoyee: 'Données d\'entraînement', relanceEnvoyee: 'Données d\'entraînement'
     };
   });
 }
@@ -576,10 +579,10 @@ function depensesFictives_(adherents, activites, inscriptions, mobilhome, presta
   });
 
   // 4. Dépenses hors budget (imprévues)
-  ajouter('2025-05-20', 'Vidéoprojecteur pour les réunions', 480, '7. Fonctionnement association', '7.5 Local et logistique', ID_PRESTATAIRE_AUTRE, '', 'Hors budget');
+  ajouter('2025-05-20', 'Vidéoprojecteur pour les réunions', 480, '7. Fonctionnement association', '7.8 Équipement du club', ID_PRESTATAIRE_AUTRE, '', 'Hors budget');
   ajouter('2025-11-30', 'Cadeau de départ de l\'ancien trésorier', 150, '7. Fonctionnement association', '7.4 Gestion des adhérents', ID_PRESTATAIRE_AUTRE, '', 'Hors budget');
-  ajouter('2026-03-12', 'Réparation de la sonorisation', 230, '7. Fonctionnement association', '7.5 Local et logistique', ID_PRESTATAIRE_AUTRE, '', 'Hors budget');
-  ajouter('2026-06-18', 'Remplacement de l\'imprimante du bureau', 189, '7. Fonctionnement association', '7.5 Local et logistique', PRE_.papeterie, '', 'Hors budget');
+  ajouter('2026-03-12', 'Réparation de la sonorisation', 230, '7. Fonctionnement association', '7.5 Intendance', ID_PRESTATAIRE_AUTRE, '', 'Hors budget');
+  ajouter('2026-06-18', 'Remplacement de l\'imprimante du bureau', 189, '7. Fonctionnement association', '7.8 Équipement du club', PRE_.papeterie, '', 'Hors budget');
 
   lignes.sort(function (a, b) { return a.date.localeCompare(b.date); });
   return lignes;
