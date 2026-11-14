@@ -1,11 +1,11 @@
 # 08 — Leçons apprises et procédures
 
-Mise à jour : 11/11/2026
+Mise à jour : 14/11/2026
 
 ## Procédure : mettre à jour l'outil après un nouveau lot
 
 1. Dans l'outil : **💾 Sauvegarder maintenant**.
-2. Ouvrir `Assistant_mise_a_jour_LotN.html`. Pour chaque carte : **Copier le contenu**, puis dans Apps Script cliquer sur le fichier du même nom, `Ctrl`+`A`, `Ctrl`+`V`.
+2. Ouvrir `Assistant_mise_a_jour_LotN.html`. Pour chaque carte : **Copier le contenu**, puis dans Apps Script cliquer sur le fichier du même nom **puis dans la zone de code** (curseur qui clignote), `Ctrl`+`A`, `Ctrl`+`V`. **Contrôle** (depuis le lot 8) : dans le code, `Ctrl`+`A`, `Ctrl`+`C`, coller dans « 🔎 Vérifier le collage » de la carte : l'assistant compare ligne par ligne (identique / autre fichier / incomplet / lignes en trop / première ligne différente) et coche « Fait » seulement si c'est identique.
 3. **💾 Enregistrer le projet** (plus aucun point orange).
 4. Choisir **`setup`** dans la liste à côté de « Débogage », puis **▶ Exécuter**. Accepter une nouvelle autorisation si Google la demande.
 5. **Publier** : Déployer → **Gérer les déploiements** → ✏️ → Version : **Nouvelle version** → Déployer.
@@ -28,6 +28,7 @@ Mise à jour : 11/11/2026
 | Chiffres faussés après un lot qui ajoute des colonnes | Anciennes données d'entraînement incomplètes | Réinitialiser les données d'entraînement |
 | Claude ne voit aucun dépôt alors que GitHub est « connecté » | L'application GitHub Claude est autorisée mais pas **installée** (elle n'est pas dans la Marketplace) | Installer via https://github.com/apps/claude/installations/new et sélectionner le dépôt |
 | Annonce mail refusée en mode réel | Quota ≈ 100 e-mails par jour (compte gratuit) | Liste de diffusion (voir Q-06) |
+| `ReferenceError: … is not defined` au lancement de `setup` (14/11, `estCopieTest_`) | Un fichier `.gs` ne contient pas le bon code (autre fichier collé, collage partiel ou non fait) : le copier-coller de 14 fichiers n'avait aucun contrôle | Recopier le fichier qui définit la fonction ; vérifier chaque fichier avec « 🔎 Vérifier le collage » de l'assistant |
 | Annonce programmée qui ne part pas | Activité encore « En préparation », case d'annonce décochée, déclencheur absent (setup non relancé), ou « Échec … » noté dans la fiche (pièce jointe introuvable, quota) | Vérifier statut et case ; relancer `setup` avec le compte des Brunants ; lire la ligne d'état ; « Envoyer l'annonce maintenant » |
 | Annonces programmées envoyées par un autre compte | `setup` lancé avec un autre compte que celui des Brunants (le déclencheur s'exécute avec ce compte) | Relancer `setup` connecté au compte des Brunants |
 

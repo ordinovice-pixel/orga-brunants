@@ -42,6 +42,14 @@
   label.fait input { width:18px; height:18px; }
   code { background:#F2F3F4; padding:1px 6px; border-radius:4px; font-family:Consolas,monospace; font-size:15px; }
   kbd { background:#fff; border:1px solid #BFC5CA; border-bottom-width:2px; border-radius:4px; padding:0 5px; font-family:inherit; font-size:14px; }
+  details.verif { grid-column:2 / 4; font-size:15px; }
+  details.verif summary { cursor:pointer; font-weight:700; color:var(--primary); }
+  details.verif textarea { width:100%; height:90px; margin-top:6px; font-family:Consolas,monospace; font-size:13px; border:1px solid #BFC5CA; border-radius:6px; padding:6px; }
+  .resultat { margin-top:6px; padding:8px 10px; border-radius:6px; display:none; white-space:pre-wrap; }
+  .resultat.ok { display:block; background:#E9F7EF; border-left:4px solid var(--green); }
+  .resultat.ko { display:block; background:#FDEDEC; border-left:4px solid #C0392B; }
+  .resultat code { white-space:pre-wrap; word-break:break-all; }
+  .fin-attendue { color:var(--mid); font-size:14px; }
   @media (max-width:640px) { .carte { grid-template-columns:36px 1fr; } .actions { grid-column:1 / 3; flex-direction:row; justify-content:space-between; } .consigne { grid-column:1 / 3; } }
 </style>
 </head>
@@ -58,7 +66,12 @@
       <li>Conseillé : dans l'outil, cliquez sur <b>💾 Sauvegarder maintenant</b>, pour pouvoir revenir en arrière.</li>
     </ol>
   </div>
-  <div class="attention">Pour chaque carte : <b>📋 Copier le contenu</b> ici, puis dans Apps Script, cliquez dans le fichier du même nom, <kbd>Ctrl</kbd>+<kbd>A</kbd> et <kbd>Ctrl</kbd>+<kbd>V</kbd>. Cochez <b>Fait</b> au fur et à mesure.</div>
+  <div class="attention">Pour chaque carte :
+    <ol style="margin:6px 0 0">
+      <li><b>📋 Copier le contenu</b> ici ;</li>
+      <li>dans Apps Script, cliquez sur le fichier du même nom, puis <b>cliquez dans la zone de code</b> (le curseur doit clignoter dans le code : un clic sur le nom du fichier ne suffit pas) ; <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd> ;</li>
+      <li><b>contrôle</b> : toujours dans le code, <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, puis collez dans <b>🔎 Vérifier le collage</b> de la carte. L'assistant compare avec l'original, ligne par ligne, et coche <b>Fait</b> si tout est identique.</li>
+    </ol></div>
   <div class="progression"><strong id="compteur">0 / 14</strong><div class="barre"><div id="barre"></div></div><span class="info">fichiers remplacés</span></div>
   <div id="liste"></div>
   <div class="bloc fin">
@@ -94,11 +107,25 @@
     c.className = 'carte';
     c.innerHTML = '<div class="num">' + (i + 1) + '</div>' +
       '<div><span class="titre"><code></code></span><span class="type ' + f.type + '">' + f.type + '</span>' +
-      '<div class="info">' + f.lignes + ' ligne(s) · ' + f.taille + ' Ko</div></div>' +
+      '<div class="info">' + f.lignes + ' ligne(s) · ' + f.taille + ' Ko</div>' +
+      '<div class="fin-attendue">Dernière ligne (<kbd>Ctrl</kbd>+<kbd>Fin</kbd>) : <code></code></div></div>' +
       '<div class="actions"><button class="copier" type="button">📋 Copier le contenu</button>' +
       '<label class="fait"><input type="checkbox"> Fait</label></div>' +
-      '<div class="consigne">' + f.consigne + '</div>';
+      '<div class="consigne">' + f.consigne + '</div>' +
+      '<details class="verif"><summary>🔎 Vérifier le collage</summary>' +
+      '<div>Dans Apps Script, dans le code de <b></b> : <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, puis collez ci-dessous (<kbd>Ctrl</kbd>+<kbd>V</kbd>).</div>' +
+      '<textarea spellcheck="false" placeholder="Collez ici le contenu copié depuis Apps Script"></textarea><div class="resultat"></div></details>';
     c.querySelector('code').textContent = f.affiche;
+    c.querySelector('.fin-attendue code').textContent = derniereLigne(f.contenu);
+    c.querySelector('details.verif b').textContent = f.affiche;
+    var zone = c.querySelector('details.verif textarea'), res = c.querySelector('.resultat');
+    zone.addEventListener('input', function () {
+      var r = comparer(f, zone.value);
+      res.className = 'resultat ' + (r.ok ? 'ok' : 'ko');
+      res.innerHTML = r.html;
+      if (r.ok && !coche.checked) { coche.checked = true; faits[f.fichier] = true; sauver(); c.classList.add('fait'); maj(); }
+      if (!r.ok && coche.checked) { coche.checked = false; faits[f.fichier] = false; sauver(); c.classList.remove('fait'); maj(); }
+    });
     var bouton = c.querySelector('button'), coche = c.querySelector('input');
     coche.checked = !!faits[f.fichier];
     c.classList.toggle('fait', coche.checked);
@@ -111,6 +138,28 @@
     });
     liste.appendChild(c);
   });
+  /* ---- Contrôle d'intégrité du collage ---- */
+  // fins de ligne Windows / Mac, espaces de fin de ligne et lignes vides finales ignorés
+  function norm(t) { return String(t).replace(/\r\n?/g, '\n').split('\n').map(function (l) { return l.replace(/\s+$/, ''); }).join('\n').replace(/\n+$/, ''); }
+  function derniereLigne(t) { var l = norm(t).split('\n'); return l[l.length - 1]; }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function court(t) { t = String(t); return t.length > 140 ? t.slice(0, 140) + '…' : t; }
+  function comparer(f, colle) {
+    var a = norm(f.contenu), b = norm(colle);
+    if (!b) return { ok: false, html: 'Rien n\'a été collé.' };
+    var la = a.split('\n'), lb = b.split('\n');
+    if (a === b) return { ok: true, html: '✔ <b>Identique à l\'original</b> : ' + la.length + ' lignes, de la première à la dernière. ' + esc(f.affiche) + ' est bien collé.' };
+    var autre = fichiers.filter(function (g) { return g !== f && norm(g.contenu) === b; })[0];
+    if (autre) return { ok: false, html: '✘ Ce n\'est pas le bon fichier : ce que vous avez collé est le contenu de <b>' + esc(autre.affiche) + '</b>.\nRecopiez la carte « ' + esc(f.affiche) + ' » et collez-la dans ' + esc(f.affiche) + '. Vérifiez aussi ' + esc(autre.affiche) + '.' };
+    var i = 0;
+    while (i < la.length && i < lb.length && la[i] === lb[i]) i++;
+    if (i === lb.length && lb.length < la.length) return { ok: false, html: '✘ <b>Collage incomplet</b> : le fichier s\'arrête à la ligne ' + lb.length + ' sur ' + la.length + '.\nDernière ligne attendue : <code>' + esc(court(la[la.length - 1])) + '</code>' };
+    if (i === la.length && lb.length > la.length) return { ok: false, html: '✘ <b>Lignes en trop</b> après la fin du fichier (' + lb.length + ' lignes au lieu de ' + la.length + ') : l\'ancien contenu n\'a sans doute pas été entièrement remplacé (le <kbd>Ctrl</kbd>+<kbd>A</kbd> n\'a pas tout sélectionné).\nLigne ' + (i + 1) + ' en trop : <code>' + esc(court(lb[i])) + '</code>' };
+    return { ok: false, html: '✘ <b>Différence à la ligne ' + (i + 1) + '</b> (' + lb.length + ' lignes collées, ' + la.length + ' attendues).' +
+      '\nAttendu : <code>' + esc(court(la[i] === undefined ? '(fin du fichier)' : la[i])) + '</code>\nTrouvé : <code>' + esc(court(lb[i] === undefined ? '(fin du fichier)' : lb[i])) + '</code>' +
+      (i === 0 ? '\nDès la première ligne : ce fichier contient sans doute encore l\'ancienne version, ou un autre contenu.' : '') };
+  }
+
   function copier(t) {
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).catch(function () { return ancien(t); });
     return ancien(t);
