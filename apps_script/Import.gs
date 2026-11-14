@@ -591,3 +591,4 @@ function ecrireRapportAssistant_(test, table, entrees, stats, details, ctx) {
     f.setColumnWidth(4, 560);
   } catch (e) { /* mise en forme facultative */ }
 }
+var EMPREINTE_IMPORT_GS = '15d439fb';   // Fin du fichier Import.gs : rien après cette ligne.

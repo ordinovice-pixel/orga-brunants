@@ -37,9 +37,111 @@ function doGet(e) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+/* =====================================================================
+ *  CONTRÔLE DES FICHIERS RECOPIÉS (depuis le lot 9)
+ *  Chaque fichier se termine par une « marque de fin » qui porte son nom et son empreinte.
+ *  setup() commence par vérifier que chaque fichier est présent, complet (marque de fin
+ *  trouvée), à sa place (sa propre marque, pas celle d'un autre) et dans la version attendue.
+ *  Les fichiers .html sont relus et leur empreinte recalculée ; les fichiers .gs ne peuvent
+ *  pas être relus par le script : on vérifie leur marque de fin.
+ * ===================================================================== */
+// <empreintes> — tenu à jour par outils/empreintes.py : ne pas modifier à la main
+var EMPREINTES_FICHIERS_ = {
+  'Automatisations.gs': '694632f8',
+  'Donnees.gs': 'db23bc82',
+  'DonneesFictives.gs': 'c3e3860a',
+  'Import.gs': '15d439fb',
+  'Index.html': 'c92d7171',
+  'Js_AG.html': '39c6980a',
+  'Js_Activites.html': 'e8548a7f',
+  'Js_Adherents.html': 'cfabdbbd',
+  'Js_Administration.html': '4d44a277',
+  'Js_Budget.html': '979df631',
+  'Js_Calendrier.html': 'ee3e5d28',
+  'Js_Commun.html': '831ddbb0',
+  'Js_Import.html': 'ccb18825',
+  'Js_NAS.html': 'c037944a',
+  'Js_Prestataires.html': 'e4b39933',
+  'Js_Procedures.html': 'fdff93f8',
+  'Js_TableauDeBord.html': '73d52fb3',
+  'Logo.html': '2cc2bba9',
+  'Styles.html': '73bb2370'
+};
+// </empreintes>
+
+/** À lancer seul depuis l'éditeur (fonction « verifierFichiers ») : compte rendu sans rien modifier. */
+function verifierFichiers() {
+  var r = controleInstallation_(false);
+  Logger.log(r.message);
+  return r.message;
+}
+
+/** Normalisation commune avec outils/empreintes.py (fins de ligne, espaces de fin, lignes vides finales). */
+function normaliserPourEmpreinte_(t) {
+  return String(t).replace(/\r\n?/g, '\n').split('\n').map(function (l) { return l.replace(/\s+$/, ''); }).join('\n').replace(/\n+$/, '');
+}
+function empreinte_(t) {
+  var octets = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, t, Utilities.Charset.UTF_8);
+  return octets.map(function (o) { return ('0' + ((o + 256) % 256).toString(16)).slice(-2); }).join('').slice(0, 8);
+}
+
+/**
+ * Vérifie les fichiers du projet. bloquer = true (setup) : s'arrête avec la liste des fichiers à recopier.
+ * Renvoie { ok, problemes, message }.
+ */
+function controleInstallation_(bloquer) {
+  // issue de secours : propriété du script CONTROLE_FICHIERS = desactive (Paramètres du projet → Propriétés du script)
+  if (PropertiesService.getScriptProperties().getProperty('CONTROLE_FICHIERS') === 'desactive') {
+    return { ok: true, problemes: [], message: 'Contrôle des fichiers désactivé (propriété CONTROLE_FICHIERS).' };
+  }
+  var problemes = [], htmlVerifies = 0, htmlDifferents = [];
+  var attendus = Object.keys(EMPREINTES_FICHIERS_).concat(['Code.gs']);
+  attendus.forEach(function (fichier) {
+    var attendue = EMPREINTES_FICHIERS_[fichier];
+    if (/\.gs$/.test(fichier)) {
+      // la marque d'un fichier .gs est une variable globale « EMPREINTE_… » : absente = fin du fichier absente
+      var v, nomVar = 'EMPREINTE_' + fichier.toUpperCase().replace(/[^A-Z0-9]/g, '_');
+      try { v = eval(nomVar); } catch (e) { v = undefined; }   // nom fabriqué ici (lettres, chiffres, _) : jamais de texte extérieur
+      if (v === undefined) problemes.push(fichier + ' : marque de fin absente — fichier incomplet, absent, ou rempli avec le contenu d\'un autre fichier.');
+      else if (attendue && v !== attendue) problemes.push(fichier + ' : ce n\'est pas la version attendue (ancienne version, ou fichier modifié).');
+      return;
+    }
+    var nom = fichier.replace(/\.html$/, ''), contenu;
+    try { contenu = HtmlService.createHtmlOutputFromFile(nom).getContent(); }
+    catch (e) { problemes.push(fichier + ' : fichier absent du projet.'); return; }
+    if (typeof FauxGAS !== 'undefined' && !(FauxGAS.fichiersHtml || {})[nom]) return;   // simulateur sans les sources HTML
+    var lignes = normaliserPourEmpreinte_(contenu).split('\n');
+    var derniere = lignes.pop();
+    var m = /^<!-- Fin du fichier (.+) · empreinte ([0-9a-f]*) -->$/.exec(derniere || '');
+    if (!m) { problemes.push(fichier + ' : marque de fin absente — fichier incomplet, ou rempli avec un autre contenu.'); return; }
+    if (m[1] !== fichier) { problemes.push(fichier + ' : contient le fichier ' + m[1] + ' (mauvais fichier collé).'); return; }
+    htmlVerifies++;
+    if (empreinte_(normaliserPourEmpreinte_(lignes.join('\n'))) !== attendue) htmlDifferents.push(fichier);
+  });
+  // si TOUS les fichiers HTML diffèrent malgré des marques correctes, c'est le calcul qui n'est pas fiable ici : simple avertissement
+  var avertissement = '';
+  if (htmlDifferents.length && htmlDifferents.length === htmlVerifies && htmlVerifies > 3) {
+    avertissement = 'Empreintes HTML non vérifiables sur ce compte (marques de fin correctes).';
+  } else {
+    htmlDifferents.forEach(function (f) { problemes.push(f + ' : contenu différent de l\'original (ancienne version, collage partiel ou ligne modifiée).'); });
+  }
+  var total = attendus.length;
+  var message = problemes.length ?
+    'Contrôle des fichiers : ' + problemes.length + ' problème(s) sur ' + total + ' fichiers.\n- ' + problemes.join('\n- ') +
+      '\nRecopiez ces fichiers depuis l\'assistant (bouton « 🔎 Vérifier le collage »), enregistrez, puis relancez setup.' :
+    'Contrôle des fichiers : ' + total + ' fichiers complets et à jour.' + (avertissement ? ' ' + avertissement : '');
+  if (bloquer && problemes.length) throw new Error(message);
+  if (bloquer) Logger.log(message);
+  return { ok: !problemes.length, problemes: problemes, message: message };
+}
+
 /** Insère le contenu d'un fichier HTML du projet (utilisé dans Index.html). */
 function include(nom) {
-  return HtmlService.createHtmlOutputFromFile(nom).getContent();
+  return retirerMarqueFin_(HtmlService.createHtmlOutputFromFile(nom).getContent());
+}
+/** Retire la marque de fin « <!-- Fin du fichier … --> » (indispensable pour Logo, qui est une adresse data:). */
+function retirerMarqueFin_(t) {
+  return String(t).replace(/\s*<!-- Fin du fichier [^>]* -->\s*$/, '');
 }
 
 function echapperHtml_(s) {
@@ -109,6 +211,7 @@ function menuSauvegarder() {
  *  5. installe la sauvegarde automatique du 1er de chaque mois
  */
 function setup() {
+  controleInstallation_(true);   // avant tout : les fichiers recopiés sont-ils complets et à jour ?
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss) {
     var idConnu = PropertiesService.getScriptProperties().getProperty('ID_CLASSEUR');
@@ -609,3 +712,4 @@ function assurerPrestataireAutre_(ss, ctx, rapport) {
   }]);
   rapport.push('Prestataires : entrée permanente « Autre » (' + ID_PRESTATAIRE_AUTRE + ') ajoutée.');
 }
+var EMPREINTE_CODE_GS = '04b7b99e';   // Fin du fichier Code.gs : rien après cette ligne.

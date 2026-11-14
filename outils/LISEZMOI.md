@@ -12,7 +12,7 @@ Rien de ce dossier ne se copie dans Apps Script. Il sert à tester l'outil **hor
 |---|---|---|
 | `test_serveur.js`, `test_serveur_lot2.js` … `test_serveur_lot8.js`, `test_serveur_import.js` | Le code serveur, lot par lot : règles de gestion, automatismes, import, sauvegardes, annonces programmées, mises à jour d'une version à l'autre (≈ 390 vérifications) | `node outils/test_serveur_lot8.js` |
 | `test_interface.py`, `test_interface_lot2.py` … `test_interface_lot8.py` | L'interface dans un vrai navigateur (Playwright + Chromium), sur l'aperçu local ; indicateurs et graphiques recalculés indépendamment (≈ 410 vérifications) | `python3 outils/test_interface_lot8.py <dossier_npm>` |
-| `reference_lot3/` … `reference_lot6c/` | Le code des versions précédentes : sert aux tests de mise à jour et à l'assistant de mise à jour | — |
+| `reference_lot3/` … `reference_lot8/` | Le code des versions précédentes : sert aux tests de mise à jour et à l'assistant de mise à jour | — |
 
 Tous les tests sont rejoués à chaque nouveau lot. Les données des tests sont **fictives**.
 
@@ -33,5 +33,6 @@ tar xzf chart.js-4.4.1.tgz -C cj && tar xzf chartjs-plugin-datalabels-2.2.0.tgz 
 | `construire_assistant_installation.py` | `Assistant_installation.html` : les 21 fichiers, un bouton « Copier » chacun |
 | `construire_assistant_mise_a_jour.py <lot> <dossier de référence> [lot précédent]` | `Assistant_mise_a_jour_Lot<lot>.html` : seulement les fichiers modifiés depuis la référence |
 | `construire_modele_import.py` | `Modele_import_adherents.xlsx` : un onglet par table importable + aide |
+| `empreintes.py` | Marques de fin et empreintes des fichiers de `apps_script/` (contrôle du copier-coller au lancement de `setup`) ; appelé par les autres générateurs, `--verifier` pour un simple contrôle |
 
 Les fichiers produits sont écrits à la racine ; la version livrée est rangée dans `livrables/`.

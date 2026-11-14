@@ -1,6 +1,6 @@
 # 05 — Carte des fichiers
 
-Mise à jour : 11/11/2026
+Mise à jour : 14/11/2026
 
 But : savoir **quel fichier fait quoi** sans parcourir les dossiers. À compléter à chaque création de fichier.
 
@@ -15,7 +15,7 @@ Dépôt privé **https://github.com/ordinovice-pixel/orga-brunants** (compte per
 | `memory-bank/` | Cette memory bank (copie identique aux documents du projet claude.ai) |
 | `docs/` | Cahier des charges opérationnel, compte rendu du 11/08, `Description_des_tables.md` (générée depuis le schéma), `Presentation_vitrine.md` (cas client **anonymisé**, DEC-090), `captures/` (24 captures de l'outil + 6 du guide, adhérents aux noms inventés, galerie `captures/LISEZMOI.md`) |
 | `apps_script/` | **Code de l'outil, version lot 8** (21 fichiers) + `LISEZMOI.md` (rôle de chaque fichier) |
-| `outils/` | Simulateur, tests serveur et interface, générateurs, versions de référence `reference_lot3` … `reference_lot6c` + `LISEZMOI.md` |
+| `outils/` | Simulateur, tests serveur et interface, générateurs, versions de référence `reference_lot3` … `reference_lot8`, `empreintes.py` (marques de fin, DEC-100) + `LISEZMOI.md` |
 | `livrables/` | LISEZMOI des lots 1 à 8 (le lot 8 avec checklist et changements pour le bureau), assistant d'installation, assistant de mise à jour du lot 8, aperçu local, modèle d'import, `guide/` (guide illustré) |
 
 Depuis le 02/11/2026, **le dépôt est la version de référence du code** (même contenu que `Outil_Brunants_Lot8.zip`). Pour reprendre le développement : cloner le dépôt.
@@ -57,6 +57,8 @@ Depuis le 02/11/2026, **le dépôt est la version de référence du code** (mêm
 | `construire_assistant_mise_a_jour.py` | Fabrique `Assistant_mise_a_jour_LotN.html` (fichiers modifiés seulement) |
 | `construire_assistant_installation.py` | Fabrique `Assistant_installation.html` (les 21 fichiers, nouvelle installation) |
 | `construire_modele_import.py` | Fabrique `Modele_import_adherents.xlsx` |
+| `empreintes.py` | Marques de fin et empreintes des fichiers de `apps_script/`, liste des empreintes attendues dans `Code.gs` ; appelé par les générateurs ; `--verifier` avant commit (DEC-100) |
+| `test_serveur_controle.js` | Contrôle des fichiers au lancement de `setup` (15 vérifications) |
 | `reference_lotN/` | Copie des fichiers du lot précédent, sert à détecter ce qui a changé |
 
 ## 3. Livrables à la racine de chaque ZIP
@@ -108,7 +110,7 @@ Historique des ZIP : `Outil_Brunants_Lot1.zip` → `…Lot2.zip` (6 fichiers mod
 | `guide/source/guide_source.html` | Squelette : styles, volet vert, accueil (« Je veux… », index), Les bases |
 | `guide/source/rub_1_tdb.html` … `rub_5_fin.html` | Une rubrique par fichier (Prestataires, Calendrier, À venir, Administration et Glossaire dans `rub_5_fin`) |
 | `guide/source/guide.js` | Navigation, index automatique, recherche libre (accents ignorés, synonymes dans `SYN`) |
-| `guide/outils/captures_guide.py` | Les 68 captures, prises dans `Apercu_local_Brunants.html` (données fictives) en rejouant les 10 exercices |
+| `guide/outils/captures_guide.py` | Les 71 captures, prises dans `Apercu_local_Brunants.html` (données fictives) en rejouant les 10 exercices |
 | `guide/outils/construire_guide.py` | Assemble le fichier unique, contrôle ancres et liens |
 | `guide/outils/verifier_guide.py` | Erreurs JS, 18 recherches types, ancres, affichage téléphone |
 | `guide/LISEZMOI_Guide.md` | Contenu et commandes de régénération après un nouveau lot |

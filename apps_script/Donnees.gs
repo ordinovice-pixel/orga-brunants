@@ -1444,3 +1444,4 @@ function sousCategoriePour_(categories, table, categorie, sous) {
     return c.categorie === categorie && normaliserEntete_(c.sousCategorie) === normaliserEntete_(sous) && types.indexOf(c.type) >= 0;
   }) ? sous : '';
 }
+var EMPREINTE_DONNEES_GS = 'db23bc82';   // Fin du fichier Donnees.gs : rien après cette ligne.

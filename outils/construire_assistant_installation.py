@@ -6,6 +6,7 @@ le nom exact à taper, le type (Script ou HTML) et un bouton « Copier le conten
 Usage : python3 outils/construire_assistant_installation.py
 """
 import json
+import sys
 import pathlib
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
@@ -55,6 +56,9 @@ def consigne(nom, typ, action):
 
 
 def main():
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import empreintes
+    empreintes.mettre_a_jour()   # marques de fin et empreintes à jour avant de construire
     donnees = []
     for fichier, nom, typ, action in FICHIERS:
         texte = (GAS / fichier).read_text(encoding='utf-8')

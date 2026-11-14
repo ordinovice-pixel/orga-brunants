@@ -717,3 +717,4 @@ function echeancesFictives_(adherents, activites, inscriptions, recettes, depens
   });
   return lignes;
 }
+var EMPREINTE_DONNEESFICTIVES_GS = 'c3e3860a';   // Fin du fichier DonneesFictives.gs : rien après cette ligne.

@@ -365,6 +365,43 @@
         for (var i = 0; i < t.length; i++) o.push(t.charCodeAt(i));
         return o;
       };
+      /* Empreintes (contrôle des fichiers, lot 9) : MD5 en JavaScript pur, octets signés comme Apps Script */
+      g.Utilities.DigestAlgorithm = { MD5: 'MD5' };
+      g.Utilities.Charset = { UTF_8: 'UTF_8' };
+      g.Utilities.computeDigest = function (algo, texte) {
+        var octets = [], t = unescape(encodeURIComponent(String(texte)));
+        for (var i = 0; i < t.length; i++) octets.push(t.charCodeAt(i));
+        return md5(octets).map(function (o) { return o > 127 ? o - 256 : o; });
+      };
+      function md5(m) {
+        var K = [], S = [7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+          4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21];
+        for (var i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) | 0;
+        var l = m.length, b = m.slice(); b.push(0x80);
+        while (b.length % 64 !== 56) b.push(0);
+        var bits = l * 8;
+        for (i = 0; i < 8; i++) { b.push(bits & 0xff); bits = Math.floor(bits / 256); }
+        var a0 = 0x67452301, b0 = 0xefcdab89 | 0, c0 = 0x98badcfe | 0, d0 = 0x10325476;
+        for (var o = 0; o < b.length; o += 64) {
+          var M = [];
+          for (i = 0; i < 16; i++) M[i] = b[o + i * 4] | (b[o + i * 4 + 1] << 8) | (b[o + i * 4 + 2] << 16) | (b[o + i * 4 + 3] << 24);
+          var A = a0, B = b0, C = c0, D = d0;
+          for (i = 0; i < 64; i++) {
+            var F, gI;
+            if (i < 16) { F = (B & C) | (~B & D); gI = i; }
+            else if (i < 32) { F = (D & B) | (~D & C); gI = (5 * i + 1) % 16; }
+            else if (i < 48) { F = B ^ C ^ D; gI = (3 * i + 5) % 16; }
+            else { F = C ^ (B | ~D); gI = (7 * i) % 16; }
+            var tmp = D; D = C; C = B;
+            var x = (A + F + K[i] + M[gI]) | 0;
+            B = (B + ((x << S[i]) | (x >>> (32 - S[i])))) | 0; A = tmp;
+          }
+          a0 = (a0 + A) | 0; b0 = (b0 + B) | 0; c0 = (c0 + C) | 0; d0 = (d0 + D) | 0;
+        }
+        var r = [];
+        [a0, b0, c0, d0].forEach(function (v) { for (var j = 0; j < 4; j++) r.push((v >>> (8 * j)) & 0xff); });
+        return r;
+      }
       g.Utilities.newBlob = function (octets, mime, nom) {
         var b = { octets: octets, mime: mime, nom: nom, setName: function (n) { b.nom = n; return b; }, getName: function () { return b.nom; } };
         return b;

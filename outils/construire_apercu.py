@@ -7,6 +7,7 @@ faux_gas.js. Les données vivent en mémoire : rien n'est enregistré.
 Usage : python3 outils/construire_apercu.py  →  Apercu_local_Brunants.html
 """
 import json
+import sys
 import pathlib
 import re
 
@@ -20,6 +21,7 @@ INCLUDE = re.compile(r"<\?!=\s*include\('([^']+)'\);?\s*\?>")
 
 def resoudre(nom: str) -> str:
     texte = (GAS / f'{nom}.html').read_text(encoding='utf-8')
+    texte = re.sub(r'\s*<!-- Fin du fichier [^>]* -->\s*$', '', texte)   # comme include() côté Apps Script
     return INCLUDE.sub(lambda m: resoudre(m.group(1)), texte)
 
 
@@ -93,6 +95,9 @@ document.addEventListener('DOMContentLoaded', function () {{
 
 
 def main():
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import empreintes
+    empreintes.mettre_a_jour()   # marques de fin et empreintes à jour avant de construire
     page = resoudre('Index')
     page = page.replace('</head>', serveur() + '\n</head>', 1)
     page = page.replace('<title>Les Brunants — Outil de gestion</title>',

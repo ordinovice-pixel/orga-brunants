@@ -1,6 +1,6 @@
 # 03 — Registre des décisions
 
-Mise à jour : 11/11/2026
+Mise à jour : 14/11/2026
 
 Format : **DEC-xxx** · date · décision · source (qui a demandé ou validé). Une décision annulée n'est pas effacée : elle est barrée et renvoie vers celle qui la remplace.
 
@@ -35,6 +35,9 @@ Format : **DEC-xxx** · date · décision · source (qui a demandé ou validé).
 - **DEC-032** · 10/2026 · Libellés Chart.js en **UTF-8 direct**, jamais d'entités HTML. · Leçon POC
 - **DEC-033** · 16/10/2026 · Le projet est versionné dans le **dépôt GitHub privé** `ordinovice-pixel/orga-brunants` (https://github.com/ordinovice-pixel/orga-brunants), branche `main`. Claude commite à chaque étape (lot, correction, mise à jour de la memory bank). Le `.gitignore` exclut le confidentiel (mots de passe, clés, **données personnelles réelles**), le lourd (vidéos, archives) et l'inutile (journaux, temporaires). · Jeff
 - **DEC-099** · 11/11/2026 · Affichage (suggestions approuvées du 10/11) : **fond moins blanc** (gris clair, panneaux blanc cassé, zones adoucies) dans l'outil et le guide ; **téléphones par paires** (06 32 45 54 89) dans les listes d'adhérents, les exports et la fiche d'inscription ; **export CSV des adhérents** avec Adresse / Complément / Code postal / Ville séparés ; **recherche du guide** agrandie (résultats sur toute la largeur, plus jamais coupés par le bandeau d'accueil). · Jeff, Guy, lot 8
+- **DEC-100** · 14/11/2026 · **Contrôle d'intégrité du copier-coller** (après l'erreur `ReferenceError: estCopieTest_ is not defined` du 14/11, `Import.gs` mal collé). Deux niveaux :
+  1. **Assistant de mise à jour** (dès le lot 8) : chaque carte a « 🔎 Vérifier le collage » ; on recopie depuis Apps Script ce qui est réellement dans le fichier, l'assistant compare ligne par ligne à l'original et dit : identique (coche « Fait »), contenu d'un autre fichier, collage incomplet, lignes en trop, ou première ligne différente. Consigne : **cliquer dans la zone de code** avant `Ctrl`+`A`.
+  2. **Contrôle automatique au lancement de `setup`** (à partir du lot 9) : chaque fichier se termine par une **marque de fin** qui porte son nom et son empreinte (MD5, 8 caractères, fins de ligne et espaces de fin ignorés) ; `Code.gs` contient la liste des empreintes attendues. `setup` vérifie **avant toute écriture** : .gs → marque présente et bonne version ; .html → relu, marque présente et à son nom, empreinte recalculée. En cas de problème, il s'arrête avec la liste des fichiers à recopier (au lieu d'une erreur technique). `verifierFichiers()` donne le même compte rendu sans rien lancer. Issue de secours : propriété du script `CONTROLE_FICHIERS = desactive`. Conséquence : à la mise à jour du lot 9, **tous les fichiers sont à recopier une fois** (20, sans `appsscript.json`). · Jeff (« je suis d'accord », 14/11)
 - **DEC-090** · 02/11/2026 · Le dépôt contient **tout l'outil** (code lot 6c, simulateur et tests, versions de référence, livrables, guide) et une présentation complète (README) ; une **version vitrine anonymisée** est dans `docs/Presentation_vitrine.md`, réutilisable comme cas client OrdiNovice. Le développement assisté par l'IA est présenté dans une section dédiée. Les données de test inspirées du vrai fichier ont été rendues fictives avant le dépôt. · Jeff
 
 ## Architecture

@@ -952,7 +952,7 @@ function genererFicheInscription(activiteId) {
     body.setPageWidth(842).setPageHeight(595);   // A4 paysage : le tableau des paiements est large
     body.setMarginTop(36).setMarginBottom(36).setMarginLeft(36).setMarginRight(36);
     try {
-      var uri = HtmlService.createHtmlOutputFromFile('Logo').getContent();
+      var uri = include('Logo');   // sans la marque de fin du fichier
       var blob = Utilities.newBlob(Utilities.base64Decode(uri.split(',')[1]), 'image/png', 'logo.png');
       body.appendImage(blob).setWidth(70).setHeight(70);
     } catch (e) { /* le logo est facultatif */ }
@@ -1046,3 +1046,4 @@ function telLisible_(t) {
   if (/^\+33\d{9}$/.test(c)) return '+33 ' + c.slice(3, 4) + ' ' + c.slice(4).replace(/(\d{2})(?=\d)/g, '$1 ');
   return brut;
 }
+var EMPREINTE_AUTOMATISATIONS_GS = '694632f8';   // Fin du fichier Automatisations.gs : rien après cette ligne.

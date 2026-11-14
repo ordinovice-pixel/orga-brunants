@@ -1,6 +1,6 @@
 # 04 — Architecture technique
 
-Mise à jour : 11/11/2026
+Mise à jour : 14/11/2026
 
 ## Vue d'ensemble
 
@@ -71,4 +71,11 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 - `test_serveur_lotN.js` : exécute les vrais `.gs` contre le simulateur.
 - `construire_apercu.py` → `Apercu_local_Brunants.html` : aperçu hors ligne qui fait tourner le vrai code.
 - `test_interface_lotN.py` : tests Playwright de l'aperçu, avec recalcul indépendant des indicateurs. Chart.js est servi en local (le CDN ne répond pas dans l'environnement de Claude).
-- `construire_assistant_mise_a_jour.py` : compare `apps_script/` avec `outils/reference_lotN/` et génère l'assistant (une carte par fichier modifié).
+- `construire_assistant_mise_a_jour.py` : compare `apps_script/` avec `outils/reference_lotN/` et génère l'assistant (une carte par fichier modifié, avec « 🔎 Vérifier le collage » et la dernière ligne attendue).
+- `empreintes.py` : marques de fin et empreintes des fichiers, liste `EMPREINTES_FICHIERS_` dans `Code.gs` (DEC-100) ; appelé par les générateurs. `test_serveur_controle.js` : 15 vérifications du contrôle (autre fichier collé, tronqué, ancienne version, HTML modifié, absent, fins de ligne Windows tolérées, aucune écriture avant le contrôle).
+
+## Contrôle des fichiers au lancement de setup (lot 9, DEC-100)
+
+- Fin de chaque `.gs` : `var EMPREINTE_IMPORT_GS = '…';   // Fin du fichier Import.gs : rien après cette ligne.` ; fin de chaque `.html` : `<!-- Fin du fichier Js_Activites.html · empreinte … -->`.
+- `controleInstallation_(true)` est la première instruction de `setup()` ; `verifierFichiers()` pour un compte rendu seul. `include()` retire la marque de fin (indispensable pour `Logo.html`, qui est une adresse `data:`).
+- Les .gs ne peuvent pas être relus par le script : on contrôle leur marque (présence = fin du fichier collée ; valeur = bonne version). Les .html sont relus (`HtmlService…getContent()`) et leur empreinte recalculée. Si tous les .html diffèrent malgré des marques correctes, simple avertissement (calcul non fiable sur le compte). Secours : propriété `CONTROLE_FICHIERS = desactive`.

@@ -7,7 +7,7 @@ Mise à jour : 14/11/2026
 1. Dans l'outil : **💾 Sauvegarder maintenant**.
 2. Ouvrir `Assistant_mise_a_jour_LotN.html`. Pour chaque carte : **Copier le contenu**, puis dans Apps Script cliquer sur le fichier du même nom **puis dans la zone de code** (curseur qui clignote), `Ctrl`+`A`, `Ctrl`+`V`. **Contrôle** (depuis le lot 8) : dans le code, `Ctrl`+`A`, `Ctrl`+`C`, coller dans « 🔎 Vérifier le collage » de la carte : l'assistant compare ligne par ligne (identique / autre fichier / incomplet / lignes en trop / première ligne différente) et coche « Fait » seulement si c'est identique.
 3. **💾 Enregistrer le projet** (plus aucun point orange).
-4. Choisir **`setup`** dans la liste à côté de « Débogage », puis **▶ Exécuter**. Accepter une nouvelle autorisation si Google la demande.
+4. Choisir **`setup`** dans la liste à côté de « Débogage », puis **▶ Exécuter**. Accepter une nouvelle autorisation si Google la demande. **Depuis le lot 9**, `setup` commence par contrôler tous les fichiers (DEC-100) : s'il affiche « Contrôle des fichiers : N problème(s) », rien n'a été modifié ; recopier les fichiers cités (avec « 🔎 Vérifier le collage »), enregistrer, relancer. `verifierFichiers` (même liste déroulante) donne le compte rendu sans rien lancer.
 5. **Publier** : Déployer → **Gérer les déploiements** → ✏️ → Version : **Nouvelle version** → Déployer.
 6. Recharger l'outil (`F5`) ; le bas de la barre latérale affiche le numéro du lot.
 7. Si le LISEZMOI le demande : Administration → Réinitialiser les données d'entraînement.
@@ -45,4 +45,7 @@ Mise à jour : 14/11/2026
 - Les tests de Claude passent hors ligne (simulateur) ; **seuls les tests du LISEZMOI dans Google font foi**.
 - Si l'onglet `Adherents` contient déjà des lignes, `setup()` n'y touche pas : pour recharger le jeu fictif, utiliser la réinitialisation (ou vider l'onglet en gardant la ligne 1).
 - Une modification à la main dans le classeur est prise en compte après **« Actualiser »** ; une ligne incomplète est ignorée et signalée dans Administration.
-- Le dossier de travail de Claude est effacé entre deux conversations : **joindre le dernier ZIP** pour reprendre.
+- Le dossier de travail de Claude est effacé entre deux conversations : le dépôt GitHub fait référence (à défaut, joindre le dernier ZIP).
+- **Un copier-coller manuel de 14 à 21 fichiers doit toujours être contrôlé** (14/11) : un clic sur le nom d'un fichier dans Apps Script ne met pas forcément le curseur dans le code, et un presse-papiers peut contenir autre chose que ce qu'on croit. Le contrôle est outillé : « 🔎 Vérifier le collage » dans l'assistant, et contrôle automatique dans `setup` (DEC-100).
+- **Pour Claude** : chaque fichier de `apps_script/` doit finir par sa marque de fin. `outils/empreintes.py` les recalcule (et la liste des empreintes dans `Code.gs`) ; les générateurs (assistants, aperçu) l'appellent eux-mêmes. Avant un commit : `python3 outils/empreintes.py --verifier`. Ne jamais écrire de code après la marque de fin.
+- Si le contrôle bloquait à tort (calcul d'empreinte différent chez Google), issue de secours : Paramètres du projet → Propriétés du script → `CONTROLE_FICHIERS` = `desactive`, puis prévenir Claude.

@@ -84,6 +84,9 @@ ORDRE = ['appsscript.json', 'Code.gs', 'Donnees.gs', 'DonneesFictives.gs', 'Auto
 
 
 def main():
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import empreintes
+    empreintes.mettre_a_jour()   # marques de fin et empreintes à jour avant de construire
     donnees = []
     for fichier in ORDRE:
         ancien = BASE / fichier
@@ -184,7 +187,8 @@ MODELE = r'''<!DOCTYPE html>
       <li><b>📋 Copier le contenu</b> ici ;</li>
       <li>dans Apps Script, cliquez sur le fichier du même nom, puis <b>cliquez dans la zone de code</b> (le curseur doit clignoter dans le code : un clic sur le nom du fichier ne suffit pas) ; <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd> ;</li>
       <li><b>contrôle</b> : toujours dans le code, <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, puis collez dans <b>🔎 Vérifier le collage</b> de la carte. L'assistant compare avec l'original, ligne par ligne, et coche <b>Fait</b> si tout est identique.</li>
-    </ol></div>
+    </ol>
+    <div style="margin-top:6px">Contrôle rapide : <kbd>Ctrl</kbd>+<kbd>Fin</kbd> dans le fichier ; la dernière ligne doit être celle indiquée sur la carte (elle porte le <b>nom du fichier</b> et son empreinte). Et de toute façon, <b>setup vérifie tous les fichiers avant de démarrer</b> : s'il en manque un, s'il est incomplet, collé à la place d'un autre ou resté dans une ancienne version, il s'arrête sans rien modifier et donne la liste des fichiers à recopier.</div></div>
   <div class="progression"><strong id="compteur">0 / __NB__</strong><div class="barre"><div id="barre"></div></div><span class="info">fichiers remplacés</span></div>
   <div id="liste"></div>
   <div class="bloc fin">

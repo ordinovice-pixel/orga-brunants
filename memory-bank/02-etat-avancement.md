@@ -1,6 +1,6 @@
 # 02 — État d'avancement
 
-Mise à jour : 11/11/2026
+Mise à jour : 14/11/2026
 
 ## En une phrase
 
@@ -27,9 +27,9 @@ La version opérationnelle d'entraînement est construite **par lots**. Les lots
 
 ## Prochaine action
 
-1. **Jeff** : installer le lot 8 et dérouler la checklist de `LISEZMOI_Lot8.md` ; transmettre au bureau la liste « Ce qui change pour le bureau » ; relire les descriptifs 7.5 / 7.8.
+1. **Jeff** : terminer l'installation du lot 8 (14/11 : `setup` arrêté par un `Import.gs` mal collé ; contrôler les 14 fichiers avec « 🔎 Vérifier le collage » du nouvel assistant, recopier ceux qui diffèrent, relancer `setup`), puis dérouler la checklist de `LISEZMOI_Lot8.md` ; transmettre au bureau la liste « Ce qui change pour le bureau » ; relire les descriptifs 7.5 / 7.8.
 2. **Réunion du 23/11 (9 h 30)** : colonnes de la liste des adhérents, règles du Maillon, texte type des mails (bureau).
-3. **Claude** : bouton « base vierge » (vider activités et comptes d'entraînement, garder les adhérents) avant le 31/12 ; mise à jour suivante après le 23/11 et la séance du 09/12.
+3. **Lot 9** (Claude) : contient le **contrôle automatique des fichiers dans `setup`** (DEC-100, déjà prêt dans le dépôt) ; à cette mise à jour, **les 20 fichiers sont à recopier une fois** (ajout des marques de fin), ensuite seuls les fichiers modifiés. Bouton « base vierge » (vider activités et comptes d'entraînement, garder les adhérents) avant le 31/12 ; mise à jour suivante après le 23/11 et la séance du 09/12.
 4. **Rappel automatique** chaque lundi matin de novembre à mars : demander à Jeff les adresses des listes de diffusion Gmail (tâche planifiée « Rappel Brunants : listes de diffusion Gmail »).
 
 ## À savoir
