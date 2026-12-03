@@ -111,3 +111,6 @@ $RECYCLE.BIN/
 # Éditeurs
 .vscode/
 .idea/
+
+# Guide assemblé dans guide/ : la version livrée est livrables/guide/Guide_utilisation_Brunants.html
+guide/Guide_utilisation_Brunants.html
