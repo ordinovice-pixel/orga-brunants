@@ -28,16 +28,16 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 | Onglet | Contenu | Remarques |
 |---|---|---|
 | `Adherents` | Fiche complète (ID ADH-xxxx, type, adresse, région calculée, contacts, cotisation, Facebook, Maillon, conjoint, décès, désinscription…) | Clé commune à toutes les tables |
-| `Activites` | ID ACT-AAAA-xxx, catégorie, dates, descriptif (= texte du mail), budget prévu global, coût pour l'adhérent, coût réel pour l'association, participation (automatique), nombre d'échéances (1 à 12), notification ; lot 8 : envoi programmé le / heure, relance programmée le, pièce jointe, annonce envoyée le, relance envoyée le, date initiale (avant report) | Les 3 derniers champs sont tenus par l'outil (`serveur: true`), jamais effacés par un formulaire |
+| `Activites` | ID ACT-AAAA-xxx, catégorie, dates, descriptif (= texte du mail), budget prévu global, coût pour l'adhérent, coût réel pour l'association, participation (automatique), nombre d'échéances (1 à 12), notification ; lot 8 : envoi programmé le / heure, relance programmée le, pièce jointe, annonce envoyée le, relance envoyée le, date initiale (avant report) ; lot 9 : notes internes, envoyer la fiche à l'organisateur, dossier Drive de l'activité, point des paiements envoyé le | Les 3 derniers champs sont tenus par l'outil (`serveur: true`), jamais effacés par un formulaire |
 | `Inscriptions` | Lien activité ↔ adhérent, statut, montant dû | |
 | `Echeances` | Une ligne par échéance ; Payé, date, ID recette générée, remboursé, ID dépense générée | Dates prévues réparties jusqu'à la veille de l'activité |
 | `Recettes` | ID REC-AAAA-xxxx ; budgété / hors budget ; origine (manuelle / automatique) ; mode de paiement, justificatif, commentaire | |
 | `Depenses` | ID DEP-AAAA-xxxx ; prestataire ; activité liée ; origine (manuelle / automatique / remboursement) ; mode de paiement, justificatif, commentaire | |
 | `Categories` | Catégorie, sous-catégorie, type, « Ce qu'elle recouvre » | Catégories du bureau (DEC-087). Renommer cascade dans les autres tables |
 | `Budgets` | Année, catégorie, budget prévisionnel | |
-| `Prestataires` | ID PRE-xxx, coordonnées, début de relation | Entrée « Autre » permanente |
+| `Prestataires` | ID PRE-xxx, coordonnées, objet / identifiant et portable (lot 9), début de relation ; **vrais prestataires importés depuis le lot 9** (propriété `PRESTATAIRES_REELS`, DEC-101) | Entrée « Autre » permanente |
 | `MobilHome` | Adhérent, année, semaine, **camping**, coût, aide, part payée | Plafond 2 × 60 € par titulaire et par an |
-| `Parametres` | Mode entraînement, e-mail de test, aide mobil-home, départements IDF, nombre de sauvegardes (24), adresse de liste de diffusion (facultative), lien vers les agendas Google (LIEN_AGENDA) | |
+| `Parametres` | Mode entraînement, e-mail de test, aide mobil-home, départements IDF, nombre de sauvegardes (24), adresse de liste de diffusion (facultative), lien vers les agendas Google (LIEN_AGENDA), point des paiements à l'organisateur (JOURS_POINT_PAIEMENTS = 10, lot 9) | |
 | `Journal` | Date, utilisateur, action, table, ID, résumé | Toutes les écritures et automatisations |
 
 **Les catégories du bureau** (DEC-087) : 1. Séjours et villégiatures … 7. Fonctionnement association (dépenses et recettes liées), + 8. Subvention et Adhésions (recettes seulement : 8.1 Subvention, 8.2 Adhésion, 8.3 Dons).
@@ -51,11 +51,16 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 | « Rembourser » | Crée une **recette négative** (origine « Remboursement ») liée à l'échéance, sans dépense (DEC-077) |
 | Enregistrement d'une location de mobil-home | Calcule l'aide (plafond), crée dépense + recette ; ajout ou suppression recalcule les aides |
 | Création d'une activité avec notification | E-mail aux adhérents (quota ≈ 100/jour en compte gratuit ; liste de diffusion possible) |
-| Bouton fiche d'inscription | Google Doc + PDF pré-remplis dans `Fiches_inscription/` |
+| Bouton fiche d'inscription | Google Doc + PDF (A4 portrait, 30 lignes, liste d'attente) dans le **dossier de l'activité** `Activites/ACT-… — nom` ; envoi du PDF à l'organisateur si la case est cochée (lot 9, DEC-103) |
 | 1er du mois, la nuit | Sauvegarde complète + .xlsx, 24 conservées (DEC-088) |
 | Tous les quarts d'heure (`envoisProgrammes`) | Annonces programmées arrivées à échéance, puis relances (DEC-091, 093) ; échec noté « Échec … » dans la fiche |
 | Enregistrement d'une activité « Ouvert aux inscriptions » sans date d'envoi | Annonce envoyée aussitôt (descriptif seul + pièce jointe, adhérents en Cci) |
-| Bouton « Reporter » | Nouvelle date, échéances non payées décalées, date initiale gardée (DEC-096) |
+| Bouton « Reporter » | Nouvelle date, échéances non payées décalées, date initiale gardée (DEC-096) ; l'activité reste visible dans les années de ses paiements, côté interface `ANNEE.activite` (DEC-105) |
+| Enregistrement d'une activité (lot 9) | Dossier Drive créé ou renommé (`dossierActivite_`), plaquette déposée avant la création déplacée dedans ; journal détaillé champ par champ (`changementsActivite_`) ; « Terminé » refusé s'il reste une somme due ; recalcul des inscrits sans paiement sur demande (`recalculerInscrits_`) |
+| Inscription par liste / paiement de plusieurs échéances (lot 9) | `inscrireActivites`, `payerEcheances` : un seul appel, un seul verrou (DEC-104) |
+| `envoisProgrammes` (lot 9) | + point des paiements à l'organisateur N jours avant (`envoyerPointPaiements_`, DEC-106) |
+| `setup` du lot 9 (une fois) | « Tout par mail » coché sur les fiches avec e-mail, sauvegarde avant ; activités proches marquées pour le point des paiements (`miseAJourLot9_`, propriété `LOT9_MIGRE`) |
+| Import des prestataires (ajouter / remplacer) | Nettoyage du fichier du bureau, domaine deviné ; en mode entraînement, dépenses et locations rattachées aux nouveaux prestataires du même domaine ; propriété `PRESTATAIRES_REELS` → conservés par la réinitialisation et `setup` (DEC-101) |
 | Assistant d'import (ajouter / remplacer) | Sauvegarde avant écriture ; « Remplacer » vide aussi les tables dépendantes ; import d'adhérents → outil marqué « adhérents réels » (DEC-084, 089) |
 | Restauration | Sauvegarde de l'état actuel, puis recopie de toutes les tables (DEC-085) |
 | Toute écriture | Ligne dans `Journal` |

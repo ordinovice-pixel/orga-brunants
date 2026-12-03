@@ -273,7 +273,7 @@ var TABLES_IMPORT = ['Adherents', 'Activites', 'Prestataires', 'Categories'];
 var DEPENDANCES_IMPORT = {
   Adherents: 'les inscriptions, les échéances, les locations de mobil-home et les recettes / dépenses automatiques qui en découlent ; l\'adhérent des recettes manuelles et l\'organisateur des activités sont effacés',
   Activites: 'les inscriptions, les échéances et les recettes automatiques de paiement ou de remboursement ; l\'activité liée des recettes et dépenses manuelles est effacée',
-  Prestataires: 'rien d\'autre (« Autre » est conservé) ; le prestataire des dépenses et le camping des locations sont effacés s\'ils ne figurent plus dans la liste',
+  Prestataires: 'rien d\'autre (« Autre » est conservé) ; en mode entraînement, les dépenses et locations sont rattachées aux nouveaux prestataires du même domaine (sinon leur prestataire est effacé s\'il ne figure plus dans la liste)',
   Categories: 'rien d\'autre ; les recettes, dépenses et activités gardent leur catégorie (signalée si elle n\'existe plus)'
 };
 
@@ -316,7 +316,80 @@ function normaliserLigneImport_(table, brut) {
     o[ch.cle] = v;
   });
   if (o.nom && table === 'Adherents') o.nom = o.nom.toUpperCase();
+  if (table === 'Prestataires') normaliserPrestataireImport_(o);
   return o;
+}
+
+/**
+ * Lot 9 : fichier « Coordonnées Prestataires » du bureau (colonnes Prestataires, Objet/et Identifiant,
+ * Adresse, Ville, CP, Contact, Tél., Portable, Mail). Nettoyage :
+ *  - retours à la ligne dans une cellule → espaces ;
+ *  - « Mail » qui contient un site web (www…, …​.fr, https://…) → colonne « Site web » ;
+ *  - téléphone sans chiffre (« sans ») → vide ;
+ *  - « 79038 cedex9 » → code postal 79038, « Cedex 9 » ajouté à la ville ;
+ *  - activité (domaine) devinée d'après l'objet si le fichier n'en a pas.
+ */
+function normaliserPrestataireImport_(o) {
+  ['raisonSociale', 'objet', 'adresse', 'ville', 'contact', 'commentaire', 'siteWeb'].forEach(function (k) {
+    if (o[k]) o[k] = String(o[k]).replace(/\s*[\r\n]+\s*/g, ' ').replace(/\s{2,}/g, ' ').replace(/\s*-\s*$/, '').trim();
+  });
+  if (o.email && !EMAIL_RE_.test(o.email)) {
+    if (!o.siteWeb) o.siteWeb = o.email;
+    o.email = '';
+  }
+  ['telephone', 'portable'].forEach(function (k) { if (o[k] !== undefined && !/\d/.test(String(o[k]))) o[k] = ''; });
+  var cedex = /^(\d{5})\s*cedex\s*(\d*)$/i.exec(String(o.codePostal || '').trim());
+  if (cedex) {
+    o.codePostal = cedex[1];
+    o.ville = ((o.ville || '') + ' Cedex' + (cedex[2] ? ' ' + cedex[2] : '')).trim();
+  }
+  if (!o.activite) o.activite = domainePrestataire_((o.objet || '') + ' ' + (o.raisonSociale || ''));
+}
+
+/** Domaine (liste « Activité » des prestataires) deviné d'après l'objet et le nom. */
+function domainePrestataire_(texte) {
+  var t = ' ' + sansAccents_(String(texte || '')).toLowerCase() + ' ';
+  if (/mobil|camping|hebergement|hotel /.test(t)) return 'Hébergement / mobil-home';
+  if (/assuran/.test(t)) return 'Assurance';
+  if (/cartouche|encre|fourniture|materiel|papeterie/.test(t)) return 'Fournitures / matériel';
+  if (/[^a-z]cars?[^a-z]|autocar|transport|[^a-z]bus[^a-z]|voyage/.test(t)) return 'Transport';
+  if (/traiteur|repas|restaura|buffet|dejeuner|panier|intendance|cave |journees/.test(t)) return 'Restauration / traiteur';
+  if (/imprim|maillon|courrier|timbre|poste|copy|communication/.test(t)) return 'Impression / communication';
+  if (/atelier|formation|animation|intervenant|conferen/.test(t)) return 'Animation / intervenant';
+  return 'Autre';
+}
+
+/** Références vers les prestataires (dépenses, campings des locations), lues avant un « Remplacer ». */
+function referencesPrestataires_(ss, ctx) {
+  var r = { Depenses: {}, MobilHome: {} };
+  lireTable_(ss, 'Depenses', [], ctx).forEach(function (d) { if (d.prestataireId && d.prestataireId !== ID_PRESTATAIRE_AUTRE) r.Depenses[d.id] = d.prestataireId; });
+  lireTable_(ss, 'MobilHome', [], ctx).forEach(function (m) { if (m.campingId) r.MobilHome[m.id] = m.campingId; });
+  return r;
+}
+
+/**
+ * Lot 9, mode entraînement : après « Remplacer » les prestataires, les dépenses et locations d'entraînement
+ * sont rattachées aux nouveaux prestataires du même domaine (au lieu de perdre leur prestataire).
+ */
+function relierAuxNouveauxPrestataires_(ss, ctx, anciens, refs) {
+  var nouveaux = lireTable_(ss, 'Prestataires', [], ctx);
+  var corresp = correspondancePrestataires_(anciens, nouveaux);
+  var nomAncien = {}, nomNouveau = {};
+  anciens.forEach(function (a) { nomAncien[a.id] = a.raisonSociale; });
+  nouveaux.forEach(function (n) { nomNouveau[n.id] = n.raisonSociale; });
+  var n = 0;
+  filtrerOnglet_(ss, 'Depenses', function () { return true; }, function (l, cell, carte) {
+    var ancien = refs.Depenses[cell(l, 'id')], nv = ancien && corresp[ancien];
+    if (!nv || carte.prestataireId < 0) return;
+    l[carte.prestataireId] = nv;
+    if (carte.libelle >= 0 && nomAncien[ancien] && nomNouveau[nv]) l[carte.libelle] = String(l[carte.libelle]).split(nomAncien[ancien]).join(nomNouveau[nv]);
+    n++;
+  });
+  filtrerOnglet_(ss, 'MobilHome', function () { return true; }, function (l, cell, carte) {
+    var ancien = refs.MobilHome[cell(l, 'id')], nv = ancien && corresp[ancien];
+    if (nv && carte.campingId >= 0) { l[carte.campingId] = nv; n++; }
+  });
+  return n ? n + ' dépense(s) / location(s) d\'entraînement rattachée(s) aux nouveaux prestataires du même domaine' : '';
 }
 
 /** Libellé court d'une ligne, pour le rapport. */
@@ -529,6 +602,12 @@ function importerDonnees(table, lignes, mode, decalage) {
         }
       });
     });
+    // lot 9 : en mode entraînement, les dépenses fictives suivent les nouveaux prestataires (même domaine)
+    var anciensPres = null, refsPres = null;
+    if (table === 'Prestataires' && mode !== 'ajouter' && ctxCible.params.MODE_ENTRAINEMENT) {
+      anciensPres = lireTable_(cible, 'Prestataires', [], ctxCible);
+      refsPres = referencesPrestataires_(cible, ctxCible);
+    }
     if (mode !== 'ajouter') {
       var futurs = {};
       bonnes.forEach(function (e) { if (e.idFichier) futurs[e.idFichier] = true; });
@@ -542,6 +621,10 @@ function importerDonnees(table, lignes, mode, decalage) {
       if (!e.obj.relanceEnvoyee) e.obj.relanceEnvoyee = 'Sans objet (importée)';
     });
     var ids = ecrireImport_(cible, ctxCible, table, bonnes);
+    if (anciensPres) {
+      var relies = relierAuxNouveauxPrestataires_(cible, ctxCible, anciensPres, refsPres);
+      if (relies) details.push(relies);
+    }
     var stats = statsImport_(entrees);
     stats.importees = ids.length;
     var resume = ids.length + ' ligne(s) importée(s) dans ' + table + ' (' + stats.rejetees + ' rejetée(s), ' + stats.aCorriger + ' à corriger)';
@@ -551,6 +634,9 @@ function importerDonnees(table, lignes, mode, decalage) {
       journaliser_(ss, 'Test d\'import', table, '', resume + ' dans la copie « ' + cible.getName() + ' ». Le classeur de l\'outil n\'a pas été modifié.');
     } else {
       if (table === 'Adherents') PropertiesService.getScriptProperties().setProperty('ADHERENTS_REELS',
+        JSON.stringify({ date: Utilities.formatDate(new Date(), ctx.tz, 'yyyy-MM-dd HH:mm'), mode: mode }));
+      // lot 9 : vrais prestataires protégés comme les vrais adhérents (réinitialisation, setup)
+      if (table === 'Prestataires') PropertiesService.getScriptProperties().setProperty('PRESTATAIRES_REELS',
         JSON.stringify({ date: Utilities.formatDate(new Date(), ctx.tz, 'yyyy-MM-dd HH:mm'), mode: mode }));
       journaliser_(ss, 'Import', table, '', resume + ' — mode « ' + mode + ' »' + (details.length ? ' — ' + details.join(', ') : '') + ' — sauvegarde préalable « ' + sauvegarde.nom + ' »');
     }
@@ -591,4 +677,4 @@ function ecrireRapportAssistant_(test, table, entrees, stats, details, ctx) {
     f.setColumnWidth(4, 560);
   } catch (e) { /* mise en forme facultative */ }
 }
-var EMPREINTE_IMPORT_GS = '15d439fb';   // Fin du fichier Import.gs : rien après cette ligne.
+var EMPREINTE_IMPORT_GS = 'af306b04';   // Fin du fichier Import.gs : rien après cette ligne.

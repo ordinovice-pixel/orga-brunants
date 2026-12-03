@@ -33,6 +33,12 @@ enregistrerRubrique('chantier-1', {
       if (!sexe.value) sexe.value = this.value === 'Mme' ? 'F' : (this.value === 'M.' ? 'H' : '');
     });
     f.querySelector('[data-champ="codePostal"]').addEventListener('input', adhMajRegion);
+    // lot 9 : une adresse e-mail saisie sur une fiche qui n'en avait pas → « tout par mail » coché (décochable)
+    var mailAvant = '';
+    f.querySelector('[data-champ="email"]').addEventListener('focus', function () { mailAvant = this.value.trim(); });
+    f.querySelector('[data-champ="email"]').addEventListener('change', function () {
+      if (!mailAvant && this.value.trim()) f.querySelector('[data-champ="toutParMail"]').checked = true;
+    });
     ['desinscrit', 'deces'].forEach(function (c) {
       f.querySelector('[data-champ="' + c + '"]').addEventListener('change', function () { adhCasesFin(c); });
     });
@@ -333,7 +339,7 @@ function adhCotisationParDefaut() {
 function adhNouvelleFiche() {
   var f = adhForm();
   remplirFormulaire(f, {
-    id: '', type: 'Titulaire', recoitMaillon: true, toutParMail: false, abonneFacebook: false, neRienEnvoyer: false,
+    id: '', type: 'Titulaire', recoitMaillon: true, toutParMail: true, abonneFacebook: false, neRienEnvoyer: false,   // lot 9 : « tout par mail » coché par défaut
     desinscrit: false, deces: false, dateInscription: APP.d ? APP.d.aujourdhui : '',
     cotisation: APP.d ? APP.d.parametres.COTISATION_DEFAUT : ''
   });
@@ -549,4 +555,4 @@ function adhACompleter(a) {
   return r.length ? r : ['Fiche complète'];
 }
 </script>
-<!-- Fin du fichier Js_Adherents.html · empreinte cfabdbbd -->
+<!-- Fin du fichier Js_Adherents.html · empreinte 8f0f3d2d -->

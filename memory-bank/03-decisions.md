@@ -1,6 +1,6 @@
 # 03 — Registre des décisions
 
-Mise à jour : 14/11/2026
+Mise à jour : 03/12/2026
 
 Format : **DEC-xxx** · date · décision · source (qui a demandé ou validé). Une décision annulée n'est pas effacée : elle est barrée et renvoie vers celle qui la remplace.
 
@@ -57,6 +57,31 @@ Format : **DEC-xxx** · date · décision · source (qui a demandé ou validé).
 
 - **DEC-050** · 08/2026 · Participation de l'association plafonnée à **600 € par personne** pour une semaine ou une escapade. · Réunion 11/08 (à écrire dans la fiche activité)
 - **DEC-051** · 10/2026 · Mobil-home : aide de **60 € par semaine, 2 fois au plus par titulaire et par an**, sympathisants exclus ; **plafond imposé par l'outil**, suivi par titulaire et semaines vendues **par camping** et au total. · Jeff, lot 4
+- **DEC-102** · 03/12/2026 · **Lot 9, activités** (réunion du 24/11) :
+  - statuts affichés « En préparation (le mail n'est jamais envoyé) » / « Ouvert aux inscriptions (envoi immédiat, ou à la date programmée si elle est renseignée) », valeurs enregistrées inchangées ;
+  - champ **Notes internes** jamais envoyé ;
+  - **dossier Drive par activité** (`Outil_Brunants/Activites/ACT-… — nom`) créé à l'enregistrement, renommé avec l'activité ; la plaquette et la fiche y sont rangées ;
+  - case **« Envoyer la fiche d'inscription à l'organisateur »** (cochée par défaut) : le PDF part par mail à chaque génération ;
+  - **« Terminé » seulement sans somme due** : bouton « Clôturer » avec récapitulatif pour la trésorière ;
+  - **verrou sur l'échéancier** : avec des inscrits, un changement de coût ou de nombre d'échéances demande « nouveaux inscrits seulement » ou « recalculer ceux qui n'ont rien payé » ;
+  - **historique** (journal détaillé champ par champ) ;
+  - aperçu du mail et « m'envoyer un test » (adresse du compte seulement) ;
+  - point des paiements à l'organisateur. · Doc « Modifications_outil_Brunants_2026-11-24 »
+- **DEC-103** · 03/12/2026 · **Fiche d'inscription de l'organisateur** : A4 portrait ; une ligne par personne (N°, Nom, Prénom, Payé par échéance, Observation) ; ni téléphone ni e-mail ; au moins 30 lignes ; 5 lignes « Liste d'attente » ; en-tête avec date limite de paiement ; descriptif seul. La case « Payé » est à confirmer avec Maryse le 09/12. · Réunion 24/11
+- **DEC-104** · 03/12/2026 · **Inscriptions et paiements** :
+  - inscription **par liste**, en un seul enregistrement, avec le **conjoint en un clic** ;
+  - paiement de **plusieurs échéances en une fois**, mode **Virement** par défaut.
+  · Réunion 24/11
+- **DEC-105** · 03/12/2026 · **Report** (complète DEC-096) : une activité reportée reste **visible dans les années où elle a des recettes ou dépenses** (en général son année de création : listes, indicateurs, mention « Reportée au … ») **et** dans l'année du report. Le tableau « Budget de l'activité par année » donne l'année de création, l'année du report et le total. Le calendrier montre la date réelle. · Réunion 24/11
+- **DEC-106** · 03/12/2026 · **Point des paiements à l'organisateur** :
+  - automatique **10 jours avant** l'activité, une seule fois, si la case « envoyer à l'organisateur » est cochée (paramètre `JOURS_POINT_PAIEMENTS`, 0 = jamais) ;
+  - bouton pour l'envoyer à la demande.
+  · Choix de Claude, question non répondue le 03/12 (Q-77)
+- **DEC-107** · 03/12/2026 · **« Recevoir toutes les communications par mail »** cochée par défaut (nouvelle fiche, ajout d'un e-mail), et cochée **une fois pour toutes** sur les fiches existantes avec e-mail au `setup` du lot 9 (propriété `LOT9_MIGRE`, sauvegarde juste avant). Formulaire adhérent : des croix « xxxxxx » au lieu des exemples. · Jeff (« oui sur toutes », 03/12)
+- **DEC-108** · 03/12/2026 · Interface (suggestions du 24/11) :
+  - messages vert 10 s, bleu 25 s, rouge 45 s (retenus au survol) ;
+  - pendant un enregistrement : barre + secondes écoulées, second clic ignoré.
+  · Réunion 24/11
 - **DEC-052** · 10/2026 · Une location de mobil-home crée automatiquement la **dépense** (camping) et la **recette** (part de l'adhérent), en **1.2 Villégiature en mobil-home** depuis le lot 6b. · Jeff, lot 4
 - **DEC-053** · 10/2026 · **Budget consommé = dépenses « Budgété »**, sans déduire les recettes. · Jeff, lot 3
 - **DEC-091** · 11/11/2026 · **Annonce d'une activité** : « En préparation » = **aucun mail** ; « Ouvert aux inscriptions » sans date = envoi à l'**enregistrement** ; avec **date et heure d'envoi** = envoi à ce moment (déclencheur `envoisProgrammes` tous les quarts d'heure, installé par setup, exécuté avec le compte qui a lancé setup) ; une seule fois (une modification ne renvoie pas ; bouton « Envoyer l'annonce maintenant » pour renvoyer, refusé en préparation). Traces « Annonce envoyée le … — N destinataire(s) » / « Échec … » dans la fiche (pas de nouvel essai automatique après échec). Activités existantes au passage au lot 8, et activités importées déjà ouvertes : marquées « déjà annoncées » (aucun envoi en masse). Fiche d'inscription disponible dès la création (activité sélectionnée aussitôt, l'année affichée suit une activité de l'année suivante). · CR du 10/11, lot 8
@@ -90,6 +115,16 @@ Format : **DEC-xxx** · date · décision · source (qui a demandé ou validé).
 - **DEC-075** · 18/10/2026 · Couples : même nom et même adresse, ou nom du conjoint écrit dans le nom ; **reliés même si l'adresse diffère**. · Jeff
 - **DEC-076** · 18/10/2026 · « Nbre Colis Brunant », rupture conventionnelle, admission exceptionnelle, n° de l'ancien fichier → **commentaire** ; lettre **S → cotisation 0 €** ; e-mails : virgule → point ; textes des colonnes téléphone → commentaire. · Jeff
 - **DEC-089** · 22/10/2026 · **Vrais adhérents importés dès maintenant** (avant la phase de test), en restant en **mode entraînement**, pour vérifier l'import et compléter les fiches. Import par l'assistant, mode « Remplacer », après installation du lot 6c. Protection : outil marqué « adhérents réels » (propriété ADHERENTS_REELS + présence d'e-mails réels) ; la **réinitialisation et `setup` ne touchent plus aux adhérents** et ne rechargent ni inscriptions, ni échéances, ni locations, ni lignes liées à un adhérent ; alerte si « Remplacer » est relancé sur les adhérents ; filtre **« À compléter »** dans la liste des adhérents. Activités et comptes restent fictifs jusqu'au passage complet au réel (après la phase de test). · Jeff (choix 2, ex-Q-66)
+
+- **DEC-101** · 03/12/2026 · **Vrais prestataires** :
+  - source : le fichier du bureau **« Coordonnées Prestataires.xlsx »** (sur le PC de Jeff : `Documents\Atelier brunants 2025 - 2026\Projet nouvelle Organisation\`, mis à jour le 26/10/2026, 18 prestataires) ; il remplace la liste fictive du mode entraînement ;
+  - import par l'assistant (table Prestataires, mode Remplacer, en-têtes en ligne 3, colonnes reconnues toutes seules) ;
+  - nettoyage : site web écrit dans « Mail » → Site web, « sans » → vide, cedex → ville, domaine déduit de l'objet ;
+  - protection comme les adhérents : propriété `PRESTATAIRES_REELS` ; ni la réinitialisation ni `setup` n'y touchent ;
+  - les dépenses d'entraînement sont rattachées aux vrais prestataires du même domaine ;
+  - nouveaux champs « Objet / identifiant » et « Portable » ;
+  - **le fichier reste sur le PC et dans le classeur, jamais dans le ZIP ni dans le dépôt** (DEC-062) ; pour les futures itérations, le relire sur le PC de Jeff (dossier relié à Claude).
+  · Jeff (03/12)
 
 ## Données personnelles
 

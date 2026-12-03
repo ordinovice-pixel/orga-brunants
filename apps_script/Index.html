@@ -13,7 +13,8 @@
 
 <!-- Écran de chargement / attente -->
 <div id="chargement" class="chargement">
-  <div class="chargement-boite"><div class="roue"></div><span id="chargement-texte">Chargement des données…</span></div>
+  <div class="chargement-boite"><div class="roue"></div><div><span id="chargement-texte">Chargement des données…</span>
+    <div class="chargement-barre"><span></span></div><div class="chargement-chrono" id="chargement-chrono"></div></div></div>
 </div>
 <div id="notifications" class="notifications"></div>
 <div id="modale" class="modale-fond hidden"></div>
@@ -317,11 +318,11 @@
               </div>
               <div class="form-group">
                 <label class="form-label">Nom <span class="required">*</span></label>
-                <input class="form-input" type="text" data-champ="nom" placeholder="MOREAU">
+                <input class="form-input" type="text" data-champ="nom" placeholder="xxxxxx">
               </div>
               <div class="form-group">
                 <label class="form-label">Prénom <span class="required">*</span></label>
-                <input class="form-input" type="text" data-champ="prenom" placeholder="Isabelle">
+                <input class="form-input" type="text" data-champ="prenom" placeholder="xxxxxx">
               </div>
             </div>
 
@@ -344,22 +345,22 @@
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">Adresse (numéro et rue)</label>
-                <input class="form-input" type="text" data-champ="adresse" placeholder="123 rue des Fleurs">
+                <input class="form-input" type="text" data-champ="adresse" placeholder="xxxxxx">
               </div>
               <div class="form-group">
                 <label class="form-label">Complément d'adresse</label>
-                <input class="form-input" type="text" data-champ="complementAdresse" placeholder="Bâtiment, résidence, lieu-dit…">
+                <input class="form-input" type="text" data-champ="complementAdresse" placeholder="xxxxxx (facultatif)">
               </div>
             </div>
 
             <div class="form-row-3">
               <div class="form-group">
                 <label class="form-label">Code postal</label>
-                <input class="form-input" type="text" data-champ="codePostal" placeholder="91160" maxlength="5" inputmode="numeric">
+                <input class="form-input" type="text" data-champ="codePostal" placeholder="xxxxx" maxlength="5" inputmode="numeric">
               </div>
               <div class="form-group">
                 <label class="form-label">Ville</label>
-                <input class="form-input" type="text" data-champ="ville" placeholder="Saulx-les-Chartreux">
+                <input class="form-input" type="text" data-champ="ville" placeholder="xxxxxx">
               </div>
               <div class="form-group">
                 <label class="form-label">Région (calculée)</label>
@@ -370,18 +371,18 @@
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">Mobile</label>
-                <input class="form-input" type="tel" data-champ="mobile" placeholder="06 XX XX XX XX">
+                <input class="form-input" type="tel" data-champ="mobile" placeholder="xx xx xx xx xx">
               </div>
               <div class="form-group">
                 <label class="form-label">Téléphone fixe</label>
-                <input class="form-input" type="tel" data-champ="telFixe" placeholder="01 XX XX XX XX">
+                <input class="form-input" type="tel" data-champ="telFixe" placeholder="xx xx xx xx xx">
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">E-mail principal</label>
-                <input class="form-input" type="email" data-champ="email" placeholder="isabelle.moreau@email.fr">
+                <input class="form-input" type="email" data-champ="email" placeholder="xxxxxx@xxxxxx.xx">
               </div>
               <div class="form-group">
                 <label class="form-label">E-mail secondaire</label>
@@ -407,7 +408,7 @@
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">Année entrée JMB</label>
-                <input class="form-input" type="number" min="1940" max="2100" step="1" data-champ="anneeEntreeJMB" placeholder="ex. 1978">
+                <input class="form-input" type="number" min="1940" max="2100" step="1" data-champ="anneeEntreeJMB" placeholder="xxxx">
               </div>
               <div class="form-group">
                 <label class="form-label">Date sortie JMB</label>
@@ -909,7 +910,8 @@
               <div class="form-group"><label class="form-label">Organisateur (adhérent)</label>
                 <input class="form-input" type="text" id="act-organisateur-saisie" list="act-liste-organisateurs" placeholder="Taper un nom…">
                 <datalist id="act-liste-organisateurs"></datalist>
-                <input type="hidden" data-champ="organisateur"></div>
+                <input type="hidden" data-champ="organisateur">
+                <label class="case" style="margin-top:6px"><input type="checkbox" data-champ="envoyerOrganisateur"> Envoyer la fiche d'inscription à l'organisateur (par mail)</label></div>
             </div>
             <div class="form-row-3">
               <div class="form-group"><label class="form-label">Date de début <span class="required">*</span></label>
@@ -922,6 +924,9 @@
             <div class="form-group"><label class="form-label">Descriptif — texte du mail envoyé aux adhérents</label>
               <textarea class="form-textarea" rows="5" data-champ="descriptif" placeholder="Rédigez ici le texte de l'annonce, tel qu'il sera lu par les adhérents."></textarea>
               <div class="form-hint">Le mail d'annonce ne contient <strong>que ce texte</strong> (et la pièce jointe éventuelle) : ni date, ni prix, ni nombre de places ne sont ajoutés.</div></div>
+            <div class="form-group"><label class="form-label">&#128274; Notes internes du bureau</label>
+              <textarea class="form-textarea notes-internes" rows="3" data-champ="notesInternes" placeholder="Échanges du bureau, points à vérifier, contacts… (facultatif)"></textarea>
+              <div class="form-hint">Pour le bureau seulement : ces notes ne sont <strong>jamais</strong> reprises dans le mail aux adhérents ni dans la fiche d'inscription.</div></div>
             <div class="form-row-3">
               <div class="form-group"><label class="form-label">Places max</label>
                 <input class="form-input" type="number" min="1" step="1" data-champ="maxParticipants"></div>
@@ -967,7 +972,12 @@
                   <button type="button" class="btn btn-secondary btn-sm" id="act-pj-choisir">&#128206; Choisir sur le PC</button>
                   <input type="file" id="act-pj-fichier" class="hidden" accept=".pdf,.doc,.docx,.odt,.jpg,.jpeg,.png">
                 </div>
-                <div class="form-hint">Le fichier choisi sur le PC est rangé sur le Drive (dossier Outil_Brunants/Pieces_jointes) puis joint au mail. 10 Mo au plus.</div></div>
+                <div class="form-hint">Le fichier choisi sur le PC est rangé sur le Drive, dans le dossier de l'activité (Outil_Brunants/Activites), puis joint au mail. 10 Mo au plus.</div></div>
+              <div class="boutons-filtres" style="margin:4px 0 8px">
+                <button type="button" class="btn btn-secondary btn-sm" id="act-apercu-mail">&#128065; Aperçu du mail</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="act-test-mail">&#9993;&#65039; M'envoyer un test</button>
+                <span class="form-hint" style="margin:0">Le test part uniquement vers l'adresse des Brunants, même en mode réel.</span>
+              </div>
               <div class="annonce-etat" id="act-annonce-etat"></div>
               <div class="form-hint">« En préparation » : aucun mail. « Ouvert aux inscriptions » : envoi à l'enregistrement, ou à la date programmée. Les adhérents sont en copie cachée. En mode entraînement, seule l'adresse de test reçoit les mails.</div>
             </div>
@@ -991,20 +1001,28 @@
             <button class="btn btn-secondary btn-sm" id="act-fiche-inscription">&#128424; Générer la fiche d'inscription</button>
             <button class="btn btn-secondary btn-sm" id="act-notifier">&#9993;&#65039; Envoyer l'annonce maintenant</button>
             <button class="btn btn-secondary btn-sm" id="act-reporter">&#128197; Reporter à une autre date</button>
+            <button class="btn btn-secondary btn-sm" id="act-point-paiements">&#128202; Point des paiements à l'organisateur</button>
+            <button class="btn btn-secondary btn-sm" id="act-cloturer">&#9989; Clôturer l'activité</button>
           </div>
           <div id="act-fiche-liens" class="help-text hidden"></div>
+          <details class="historique-activite" id="act-historique-bloc">
+            <summary>&#128338; Historique des modifications de cette activité</summary>
+            <div id="act-historique"></div>
+          </details>
 
-          <h4 class="sous-titre">&#128100; Inscrire un membre</h4>
+          <h4 class="sous-titre">&#128100; Inscrire des membres</h4>
           <form id="form-inscription" autocomplete="off" onsubmit="return false;" class="form-row-3" style="align-items:end">
-            <div class="form-group"><label class="form-label">Adhérent (actif)</label>
-              <input class="form-input" type="text" id="ins-adherent-saisie" list="ins-liste-adherents" placeholder="Taper un nom…">
+            <div class="form-group"><label class="form-label">Adhérent (actif) — un ou plusieurs</label>
+              <input class="form-input" type="text" id="ins-adherent-saisie" list="ins-liste-adherents" placeholder="Taper un nom… puis le choisir dans la liste">
               <datalist id="ins-liste-adherents"></datalist>
               <input type="hidden" id="ins-adherent"></div>
-            <div class="form-group"><label class="form-label">Montant dû (€)</label>
+            <div class="form-group"><label class="form-label">Montant dû par personne (€)</label>
               <input class="form-input" type="number" min="0" step="0.01" id="ins-montant">
               <div class="form-hint">Coût pour l'adhérent par défaut</div></div>
             <div class="form-group"><button type="button" class="btn btn-primary" id="ins-inscrire">Inscrire</button></div>
           </form>
+          <div class="ins-panier" id="ins-panier"></div>
+          <div class="form-hint" style="margin:-4px 0 10px">Choisissez autant de personnes que nécessaire (elles s'ajoutent à la liste), puis cliquez une seule fois sur « Inscrire ». Le conjoint est proposé en un clic.</div>
 
           <h4 class="sous-titre">&#128179; Paiement échelonné — suivi par participant</h4>
           <div class="liste-barre" style="border:1px solid var(--border);border-radius:6px 6px 0 0">
@@ -1155,10 +1173,12 @@
             <input type="hidden" data-champ="id">
             <div class="form-row">
               <div class="form-group"><label class="form-label">Raison sociale <span class="required">*</span></label>
-                <input class="form-input" type="text" data-champ="raisonSociale" placeholder="ex. Cars Hurepoix Évasion"></div>
+                <input class="form-input" type="text" data-champ="raisonSociale" placeholder="ex. nom de l'entreprise"></div>
               <div class="form-group"><label class="form-label">Activité</label>
                 <select class="form-select" data-champ="activite"></select></div>
             </div>
+            <div class="form-group"><label class="form-label">Objet / identifiant</label>
+              <input class="form-input" type="text" data-champ="objet" placeholder="ce que l'association lui achète, n° de sociétaire ou de client…"></div>
             <div class="form-row-3">
               <div class="form-group"><label class="form-label">Adresse</label>
                 <input class="form-input" type="text" data-champ="adresse"></div>
@@ -1172,9 +1192,11 @@
                 <input class="form-input" type="text" data-champ="contact" placeholder="Nom de l'interlocuteur"></div>
               <div class="form-group"><label class="form-label">Téléphone</label>
                 <input class="form-input" type="tel" data-champ="telephone"></div>
-              <div class="form-group"><label class="form-label">E-mail</label>
-                <input class="form-input" type="email" data-champ="email"></div>
+              <div class="form-group"><label class="form-label">Portable</label>
+                <input class="form-input" type="tel" data-champ="portable"></div>
             </div>
+            <div class="form-group"><label class="form-label">E-mail</label>
+              <input class="form-input" type="email" data-champ="email"></div>
             <div class="form-row-3">
               <div class="form-group"><label class="form-label">Site web</label>
                 <input class="form-input" type="text" data-champ="siteWeb" placeholder="www.…"></div>
@@ -1922,6 +1944,11 @@
                 <div class="form-hint">Ouvert par le bouton « Ouvrir les agendas Google » de la rubrique Calendrier.</div>
               </div>
               <div class="form-group">
+                <label class="form-label">Point des paiements à l'organisateur (jours avant l'activité)</label>
+                <input class="form-input" type="number" min="0" max="60" step="1" data-champ="JOURS_POINT_PAIEMENTS">
+                <div class="form-hint">L'organisateur reçoit automatiquement la liste des payés et des impayés. 0 = pas d'envoi automatique.</div>
+              </div>
+              <div class="form-group">
                 <label class="form-label">Départements d'Île-de-France</label>
                 <input class="form-input" type="text" data-champ="DEPARTEMENTS_IDF">
                 <div class="form-hint">Sert à calculer la région à partir du code postal.</div>
@@ -2111,4 +2138,4 @@
 <?!= include('Js_Import'); ?>
 </body>
 </html>
-<!-- Fin du fichier Index.html · empreinte c92d7171 -->
+<!-- Fin du fichier Index.html · empreinte 88bc2bb4 -->

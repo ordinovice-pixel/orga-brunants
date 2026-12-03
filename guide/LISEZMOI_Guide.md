@@ -1,4 +1,4 @@
-# Guide d'utilisation de l'outil « Les Brunants » — lot 8
+# Guide d'utilisation de l'outil « Les Brunants » — lot 9
 
 `Guide_utilisation_Brunants.html` est un fichier **autonome** (images, styles et script intégrés, environ 3 Mo). Il s'ouvre dans n'importe quel navigateur, même sans connexion internet, sur ordinateur comme sur téléphone, et s'imprime proprement (une rubrique par page).
 
@@ -8,9 +8,10 @@
 - **Les bases** : écran, année, zones, listes, formulaires, messages, numéros, Actualiser, Sauvegarder, mode entraînement.
 - **Une partie par rubrique** : Tableau de bord, Adhérents, Budget & Compta, Activités, Prestataires, Calendrier, rubriques à venir, Administration (partie bureau seulement).
   - Chaque partie reprend les zones de l'outil : **Indicateurs** (bleu), **Saisie** (vert), **Listes** (jaune), puis **Tutos** (orange).
-- **18 tutos illustrés**, dont les 10 exercices de la Prise en main (lot 8 : programmer une annonce, reporter une activité).
-- **Glossaire** de 44 termes.
-- **71 captures**, toutes prises avec les **données fictives** de l'aperçu local (DEC-062).
+- **20 tutos illustrés**, dont les 10 exercices de la Prise en main (lot 8 : programmer une annonce, reporter une activité ; lot 9 : vérifier le mail avant l'envoi, clôturer une activité ; tutos « inscrire » et « payer » refaits pour l'inscription par liste et le paiement de plusieurs échéances).
+- **Lot 9** : notes internes, dossier de l'activité, fiche d'inscription portrait et envoi à l'organisateur, point des paiements, clôture, historique, verrou sur l'échéancier, report visible dans les deux années, messages et sablier, formulaire adhérent (xxxxxx, tout par mail), vrais prestataires (import du fichier « Coordonnées Prestataires »).
+- **Glossaire** de 50 termes.
+- **79 captures**, toutes prises avec les **données fictives** de l'aperçu local (DEC-062).
 
 ## Lien direct vers un endroit du guide (futur bouton « ? »)
 
@@ -29,10 +30,11 @@ Depuis le dossier `guide/` :
 
 ```bash
 # 1. Bibliothèques des graphiques (une seule fois)
-npm pack chart.js@4.4.1 chartjs-plugin-datalabels@2.2.0
-mkdir -p npm/cj npm/dl
+npm pack chart.js@4.4.1 chartjs-plugin-datalabels@2.2.0 xlsx@0.18.5
+mkdir -p npm/cj npm/dl npm/xl
 tar xzf chart.js-4.4.1.tgz -C npm/cj
 tar xzf chartjs-plugin-datalabels-2.2.0.tgz -C npm/dl
+tar xzf xlsx-0.18.5.tgz -C npm/xl   # lot 9 : capture de l'import des prestataires
 
 # 2. Captures (aperçu local du nouveau lot, données fictives)
 python3 outils/captures_guide.py ../Apercu_local_Brunants.html npm captures

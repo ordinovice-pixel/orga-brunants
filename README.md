@@ -4,7 +4,7 @@ Application web de gestion pour l'association **Les Brunants** (environ 230 adh�
 
 | | |
 |---|---|
-| **Version** | Lot 8 — novembre 2026, en mode entraînement avec les vrais adhérents |
+| **Version** | Lot 9 — décembre 2026, en mode entraînement avec les vrais adhérents et les vrais prestataires |
 | **Utilisateurs** | Le bureau (président, trésorière, coordinateur) |
 | **Technologie** | Google Apps Script + Google Sheets, HTML / CSS / JavaScript, Chart.js, SheetJS |
 | **Coût de fonctionnement** | 0 € (compte Google gratuit de l'association) |
@@ -179,6 +179,7 @@ Ce que l'IA a apporté : la vitesse (7 lots et 3 lots de retouches en deux semai
 | Lot 6c | 22/10/2026 | Vrais adhérents importés et protégés, filtre « À compléter », 24 sauvegardes |
 | Lot 7 | 22/10/2026 | Documentation et guide d'utilisation illustré |
 | Lot 8 | 11/11/2026 | Décisions du 10/11 : annonce programmée avec relance et pièce jointe, mail réduit au descriptif, report d'une activité, effectif en temps réel, téléphones lisibles, export CSV avec adresse découpée, 7.5 Intendance / 7.8 Équipement, lien vers les agendas Google, fond moins blanc, recherche du guide agrandie |
+| Lot 9 | 03/12/2026 | Réunion du 24/11 : notes internes, dossier Drive par activité, fiche d'inscription portrait envoyée à l'organisateur, inscription par liste avec le conjoint, plusieurs échéances en une fois, clôture, historique, point des paiements, report visible dans les deux années ; vrais prestataires ; contrôle automatique des fichiers au `setup` |
 
 Le détail de chaque lot est dans [`livrables/LISEZMOI_LotN.md`](livrables/) et dans [`memory-bank/06-journal-evolutions.md`](memory-bank/06-journal-evolutions.md).
 
@@ -193,7 +194,7 @@ Le détail de chaque lot est dans [`livrables/LISEZMOI_LotN.md`](livrables/) et 
 
 | Dossier | Contenu |
 |---|---|
-| [`apps_script/`](apps_script/LISEZMOI.md) | Les 21 fichiers de l'outil (version lot 8) |
+| [`apps_script/`](apps_script/LISEZMOI.md) | Les 21 fichiers de l'outil (version lot 9) |
 | [`outils/`](outils/LISEZMOI.md) | Simulateur Google, tests serveur et navigateur, générateurs des livrables, versions de référence |
 | [`livrables/`](livrables/LISEZMOI.md) | Assistants d'installation et de mise à jour, LISEZMOI de chaque lot, aperçu local, modèle d'import, guide d'utilisation |
 | [`guide/`](guide/LISEZMOI_Guide.md) | Sources et scripts de régénération du guide d'utilisation |

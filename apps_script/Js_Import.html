@@ -17,7 +17,7 @@ var URL_SHEETJS = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.
 var IMP_DEPENDANCES = {
   Adherents: 'les inscriptions, les échéances, les locations de mobil-home et les recettes / dépenses automatiques qui en découlent ; l\'adhérent des recettes manuelles et l\'organisateur des activités sont effacés.',
   Activites: 'les inscriptions, les échéances et les recettes automatiques de paiement ou de remboursement ; l\'activité liée des recettes et dépenses manuelles est effacée.',
-  Prestataires: 'rien d\'autre (« Autre » est conservé) ; le prestataire des dépenses et le camping des locations sont effacés s\'ils ne figurent plus dans la liste.',
+  Prestataires: 'rien d\'autre (« Autre » est conservé) ; en mode entraînement, les dépenses et locations sont rattachées aux nouveaux prestataires du même domaine (sinon leur prestataire est effacé s\'il ne figure plus dans la liste). Les prestataires importés sont ensuite protégés comme les vrais adhérents.',
   Categories: 'rien d\'autre ; les recettes, dépenses et activités gardent leur catégorie (signalée si elle n\'existe plus).'
 };
 
@@ -31,7 +31,9 @@ var IMP_SYNONYMES = {
   dateInscription: ['dateentreebrunants', 'dateadhesion', 'adhesion', 'inscription', 'dateentree'],
   rattacheA: ['rattachea', 'conjoint', 'rattache'], commentaire: ['remarques', 'observations', 'notes', 'commentaires'],
   recoitMaillon: ['maillon', 'maillonpapier'], toutParMail: ['toutparmail', 'communicationsparmail'],
-  raisonSociale: ['raisonsociale', 'entreprise', 'societe', 'nomentreprise', 'prestataire'], activite: ['domaine', 'secteur', 'activite'],
+  raisonSociale: ['raisonsociale', 'entreprise', 'societe', 'nomentreprise', 'prestataire', 'prestataires'], activite: ['domaine', 'secteur', 'activite'],
+  objet: ['objet', 'objetetidentifiant', 'objetidentifiant', 'objetouidentifiant'], telephone: ['tel', 'telephone', 'telfixe', 'telephonefixe'],
+  portable: ['portable', 'mobile', 'gsm', 'telportable'], siteWeb: ['siteweb', 'site', 'siteinternet', 'web'],
   contact: ['contact', 'interlocuteur', 'nomducontact'], siret: ['siret', 'nsiret'], dateDebutRelation: ['depuis', 'debutrelation'],
   dateDebut: ['date', 'datedebut', 'debut', 'le'], dateFin: ['datefin', 'fin', 'jusquau'], lieu: ['lieu', 'adresse', 'endroit'],
   descriptif: ['description', 'detail', 'details'], maxParticipants: ['places', 'nombredeplaces', 'max', 'placesmax'],
@@ -376,4 +378,4 @@ function savClic(ev) {
   }
 }
 </script>
-<!-- Fin du fichier Js_Import.html · empreinte ccb18825 -->
+<!-- Fin du fichier Js_Import.html · empreinte e70e02c9 -->

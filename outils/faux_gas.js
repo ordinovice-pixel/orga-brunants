@@ -124,6 +124,8 @@
   function Dossier(nom, parentId) { this.id = nouvelId('dossier'); this.nom = nom; this.parentId = parentId; this.corbeille = false; dossiers[this.id] = this; }
   Dossier.prototype.getId = function () { return this.id; };
   Dossier.prototype.getName = function () { return this.nom; };
+  Dossier.prototype.setName = function (n) { this.nom = n; return this; };
+  Dossier.prototype.getUrl = function () { return 'https://drive.google.com/drive/folders/' + this.id; };
   Dossier.prototype.isTrashed = function () { return this.corbeille; };
   Dossier.prototype.setTrashed = function (b) { this.corbeille = b; return this; };
   Dossier.prototype.createFolder = function (n) { return new Dossier(n, this.id); };

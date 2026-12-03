@@ -57,7 +57,7 @@ enregistrerRubrique('chantier-4', {
 });
 
 /** Activités de l'année choisie. */
-function calActivites() { return T('Activites').filter(function (a) { return ANNEE.activite(a, APP.annee); }); }
+function calActivites() { return T('Activites').filter(function (a) { return anneeDe(a.dateDebut) === APP.annee; }); }   // le calendrier montre la date réelle (même après un report)
 
 /** Couleur d'une catégorie (même ordre que les graphiques). */
 function calCouleur(categorie) {
@@ -179,4 +179,4 @@ function calNouvelleActivite() {
   f.querySelector('[data-champ="nom"]').focus();
 }
 </script>
-<!-- Fin du fichier Js_Calendrier.html · empreinte ee3e5d28 -->
+<!-- Fin du fichier Js_Calendrier.html · empreinte df1d12b7 -->

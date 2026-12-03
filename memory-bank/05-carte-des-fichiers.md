@@ -15,7 +15,7 @@ Dépôt privé **https://github.com/ordinovice-pixel/orga-brunants** (compte per
 | `memory-bank/` | Cette memory bank (copie identique aux documents du projet claude.ai) |
 | `docs/` | Cahier des charges opérationnel, compte rendu du 11/08, `Description_des_tables.md` (générée depuis le schéma), `Presentation_vitrine.md` (cas client **anonymisé**, DEC-090), `captures/` (24 captures de l'outil + 6 du guide, adhérents aux noms inventés, galerie `captures/LISEZMOI.md`) |
 | `apps_script/` | **Code de l'outil, version lot 8** (21 fichiers) + `LISEZMOI.md` (rôle de chaque fichier) |
-| `outils/` | Simulateur, tests serveur et interface, générateurs, versions de référence `reference_lot3` … `reference_lot8`, `empreintes.py` (marques de fin, DEC-100) + `LISEZMOI.md` |
+| `outils/` | Simulateur, tests serveur et interface, générateurs, versions de référence `reference_lot3` … `reference_lot9`, `empreintes.py` (marques de fin, DEC-100) + `LISEZMOI.md` |
 | `livrables/` | LISEZMOI des lots 1 à 8 (le lot 8 avec checklist et changements pour le bureau), assistant d'installation, assistant de mise à jour du lot 8, aperçu local, modèle d'import, `guide/` (guide illustré) |
 
 Depuis le 02/11/2026, **le dépôt est la version de référence du code** (même contenu que `Outil_Brunants_Lot8.zip`). Pour reprendre le développement : cloner le dépôt.
@@ -70,7 +70,7 @@ Depuis le 02/11/2026, **le dépôt est la version de référence du code** (mêm
 | `LISEZMOI_LotN.md` | Étapes de mise à jour, contenu du lot, **tests manuels avec valeurs attendues**, choix à valider | Jeff |
 | `Apercu_local_Brunants.html` | Aperçu hors ligne (rien n'est enregistré) | Démonstration sans Google |
 
-Historique des ZIP : `Outil_Brunants_Lot1.zip` → `…Lot2.zip` (6 fichiers modifiés) → `…Lot3.zip` (9) → `…Lot4.zip` (11) → `…Lot4b/4c` → `…Lot5` → `…Lot6` → `…Lot6b` → `…Lot6c` → `…Lot8.zip` (14 fichiers modifiés). Le dépôt GitHub garde tout ; garder aussi le dernier ZIP sur le poste de Jeff et sur le NAS.
+Historique des ZIP : `Outil_Brunants_Lot1.zip` → `…Lot2.zip` (6 fichiers modifiés) → `…Lot3.zip` (9) → `…Lot4.zip` (11) → `…Lot4b/4c` → `…Lot5` → `…Lot6` → `…Lot6b` → `…Lot6c` → `…Lot8.zip` (14 fichiers modifiés). Le dépôt GitHub garde tout ; garder aussi le dernier ZIP sur le poste de Jeff et sur le NAS. → `…Lot9.zip` (20 fichiers : marques de fin)
 
 ## 4. Sur le Drive des Brunants
 
@@ -80,8 +80,9 @@ Historique des ZIP : `Outil_Brunants_Lot1.zip` → `…Lot2.zip` (6 fichiers mod
 |---|---|
 | `Brunants_Donnees` | **Le classeur de données** (12 onglets) ; le projet Apps Script lui est rattaché (Extensions → Apps Script) |
 | `Sauvegardes/` | `Sauvegarde_Brunants_AAAA-MM-JJ` + export .xlsx |
-| `Fiches_inscription/` | Fiches d'inscription générées (Doc + PDF) |
-| `Pieces_jointes/` | Lot 8 : fiches et plaquettes jointes aux annonces d'activités (créé au premier envoi de fichier) |
+| `Fiches_inscription/` | Fiches d'inscription générées jusqu'au lot 8 (Doc + PDF) |
+| `Activites/` | Lot 9 : un dossier par activité (`ACT-AAAA-xxx — nom`) avec sa plaquette et sa fiche d'inscription (DEC-102) |
+| `Pieces_jointes/` | Lot 8 : fiches et plaquettes jointes aux annonces ; depuis le lot 9, seulement en attente de la création de l'activité (le fichier rejoint ensuite le dossier de l'activité) |
 
 ## 5. Documents du projet claude.ai
 
@@ -101,6 +102,8 @@ Historique des ZIP : `Outil_Brunants_Lot1.zip` → `…Lot2.zip` (6 fichiers mod
 | 12 modèles de mails YAMM | Adhésion / activités / vie associative |
 | Présentations PowerPoint (CDC 17 diapos, synthèse 11 diapos, prototype 7 diapos du 07/10) | Supports de présentation |
 | Mode d'emploi du POC (Word, 12 pages) | Guide rubrique par rubrique du prototype |
+| **`Coordonnées Prestataires.xlsx`** (dossier `Projet nouvelle Organisation\`, PC de Jeff, relié à Claude) | **Vrais prestataires** (18, mis à jour le 26/10/2026), importés au lot 9 (DEC-101). À relire sur le PC à chaque itération ; jamais copié dans le dépôt ni dans un ZIP |
+| `Création Outil Gestion\Modifications_outil_Brunants_2026-11-24.docx` | Demandes de la réunion du 24/11 (19 modifications, 3 divers, 11 suggestions) : source du lot 9 |
 
 ## 7. Guide d'utilisation pour le bureau (22/10/2026)
 

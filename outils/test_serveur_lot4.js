@@ -160,14 +160,15 @@ const docs = G('FauxGAS.documents');
 const doc = Object.values(docs)[0];
 const tableau = doc.tableaux[1];
 verif(/générée/.test(r.message) && r.urlDoc && r.urlPdf, r.message);
-verif(doc.paragraphes[0].texte === 'Sortie test 3 fois' && doc.paragraphes[0].titre === 'HEADING1' && doc.images === 1 && doc.paysage, 'titre = nom de l\'activité, logo, page en paysage');
+verif(doc.paragraphes[0].texte === 'Sortie test 3 fois' && doc.paragraphes[0].titre === 'HEADING1' && doc.images === 1 && !doc.paysage, 'titre = nom de l\'activité, logo, page en portrait (lot 9)');
 const infos = doc.tableaux[0].map(l => l[0]);
-verif(['Descriptif', 'Date(s)', 'Lieu', 'Organisateur', 'Nombre maximum de participants', 'Budget prévu global', 'Coût pour l\'adhérent', 'Participation de l\'association par personne'].every(x => infos.includes(x)),
-  'en-tête : descriptif, dates, lieu, organisateur, maximum, budget prévu global, coût pour l\'adhérent, participation de l\'association (libellés du lot 8)');
-verif(tableau[0].join('|') === 'N°|Nom|Prénom|E-mail|Téléphone|Payé 1|Date 1|Payé 2|Date 2|Payé 3|Date 3', 'colonnes : N°, Nom, Prénom, E-mail, Téléphone + Payé/Date par échéance');
-verif(tableau.length === 3 && tableau[1][1] === 'BERNARD' && tableau[1][5] === '☑', 'une ligne par place (maximum 2), inscrits pré-remplis, ☑ = payé');
-const fichiers = Object.values(G('FauxGAS.fichiers')).filter(f => f.parents[0] === G('FauxGAS.proprietes').ID_FICHES);
-verif(fichiers.some(f => /\.pdf$/.test(f.getName())) && fichiers.some(f => f.mime === 'application/vnd.google-apps.document'), 'Google Doc et PDF rangés dans Fiches_inscription');
+verif(['Descriptif', 'Date(s)', 'Lieu', 'Organisateur', 'Nombre de places', 'Budget prévu global', 'Coût pour l\'adhérent', 'Participation de l\'association par personne', 'Date limite de paiement'].every(x => infos.includes(x)),
+  'en-tête : descriptif, dates, lieu, organisateur, places, budget prévu global, coût pour l\'adhérent, participation de l\'association, date limite (lot 9)');
+verif(/^N°\|Nom\|Prénom\|Payé 1[^|]*\|Payé 2[^|]*\|Payé 3[^|]*\|Observation$/.test(tableau[0].join('|')), 'colonnes (lot 9) : N°, Nom, Prénom, Payé par échéance, Observation — ' + tableau[0].join(' | '));
+verif(tableau.length === 31 && tableau[1][1] === 'BERNARD' && tableau[1][3] === '☑', 'au moins 30 lignes (lot 9), inscrits pré-remplis, ☑ = payé');
+const dossierAct = (r.donnees.tables.Activites.find(a => a.id === idAct).dossierDrive || '').split('/folders/')[1];
+const fichiers = Object.values(G('FauxGAS.fichiers')).filter(f => f.parents[0] === dossierAct);
+verif(fichiers.some(f => /\.pdf$/.test(f.getName())) && fichiers.some(f => f.mime === 'application/vnd.google-apps.document'), 'Google Doc et PDF rangés dans le dossier de l\'activité (lot 9)');
 
 console.log('\n9. Recette avec mode de paiement, justificatif et commentaire');
 r = appel('enregistrer', 'Recettes', { date: auj, libelle: 'Don', montant: 20, categorie: '8. Subvention et Adhésions', sousCategorie: '8.1 Subvention', modePaiement: 'Espèces', justificatif: 'Reçu n° 12', commentaire: 'Remis à la galette' });

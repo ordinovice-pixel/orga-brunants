@@ -1,10 +1,10 @@
 # 02 — État d'avancement
 
-Mise à jour : 14/11/2026
+Mise à jour : 03/12/2026
 
 ## En une phrase
 
-La version opérationnelle d'entraînement est construite **par lots**. Les lots 1 à 6c sont installés et testés par Jeff ; ses 398 vrais adhérents sont dans l'outil (mode entraînement). La documentation (lot 7) et le guide sont livrés, le dépôt GitHub contient tout l'outil. Le **lot 8** (décisions de la réunion du 10/11) est livré le 11/11 : à installer. Prochaines étapes : réunion du 23/11, séance du 09/12, base vierge au 1er janvier.
+La version opérationnelle d'entraînement est construite **par lots**. Les lots 1 à 6c sont installés et testés par Jeff ; ses 398 vrais adhérents sont dans l'outil (mode entraînement). La documentation (lot 7) et le guide sont livrés, le dépôt GitHub contient tout l'outil. Le **lot 9** (réunion du 24/11 + vrais prestataires + contrôle automatique des fichiers) est livré le 03/12 : à installer (20 fichiers), puis import des prestataires. Prochaines étapes : séance du 09/12, base vierge au 1er janvier.
 
 ## Les lots de la version opérationnelle
 
@@ -22,21 +22,31 @@ La version opérationnelle d'entraînement est construite **par lots**. Les lots
 | 7 | **Documentation** : doc claude.ai « Documentation de l'outil Les Brunants » (https://claude.ai/artifact/6CYCsAjhF8jHaUGsqS4Z2R), 3 onglets (Installation et maintenance · Prise en main avec 10 exercices · Description des tables) ; **guide d'utilisation illustré** `livrables/guide/Guide_utilisation_Brunants.html` | ✅ Livré le 22/10 |
 | Dépôt GitHub | Code lot 6c, simulateur et tests, versions de référence, livrables, README complet, présentation vitrine anonymisée, description des tables (DEC-090) | ✅ 02/11/2026 |
 | 8 | Décisions du 10/11 (CR + suggestions) : annonce programmée, relance unique aux non-inscrits, pièce jointe, mail = descriptif seul, report d'activité, effectif et liste en temps réel, téléphones lisibles, export CSV adresse découpée, 7.5 Intendance / 7.8 Équipement, lien Google Agenda, fond moins blanc ; guide mis à jour (18 tutos, 44 termes, 71 captures, recherche agrandie) | ✅ Livré le 11/11 (ZIP + assistant de mise à jour 14 fichiers + LISEZMOI_Lot8 avec checklist et changements pour le bureau) ; à installer et vérifier par Jeff |
+| 9 | Réunion du 24/11 (19 modifications, 3 divers, 11 suggestions), vrais prestataires (DEC-101 à 108), contrôle automatique des fichiers dans `setup` (DEC-100) ; guide 20 tutos / 79 captures ; check-list Word du bureau | ✅ Livré le 03/12 (ZIP, assistant 20 fichiers, LISEZMOI_Lot9, `Brunants_Checklist_Lot9_03-12-2026.docx`) ; à installer par Jeff, puis import de « Coordonnées Prestataires.xlsx » |
 | Phase de test | Tests de l'outil par le bureau ; séance avec Maryse et Patrice le 09/12 ; refaire l'ensemble des tests avant le 31/12 | ⏳ En cours |
 | Passage complet au réel | Vider activités et comptes fictifs (bouton à fournir), saisir les vrais, couper le mode entraînement | ⏳ Après la phase de test |
 
 ## Prochaine action
 
-1. **Jeff** : terminer l'installation du lot 8 (14/11 : `setup` arrêté par un `Import.gs` mal collé ; contrôler les 14 fichiers avec « 🔎 Vérifier le collage » du nouvel assistant, recopier ceux qui diffèrent, relancer `setup`), puis dérouler la checklist de `LISEZMOI_Lot8.md` ; transmettre au bureau la liste « Ce qui change pour le bureau » ; relire les descriptifs 7.5 / 7.8.
-2. **Réunion du 23/11 (9 h 30)** : colonnes de la liste des adhérents, règles du Maillon, texte type des mails (bureau).
-3. **Lot 9** (Claude) : contient le **contrôle automatique des fichiers dans `setup`** (DEC-100, déjà prêt dans le dépôt) ; à cette mise à jour, **les 20 fichiers sont à recopier une fois** (ajout des marques de fin), ensuite seuls les fichiers modifiés. Bouton « base vierge » (vider activités et comptes d'entraînement, garder les adhérents) avant le 31/12 ; mise à jour suivante après le 23/11 et la séance du 09/12.
+1. **Jeff** : installer le lot 9.
+   - Recopier les **20 fichiers** avec l'assistant (marques de fin), lancer `setup` : le contrôle des fichiers passe d'abord.
+   - Importer **Coordonnées Prestataires.xlsx** (assistant, table Prestataires, mode Remplacer, 18 lignes).
+   - Dérouler `LISEZMOI_Lot9.md`, transmettre au bureau `Brunants_Checklist_Lot9_03-12-2026.docx`.
+   - Corriger le téléphone de LA POSTE (Q-79).
+2. **Séance du 09/12** (Maryse et Patrice) :
+   - test complet d'une activité avec le bureau ;
+   - case « Payé » (Q-76) ;
+   - point 16 sur le cas réel (Q-78) ;
+   - fréquence du point des paiements (Q-77).
+3. **Lot 10** (Claude) : bouton « base vierge » (vider activités et comptes d'entraînement, garder les adhérents **et les prestataires**) avant le 31/12 ; retours du 09/12. Seuls les fichiers modifiés seront à recopier ; `setup` vérifiera les 20 fichiers.
 4. **Rappel automatique** chaque lundi matin de novembre à mars : demander à Jeff les adresses des listes de diffusion Gmail (tâche planifiée « Rappel Brunants : listes de diffusion Gmail »).
 
 ## À savoir
 
-- **Le dépôt GitHub est la version de référence du code** (dossier `apps_script/`, version lot 8). Le dernier ZIP livré (`Outil_Brunants_Lot8.zip`) contient les mêmes fichiers.
+- **Le dépôt GitHub est la version de référence du code** (dossier `apps_script/`, version lot 9). Le dernier ZIP livré (`Outil_Brunants_Lot9.zip`) contient les mêmes fichiers.
+- **Vrais prestataires** : source `Coordonnées Prestataires.xlsx` sur le PC de Jeff (dossier relié), 18 prestataires ; dans le classeur après l'import du lot 9 ; protégés comme les adhérents (DEC-101). Jamais dans le dépôt ni les ZIP.
 - Accès multi-comptes : un navigateur connecté à plusieurs comptes Google ouvre l'outil avec le premier compte (« Désolé, impossible d'ouvrir le fichier ») → fenêtre privée ou profil Chrome dédié au compte lesbrunants@gmail.com (voir 08).
-- Activités et comptes réels : pas encore disponibles. On garde les données fictives (DEC-082), reclassées dans les catégories du bureau ; elles restent pour l'entraînement à côté des vrais adhérents (DEC-089).
+- Activités et comptes réels : pas encore disponibles. On garde les données fictives (DEC-082), reclassées dans les catégories du bureau ; elles restent pour l'entraînement à côté des vrais adhérents (DEC-089) et des vrais prestataires (DEC-101).
 - Parmi les 233 adhérents actifs : 49 dates d'entrée provisoires (01/01/2000), 31 sans e-mail, 13 sans téléphone, 1 sans date de naissance (contrôle local du 22/10) ; Jeff les complète avec le filtre « À compléter ».
 
 ## Où vit l'outil

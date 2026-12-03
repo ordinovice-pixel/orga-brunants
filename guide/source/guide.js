@@ -29,6 +29,24 @@
 
   /* ---------- Synonymes : un mot tapé cherche aussi ses équivalents ---------- */
   var SYN = {
+    // lot 9
+    cloturer: ['cloture', 'terminee', 'recapitulatif'],
+    terminer: ['cloturer', 'cloture', 'termine'],
+    organisateur: ['fiche d inscription', 'point des paiements'],
+    impayes: ['point des paiements', 'reste du'],
+    notes: ['notes internes'],
+    secret: ['notes internes'],
+    tester: ['m envoyer un test', 'apercu'],
+    apercu: ['apercu du mail', 'test'],
+    couple: ['conjoint', 'inscrire aussi'],
+    conjoint: ['conjoint', 'couple', 'rattache'],
+    plusieurs: ['en une fois', 'liste'],
+    attente: ['liste d attente', 'sablier', 'patienter'],
+    sablier: ['patienter', 'attente'],
+    dossier: ['dossier de l activite', 'drive'],
+    historique: ['historique des modifications', 'journal'],
+    fournisseur: ['prestataire'],
+    virement: ['paiement', 'mode'],
     // lot 8
     programmer: ['envoi programme', 'annonce', 'relance'],
     programme: ['envoi programme', 'annonce'],

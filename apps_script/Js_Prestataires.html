@@ -40,9 +40,11 @@ enregistrerRubrique('prestataires', {
             return '<button type="button" class="lien-bouton" data-action="factures" data-id="' + echapper(p.id) + '" title="Voir les factures">' +
               echapper(p.id === PRE_AUTRE ? 'Autre (prestataire non listé)' : p.raisonSociale) + '</button>'; } },
         { cle: 'activite', titre: 'Activité', type: 'liste' },
+        { cle: 'objet', titre: 'Objet', classe: 'coupe' },
         { cle: 'ville', titre: 'Ville' },
         { cle: 'contact', titre: 'Contact' },
-        { cle: 'telephone', titre: 'Téléphone', classe: 'nowrap' },
+        { cle: 'telephone', titre: 'Téléphone', classe: 'nowrap', rendu: function (p) {
+            return [p.telephone, p.portable].filter(Boolean).map(function (x) { return echapper(fmtTel(x)); }).join('<br>'); } },
         { cle: 'email', titre: 'E-mail', classe: 'coupe', rendu: function (p) { return echapper(p.email || '').replace('@', '@<wbr>'); } },
         { cle: 'anciennete', titre: 'Ancienneté', type: 'nombre', classe: 'center', filtre: false,
           valeur: function (p) { return p.dateDebutRelation ? Math.floor(CALC.annees(p.dateDebutRelation, APP.d.aujourdhui)) : ''; },
@@ -238,4 +240,4 @@ function preTitreFactures() {
     ' : ' + f.length + ' facture(s), ' + fmtEuro(CALC.somme(f)));
 }
 </script>
-<!-- Fin du fichier Js_Prestataires.html · empreinte e4b39933 -->
+<!-- Fin du fichier Js_Prestataires.html · empreinte 42cd18f3 -->

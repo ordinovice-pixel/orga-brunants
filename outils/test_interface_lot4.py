@@ -356,7 +356,7 @@ with sync_playwright() as p:
     page.click('#act-fiche-inscription')
     fin()
     liens = page.locator('#act-fiche-liens a')
-    verif(liens.count() == 2 and 'Fiches_inscription' in txt('#act-fiche-liens'), 'liens Google Doc et PDF affichés : ' + txt('#act-fiche-liens')[:90])
+    verif(liens.count() >= 2 and ('Fiches_inscription' in txt('#act-fiche-liens') or 'dossier de l\'activité' in txt('#act-fiche-liens')), 'liens Google Doc et PDF affichés (lot 9 : + dossier de l\'activité) : ' + txt('#act-fiche-liens')[:90])
     doc = page.evaluate("""(() => { const d = Object.values(FauxGAS.docs || {}).pop(); return d ? JSON.stringify(d).slice(0, 4000) : ''; })()""")
     if doc:
         verif('Atelier cuisine test' in doc and 'Date de paiement' in doc, 'contenu du Doc : en-tête de l\'activité et colonnes de paiement')

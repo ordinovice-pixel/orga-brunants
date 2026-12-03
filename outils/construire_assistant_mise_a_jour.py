@@ -21,6 +21,13 @@ SORTIE = RACINE / f'Assistant_mise_a_jour_Lot{LOT}.html'
 
 # Étapes propres à certains lots (insérées dans la partie « Quand les fichiers sont remplacés »)
 ETAPES_LOT = {
+    '9': {
+        'setup': '''
+        <div class="attention" style="margin-top:8px"><b>Cette fois, les 20 fichiers sont à recopier</b> (tous ont reçu une « marque de fin » pour le contrôle automatique). Lancez ensuite <code>setup</code> connecté au <b>compte Google des Brunants</b>. Nouveau : <code>setup</code> <b>vérifie d'abord les 20 fichiers</b> ; si un fichier est absent, incomplet ou collé au mauvais endroit, il s'arrête avec la liste des fichiers à recopier, sans rien modifier dans le classeur. Recopiez-les et relancez. Quand tout est bon, le journal affiche : « colonne(s) ajoutée(s) : Notes internes du bureau… » (onglet Activites), « Objet / identifiant, Portable » (onglet Prestataires), « Paramètres : 1 paramètre(s) ajouté(s) », et « Adhérents : « Recevoir toutes les communications par mail » coché pour N fiche(s) avec une adresse e-mail (sauvegarde faite juste avant) ». Pour revoir le contrôle seul : exécutez <code>verifierFichiers</code>.</div>''',
+        'fin': '''
+      <li><b>Vrais prestataires</b> : 9. Administration → 📥 Assistant d'import → table <b>Prestataires</b> → choisissez <code>Coordonnées Prestataires.xlsx</code> (dossier « Projet nouvelle Organisation ») → les colonnes sont reconnues toutes seules (en-têtes en ligne 3) → <b>Contrôler</b> (18 lignes valides) → mode <b>Remplacer</b> → double confirmation. Les 13 prestataires fictifs sont remplacés ; Administration affiche ensuite « 🔒 Prestataires réels ».</li>
+      <li>Faites la <b>checklist</b> du fichier <code>LISEZMOI_Lot9.md</code> (la même que le document Word du bureau). Aucune réinitialisation n'est nécessaire : vos vrais adhérents ne sont pas touchés.</li>'''
+    },
     '8': {
         'setup': '''
         <div class="attention" style="margin-top:8px">Lancez <code>setup</code> en étant connecté au <b>compte Google des Brunants</b> : c'est lui qui enverra les annonces programmées. Dans le journal, vous devez voir : « colonne(s) ajoutée(s) : Envoi de l'annonce programmé le… » (onglet Activites), « colonne « Prix par personne (€) » renommée « Coût pour l'adhérent (€) » » (et les autres libellés), « Catégories : « 7.5 Local et logistique » renommée « 7.5 Intendance » », « sous-catégorie « 7.8 Équipement du club » ajoutée », « Activités : … marquée(s) « déjà annoncée(s) » » et « Annonces programmées et relances des activités vérifiées tous les quarts d'heure ». Si Google demande une autorisation, acceptez-la.</div>''',

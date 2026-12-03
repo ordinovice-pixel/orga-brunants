@@ -96,11 +96,12 @@
         <dt>Obligatoires</dt><dd>Intitulé, Catégorie (1 à 7), Date de début. Et le <strong>Descriptif</strong> si l'activité est « Ouvert aux inscriptions » avec l'annonce par mail cochée.</dd>
         <dt>Les autres champs</dt><dd>
           <ul class="serre">
-            <li><strong>Statut</strong> : En préparation (par défaut), Ouvert aux inscriptions, Complet, Terminé, Annulé ;</li>
+            <li><strong>Statut</strong> : <em>En préparation (le mail n'est jamais envoyé)</em> par défaut, <em>Ouvert aux inscriptions (envoi immédiat, ou à la date programmée si elle est renseignée)</em>, Complet, Terminé (seulement quand tout est payé : voir <a href="#act-cloturer">Clôturer</a>), Annulé ;</li>
             <li><strong>Sous-catégorie</strong>, avec l'encadré « Ce qu'elle recouvre » ;</li>
-            <li><strong>Organisateur</strong> : un adhérent actif, à choisir dans la liste ;</li>
+            <li><strong>Organisateur</strong> : un adhérent actif, à choisir dans la liste ; case <strong>« Envoyer la fiche d'inscription à l'organisateur (par mail) »</strong>, cochée par défaut ;</li>
             <li><strong>Date de fin</strong> (si plusieurs jours), <strong>Lieu</strong> ;</li>
             <li><strong>Descriptif — texte du mail envoyé aux adhérents</strong> : c'est le <em>seul</em> contenu du mail d'annonce (voir <a href="#act-notification">l'annonce par mail</a>) ;</li>
+            <li><strong>🔒 Notes internes du bureau</strong> : échanges du bureau, points à vérifier, contacts… Elles ne sont <strong>jamais</strong> reprises dans le mail aux adhérents ni dans la fiche d'inscription ; elles s'affichent sur fond jaune pâle dans le résumé de l'activité ;</li>
             <li><strong>Places max</strong> : au-delà, l'inscription est refusée ; <strong>Budget prévu global</strong> : le budget de toute l'activité <span class="exemple">(ex. 20 places × 60 € = 1 200 €)</span> ;</li>
             <li><strong>Nombre d'échéances</strong> : paiement en 1 à 12 fois ; <strong>Dates des échéances</strong> (une case par échéance, voir ci-dessous) ;</li>
             <li><strong>Coût pour l'adhérent</strong> (ce que la personne paie réellement) et <strong>Coût réel pour l'association, par personne</strong> (ce que coûte réellement l'activité) ;</li>
@@ -109,27 +110,31 @@
         <dt>Calculé</dt><dd><strong>Participation de l'association par personne (automatique)</strong> = <span class="formule">coût réel pour l'association − coût pour l'adhérent</span>, en € et en %. <span class="exemple">Ex. : coût réel 60 €, coût pour l'adhérent 45 € → 15 € soit 25 %.</span></dd>
         <dt>Dates des échéances</dt><dd>Facultatives. Une case laissée vide est calculée par l'outil : 1re échéance le jour de l'inscription, dernière la veille de l'activité, les autres réparties régulièrement entre les deux. Une date peut tomber <strong>après</strong> l'activité. Les dates saisies apparaissent dans le <a href="#cal-grille">calendrier</a>.</dd>
         <dt>Contrôles</dt><dd>Date de fin postérieure au début ; organisateur choisi dans la liste ; relance après l'envoi ; heure au format HH:MM.</dd>
-        <dt>Après la création</dt><dd>L'activité s'ouvre aussitôt dans <a href="#act-selection">« Sélectionner une activité existante »</a>, où se trouve le bouton <span class="bouton">🖨 Générer la fiche d'inscription</span>. Une activité de l'année suivante (programme de l'année prochaine) fait passer l'année affichée sur cette année-là.</dd>
+        <dt>Après la création</dt><dd>L'activité s'ouvre aussitôt dans <a href="#act-selection">« Sélectionner une activité existante »</a>, où se trouve le bouton <span class="bouton">🖨 Générer la fiche d'inscription</span>. Son <strong>dossier sur le Drive</strong> est créé tout seul : <em>Outil_Brunants/Activites/ACT-2026-012 — nom de l'activité</em> (renommé si l'intitulé change). La plaquette et la fiche d'inscription y sont rangées. Une activité de l'année suivante (programme de l'année prochaine) fait passer l'année affichée sur cette année-là.</dd>
       </dl>
-      <div class="encadre attention"><strong>Changer le prix ou le nombre d'échéances après des inscriptions</strong>Les échéances déjà créées ne changent pas : le nouveau coût pour l'adhérent s'applique aux inscriptions suivantes. Pour décaler les <em>dates</em>, cochez « Appliquer aussi ces dates aux échéances non payées des inscrits actuels » (case visible en modification).</div>
+      <figure class="capture moyenne"><img src="captures/act-verrou.webp" alt="Fenêtre Échéancier modifié : que faire pour les inscrits actuels"></figure>
+      <div class="encadre attention"><strong>Changer le prix ou le nombre d'échéances après des inscriptions</strong>À l'enregistrement, une fenêtre demande quoi faire pour les inscrits déjà enregistrés : <strong>ne rien changer pour eux</strong> (choix par défaut : seuls les nouveaux inscrits ont le nouvel échéancier) ou <strong>recalculer les inscrits qui n'ont encore rien payé</strong> (montant dû et cases de paiement refaits). Ceux qui ont déjà payé une échéance gardent toujours leur échéancier. Pour décaler seulement les <em>dates</em>, cochez « Appliquer aussi ces dates aux échéances non payées des inscrits actuels ».</div>
     </article>
 
     <article class="fiche" id="act-selection" data-mots="activite selectionnee consulter resume inscrits encaisse reste du modifier la fiche boutons reporter historique annonce envoyee">
       <h4>Sélectionner une activité existante</h4>
       <figure class="capture"><img src="captures/act-selection.webp" alt="Panneau de l'activité sélectionnée avec inscription et suivi des paiements"></figure>
       <dl class="grille">
-        <dt>Ce qu'on y trouve</dt><dd>La liste déroulante en haut à droite choisit l'activité (par défaut la dernière enregistrée). Dessous : statut, dates, lieu, catégorie, organisateur, puis quatre chiffres : <strong>Inscrits</strong> (et places restantes), <strong>Encaissé</strong>, <strong>Reste dû</strong>, <strong>Coût adhérent · part asso / pers.</strong> Dessous, l'état de l'annonce (« Annonce envoyée le … », « programmée le … » ou « En préparation : aucun mail envoyé ») avec le lien vers la pièce jointe, et « Reportée : date initiale le … » après un report.</dd>
-        <dt>Boutons</dt><dd><span class="bouton">✎ Modifier la fiche</span> · <span class="bouton">🖨 Générer la fiche d'inscription</span> · <span class="bouton">✉️ Envoyer l'annonce maintenant</span> (grisé pour une activité « En préparation ») · <span class="bouton">📅 Reporter à une autre date</span> (voir le <a href="#tuto-reporter">tuto</a>).</dd>
-        <dt>Recettes et dépenses par année</dt><dd>Quand une activité a des recettes ou des dépenses payées une autre année que celle de l'activité (ski de janvier payé en partie l'année d'avant, sortie reportée…), un petit tableau les rappelle <strong>pour information</strong> : recettes, dépenses et solde, année par année. Chaque somme reste dans le budget de l'année où elle a été payée.</dd>
+        <dt>Ce qu'on y trouve</dt><dd>La liste déroulante en haut à droite choisit l'activité (par défaut la dernière enregistrée). Dessous : statut, dates, lieu, catégorie, organisateur, lien <strong>📁 dossier sur le Drive</strong>, les <strong>notes internes</strong> (fond jaune pâle), puis quatre chiffres : <strong>Inscrits</strong> (et places restantes), <strong>Encaissé</strong>, <strong>Reste dû</strong>, <strong>Coût adhérent · part asso / pers.</strong> Dessous, l'état de l'annonce (« Annonce envoyée le … », « programmée le … » ou « En préparation : aucun mail envoyé ») avec le lien vers la pièce jointe, et « Reportée : date initiale le … » après un report.</dd>
+        <dt>Boutons</dt><dd><span class="bouton">✎ Modifier la fiche</span> · <span class="bouton">🖨 Générer la fiche d'inscription</span> · <span class="bouton">✉️ Envoyer l'annonce maintenant</span> (grisé pour une activité « En préparation ») · <span class="bouton">📅 Reporter à une autre date</span> (voir le <a href="#tuto-reporter">tuto</a>) · <span class="bouton">📊 Point des paiements à l'organisateur</span> (voir <a href="#act-point-paiements">plus bas</a>) · <span class="bouton">✅ Clôturer l'activité</span> (voir <a href="#act-cloturer">plus bas</a>).</dd>
+        <dt>Budget de l'activité par année</dt><dd>Quand une activité a des recettes ou des dépenses payées une autre année que celle de l'activité (ski de janvier payé en partie l'année d'avant, sortie reportée…), un tableau donne, année par année, les recettes, les dépenses et le solde, puis le <strong>total de l'activité</strong> et le budget prévu global. Après un report, l'<strong>année de création</strong> et l'<strong>année du report</strong> y figurent toujours. Chaque somme reste dans le budget de l'année où elle a été payée.</dd>
+        <dt>Historique</dt><dd>« 🕘 Historique des modifications de cette activité » (à déplier) : qui a modifié quoi et quand (voir <a href="#act-historique">plus bas</a>).</dd>
         <dt>Raccourcis</dt><dd>Un clic sur le nom d'une activité dans la liste, le calendrier ou le tableau de bord ouvre directement ce panneau.</dd>
       </dl>
     </article>
 
-    <article class="fiche" id="act-inscrire" data-mots="inscrire membre adherent activite montant du tarif reduit gratuit complet">
-      <h4>Inscrire un membre</h4>
+    <article class="fiche" id="act-inscrire" data-mots="inscrire membre adherent activite montant du tarif reduit gratuit complet plusieurs liste conjoint couple en une fois">
+      <h4>Inscrire des membres <span class="ou">un ou plusieurs, en une fois</span></h4>
+      <figure class="capture"><img src="captures/tuto-inscrire-liste.webp" alt="Liste « À inscrire » avec la proposition d'inscrire le conjoint"></figure>
       <dl class="grille">
-        <dt>Ce qu'on peut faire</dt><dd>Taper le nom d'un adhérent actif, vérifier le <strong>montant dû</strong> (le coût pour l'adhérent, modifiable : tarif réduit, 0 pour gratuit), puis <span class="bouton plein">Inscrire</span>.</dd>
-        <dt>Refusé si</dt><dd>l'activité est complète ou annulée, la personne est déjà inscrite, ou sa fiche est dans les archives (la réinscrire d'abord).</dd>
+        <dt>Ce qu'on peut faire</dt><dd>Taper le nom d'un adhérent actif et le choisir : il s'ajoute à la liste <strong>« À inscrire »</strong> et le champ se vide. Recommencez pour chaque personne (une liste de 10 se fait en une fois), retirez-en avec ✕, vérifiez le <strong>montant dû par personne</strong> (le coût pour l'adhérent, modifiable : tarif réduit, 0 pour gratuit), puis <span class="bouton plein">Inscrire les N personnes</span> : <strong>un seul enregistrement</strong>, une seule attente.</dd>
+        <dt>Le conjoint en un clic</dt><dd>Quand la personne choisie a un conjoint (fiche « Rattaché à »), un bouton <span class="bouton">➕ Inscrire aussi son conjoint : NOM Prénom</span> l'ajoute à la liste.</dd>
+        <dt>Refusé si</dt><dd>l'activité est complète ou annulée, la personne est déjà inscrite, ou sa fiche est dans les archives (la réinscrire d'abord). Si une personne de la liste est refusée, les autres sont quand même inscrites et le message dit pourquoi.</dd>
       </dl>
       <div class="encadre auto"><strong>Ce que l'outil fait tout seul</strong>Il crée une <strong style="display:inline">case de paiement par échéance</strong>. Le montant dû est partagé à parts égales, la dernière échéance absorbe les centimes (100 € en 3 fois = 33,33 + 33,33 + 33,34 €).</div>
     </article>
@@ -142,7 +147,7 @@
         <dt>Recherche et filtres</dt><dd>Rechercher un participant · Tous / Avec un reste dû / Avec une échéance en retard / À jour de leurs paiements · case « Afficher aussi les désinscriptions ».</dd>
         <dt>Actions</dt><dd>
           <ul class="serre">
-            <li><strong>Cocher « Payé »</strong> → date de paiement (pas dans le futur) et mode (chèque par défaut) → <a href="#tuto-payer">recette créée</a> ;</li>
+            <li><strong>Cocher « Payé »</strong> → une fenêtre montre <strong>toutes les échéances non payées</strong> de la personne : cochez-en une ou plusieurs, date de paiement (pas dans le futur) et mode (<strong>Virement</strong> par défaut) → <a href="#tuto-payer">une recette par échéance</a>, en un seul enregistrement ;</li>
             <li><strong>Décocher</strong> → confirmation → la recette est supprimée ;</li>
             <li><strong>↩</strong> sur une échéance payée → <a href="#tuto-rembourser">remboursement</a> ; <strong>✕</strong> l'annule ;</li>
             <li><strong>« prévue 15/11 ✎ »</strong> → changer la date prévue d'une échéance non payée ;</li>
@@ -160,11 +165,13 @@
     </article>
 
     <article class="fiche" id="act-fiche-inscription" data-mots="fiche d inscription imprimer pdf google doc liste des inscrits feuille emargement">
-      <h4>Générer la fiche d'inscription</h4>
+      <h4>Générer la fiche d'inscription <span class="ou">pour l'organisateur</span></h4>
       <dl class="grille">
-        <dt>Ce que ça produit</dt><dd>Un <strong>Google Doc</strong> et un <strong>PDF</strong> (A4 paysage, logo) rangés dans le dossier Drive <em>Outil_Brunants/Fiches_inscription</em>. Les liens s'affichent sous les boutons.</dd>
-        <dt>Contenu</dt><dd>Descriptif, dates, lieu, organisateur et son téléphone (écrit « 06 12 34 56 78 »), nombre de places, budget prévu global, coût pour l'adhérent (et en combien de fois), participation de l'association par personne ; puis un tableau N°, Nom, Prénom, E-mail, Téléphone et, pour chaque échéance, « Payé ☑/☐ » et sa date.</dd>
-        <dt>Bon à savoir</dt><dd>Disponible <strong>dès la création</strong> de l'activité, même « En préparation ». Le Google Doc est modifiable : l'organisateur peut y noter les noms puis le renvoyer ; on sélectionne ensuite les inscrits dans l'outil, sans ressaisir leurs coordonnées. Le tableau est pré-rempli avec les inscrits du moment et compte autant de lignes que de places. Régénérez-la après de nouvelles inscriptions.</dd>
+        <dt>Ce que ça produit</dt><dd>Un <strong>Google Doc</strong> et un <strong>PDF</strong> au format <strong>A4 portrait</strong>, avec le logo, rangés dans le <strong>dossier de l'activité</strong> sur le Drive (<em>Outil_Brunants/Activites/…</em>). Les liens (Google Doc, PDF, dossier) s'affichent sous les boutons.</dd>
+        <dt>En-tête</dt><dd>Le <strong>descriptif</strong> seul (jamais les notes internes), dates, lieu, organisateur et son téléphone, nombre de places, budget prévu global, coût pour l'adhérent (et en combien de fois), participation de l'association par personne, <strong>date limite de paiement</strong> (ou la date de chaque échéance).</dd>
+        <dt>Liste des inscrits</dt><dd><strong>Une ligne par personne</strong> (un couple occupe deux lignes) : N°, Nom, Prénom, case(s) <strong>« Payé ☑/☐ »</strong> (une par échéance, avec sa date), colonne libre <strong>« Observation »</strong> pour l'organisateur. Ni téléphone, ni e-mail. Au moins <strong>30 lignes</strong> (plus si l'activité a plus de places), puis <strong>5 lignes « Liste d'attente »</strong>.</dd>
+        <dt>Envoi à l'organisateur</dt><dd>Si la case « Envoyer la fiche d'inscription à l'organisateur » est cochée dans la fiche activité, le PDF lui est envoyé par mail à chaque génération (en mode entraînement : à l'adresse de test). Un organisateur sans adresse e-mail est signalé ; la fiche est générée quand même.</dd>
+        <dt>Bon à savoir</dt><dd>Disponible <strong>dès la création</strong> de l'activité, même « En préparation ». Le Google Doc est modifiable : l'organisateur peut y noter les noms puis le renvoyer ; on sélectionne ensuite les inscrits dans l'outil, sans ressaisir leurs coordonnées. Régénérez-la après de nouvelles inscriptions.</dd>
       </dl>
     </article>
 
@@ -181,12 +188,41 @@
             <li>une seule fois : modifier la fiche ensuite ne renvoie rien. Pour renvoyer : <span class="bouton">✉️ Envoyer l'annonce maintenant</span>.</li>
           </ul></dd>
         <dt>La relance</dt><dd><strong>Une seule</strong>, à la date « Relance unique le » (proposée 10 jours après l'envoi), à la même heure, aux adhérents <strong>pas encore inscrits</strong>. Sujet « Rappel : nom de l'activité ». Pas de relance si l'activité n'est plus « Ouvert aux inscriptions » (complète, annulée…) ou déjà passée. Date vide = pas de relance.</dd>
-        <dt>La pièce jointe</dt><dd><span class="bouton">📎 Choisir sur le PC</span> : le fichier (10 Mo au plus) est rangé sur le Drive, dossier <em>Outil_Brunants/Pieces_jointes</em>, et son lien s'inscrit dans la fiche. On peut aussi coller le lien d'un fichier déjà sur le Drive des Brunants.</dd>
+        <dt>La pièce jointe</dt><dd><span class="bouton">📎 Choisir sur le PC</span> : le fichier (10 Mo au plus, par exemple la plaquette de Patrice) est rangé sur le Drive, dans le <strong>dossier de l'activité</strong> (<em>Outil_Brunants/Activites/…</em> ; choisi avant le premier enregistrement, il y est déplacé à la création), et son lien s'inscrit dans la fiche. On peut aussi coller le lien d'un fichier déjà sur le Drive des Brunants.</dd>
+        <dt>Vérifier avant l'envoi</dt><dd><span class="bouton">👁 Aperçu du mail</span> montre le mail tel que les adhérents le recevront (objet, texte, pièce jointe). <span class="bouton">✉️ M'envoyer un test</span> l'envoie <strong>uniquement à l'adresse des Brunants</strong>, même en mode réel, avec le texte en cours de saisie (pas besoin d'enregistrer).</dd>
         <dt>Destinataires</dt><dd>Adhérents actifs qui ont un e-mail, sauf « Ne plus rien envoyer ». Ils sont en <strong>copie cachée (Cci)</strong> : personne ne voit les adresses des autres. Le champ « À » est le compte de l'association, qui garde le mail dans ses « Messages envoyés » avec la liste des destinataires en Cci : c'est la preuve de l'envoi. Si une liste de diffusion est paramétrée, un seul message part vers elle.</dd>
         <dt>Suivi</dt><dd>Sous les champs, une ligne dit ce qui va se passer (« aucun mail », « partira à l'enregistrement », « programmée le … »), puis « Annonce envoyée le … — N destinataire(s) ». Un échec (pièce jointe introuvable, quota atteint…) est noté « Échec … » et au journal ; il n'y a pas de nouvel essai automatique.</dd>
       </dl>
+      <figure class="capture moyenne"><img src="captures/act-apercu-mail.webp" alt="Aperçu du mail d'annonce"></figure>
       <div class="encadre info"><strong>En mode entraînement</strong>Un seul message part, vers l'adresse de test ; un bandeau en tête rappelle comment il partirait en mode réel (« À » = le compte de l'association, adhérents en Cci) et liste les destinataires.</div>
       <div class="encadre attention"><strong>Quota d'envoi</strong>Un compte Gmail gratuit envoie à environ 100 destinataires par jour : tant que la liste de diffusion n'est pas en place, une annonce à tous les adhérents peut être refusée en mode réel.</div>
+    </article>
+
+    <article class="fiche" id="act-point-paiements" data-mots="point des paiements organisateur payes impayes liste reste du 10 jours avant envoi automatique">
+      <h4>Point des paiements à l'organisateur</h4>
+      <dl class="grille">
+        <dt>Ce que c'est</dt><dd>Un mail à l'organisateur avec la liste des inscrits : pour chacun, ce qui est payé et ce qui reste dû (les impayés en premier, en rouge). Il évite de demander la case « Payé » à la trésorière.</dd>
+        <dt>Quand</dt><dd><strong>Automatiquement 10 jours avant l'activité</strong> (une seule fois), si la case « Envoyer la fiche d'inscription à l'organisateur » est cochée, que l'activité est ouverte ou complète et qu'elle a des inscrits. Le nombre de jours se règle dans Administration → Paramètres (0 = jamais d'envoi automatique). À tout moment : bouton <span class="bouton">📊 Point des paiements à l'organisateur</span>.</dd>
+        <dt>Suivi</dt><dd>Le résumé de l'activité affiche « Point des paiements à l'organisateur : date — N inscrit(s), M avec un reste dû ».</dd>
+      </dl>
+    </article>
+
+    <article class="fiche" id="act-cloturer" data-mots="cloturer activite cloture termine terminee recapitulatif tresoriere maryse somme due">
+      <h4>Clôturer l'activité</h4>
+      <figure class="capture moyenne"><img src="captures/act-cloture.webp" alt="Récapitulatif de clôture pour la trésorière"></figure>
+      <dl class="grille">
+        <dt>Ce que ça fait</dt><dd><span class="bouton">✅ Clôturer l'activité</span> passe l'activité à <strong>Terminé</strong> et affiche un <strong>récapitulatif pour la trésorière</strong> : inscrits, encaissé, remboursé, dépenses, solde (et le détail par année après un report), avec un bouton <span class="bouton">Imprimer</span>.</dd>
+        <dt>Refusé si</dt><dd>il reste une somme due : le message donne le montant et la liste des personnes. Encaissez ou désinscrivez d'abord. Le statut « Terminé » choisi dans la fiche est refusé de la même façon.</dd>
+      </dl>
+    </article>
+
+    <article class="fiche" id="act-historique" data-mots="historique des modifications qui a modifie quoi quand journal activite changements">
+      <h4>Historique des modifications</h4>
+      <figure class="capture"><img src="captures/act-historique.webp" alt="Historique des modifications d'une activité"></figure>
+      <dl class="grille">
+        <dt>Ce qu'il affiche</dt><dd>Dans le panneau de l'activité, « 🕘 Historique des modifications de cette activité » (à déplier) : date et heure, <strong>qui</strong> (compte Google), action et détail. Une modification de la fiche liste les champs changés : « Coût pour l'adhérent : « 40 » → « 45 » ; Lieu : … ». On y voit aussi les inscriptions, paiements, annonces, fiches générées, reports et la clôture.</dd>
+        <dt>Bon à savoir</dt><dd>Les 80 dernières lignes ; le journal complet est dans Administration.</dd>
+      </dl>
     </article>
 
     <article class="fiche" id="act-mh" data-mots="mobil-home mobil home location louer camping semaine aide 60 euros titulaire plafond 2 aides part adherent">
@@ -273,12 +309,13 @@
       <div class="encadre astuce">Sans date d'envoi, l'annonce part dès que l'activité est enregistrée « Ouvert aux inscriptions ».</div>
     </div>
 
-    <div class="tuto" id="tuto-inscrire" data-mots="inscrire quelqu un activite inscription participant cases de paiement">
-      <h4>Inscrire quelqu'un à une activité <span class="duree">1 min</span></h4>
+    <div class="tuto" id="tuto-inscrire" data-mots="inscrire quelqu un activite inscription participant cases de paiement plusieurs liste conjoint">
+      <h4>Inscrire une ou plusieurs personnes à une activité <span class="duree">1 min</span></h4>
       <ol class="etapes">
-        <li>Dans <strong>Sélectionner une activité existante</strong>, choisissez l'activité. Sous « Inscrire un membre », tapez le nom et cliquez sur la proposition.</li>
-        <li>Vérifiez le <strong>montant dû</strong> (le prix par personne est proposé).</li>
-        <li>Cliquez sur <span class="bouton plein">Inscrire</span>.</li>
+        <li>Dans <strong>Sélectionner une activité existante</strong>, choisissez l'activité. Sous « Inscrire des membres », tapez le nom et cliquez sur la proposition : la personne s'ajoute à la liste « À inscrire ».</li>
+        <li>Recommencez pour chaque personne ; cliquez sur <span class="bouton">➕ Inscrire aussi son conjoint</span> si besoin.</li>
+        <li>Vérifiez le <strong>montant dû par personne</strong> (le coût pour l'adhérent est proposé).</li>
+        <li>Cliquez <strong>une seule fois</strong> sur <span class="bouton plein">Inscrire</span> (« Inscrire les N personnes ») et laissez le sablier tourner.</li>
       </ol>
       <figure class="capture"><img src="captures/tuto-inscrire.webp" alt="Inscrire un membre"></figure>
       <div class="resultat"><strong>Résultat :</strong> la personne apparaît dans le suivi avec ses 3 cases de paiement de 15 €, chacune avec sa date prévue.</div>
@@ -289,17 +326,18 @@
       </div>
     </div>
 
-    <div class="tuto" id="tuto-payer" data-mots="enregistrer paiement recu payer cheque virement valider echeance cocher paye">
+    <div class="tuto" id="tuto-payer" data-mots="enregistrer paiement recu payer cheque virement valider echeance cocher paye plusieurs echeances en une fois">
       <h4>Enregistrer un paiement reçu <span class="duree">30 s</span></h4>
       <ol class="etapes">
-        <li>Dans le suivi des paiements, <strong>cochez la case</strong> de l'échéance payée.</li>
-        <li>Vérifiez la <strong>date de paiement</strong> et le <strong>mode</strong> (chèque par défaut), puis <span class="bouton plein">Valider le paiement</span>.</li>
+        <li>Dans le suivi des paiements, <strong>cochez la case</strong> d'une échéance payée : la fenêtre montre toutes les échéances non payées de la personne.</li>
+        <li>Cochez <strong>toutes les échéances réglées</strong> (par exemple les 2 premières, payées ensemble) : le total s'affiche.</li>
+        <li>Vérifiez la <strong>date de paiement</strong> et le <strong>mode</strong> (<strong>Virement</strong> par défaut), puis <span class="bouton plein">Valider le paiement</span>.</li>
       </ol>
       <div class="cote">
         <figure class="capture"><img src="captures/tuto-payer.webp" alt="Fenêtre Échéance payée"></figure>
         <figure class="capture"><img src="captures/tuto-payees.webp" alt="Deux échéances payées"><figcaption>1 = échéance payée (verte, date du paiement) · 2 = échéance restant à payer.</figcaption></figure>
       </div>
-      <div class="resultat"><strong>Résultat :</strong> une recette de 15 € est créée dans Budget &amp; Compta (origine Automatique, catégorie de l'activité). Le reste dû diminue d'autant. <strong>Ne ressaisissez pas</strong> cette recette à la main.</div>
+      <div class="resultat"><strong>Résultat :</strong> une recette de 15 € <strong>par échéance cochée</strong> est créée dans Budget &amp; Compta (origine Automatique, catégorie de l'activité), en un seul enregistrement. Le reste dû diminue d'autant. <strong>Ne ressaisissez pas</strong> ces recettes à la main.</div>
       <div class="encadre astuce">Une erreur ? Décochez la case : après confirmation, la recette est supprimée.</div>
     </div>
 
@@ -338,6 +376,27 @@
         <li>Cliquez sur <strong>ouvrir le PDF</strong> (ou le Google Doc, pour le retoucher) et imprimez.</li>
       </ol>
       <figure class="capture"><img src="captures/tuto-fiche-inscription.webp" alt="Liens vers la fiche générée"></figure>
+      <div class="resultat"><strong>Résultat :</strong> la fiche (portrait, 30 lignes, liste d'attente) est dans le dossier de l'activité ; si la case est cochée, l'organisateur la reçoit par mail.</div>
+    </div>
+
+    <div class="tuto" id="tuto-verifier-mail" data-mots="apercu mail tester annonce envoyer un test verifier avant envoi">
+      <h4>Vérifier le mail d'annonce avant de l'envoyer <span class="duree">1 min</span></h4>
+      <ol class="etapes">
+        <li>Dans la fiche activité, rédigez le <strong>descriptif</strong> (et ajoutez la plaquette si besoin).</li>
+        <li>Cliquez sur <span class="bouton">👁 Aperçu du mail</span> : le mail s'affiche tel que les adhérents le recevront.</li>
+        <li>Cliquez sur <span class="bouton plein">M'envoyer un test</span> : le mail part uniquement vers l'adresse des Brunants. Ouvrez-le dans la boîte de réception des Brunants.</li>
+        <li>Corrigez si besoin, puis enregistrez l'activité « Ouvert aux inscriptions ».</li>
+      </ol>
+    </div>
+
+    <div class="tuto" id="tuto-cloturer" data-mots="cloturer activite terminee recapitulatif fin de sortie tresoriere">
+      <h4>Clôturer une activité terminée <span class="duree">1 min</span></h4>
+      <ol class="etapes">
+        <li>Après la sortie, vérifiez dans le suivi (filtre « Avec un reste dû ») que tout est encaissé.</li>
+        <li>Cliquez sur <span class="bouton">✅ Clôturer l'activité</span>, puis <span class="bouton plein">Clôturer</span>.</li>
+        <li>Imprimez le récapitulatif ou transmettez-le à la trésorière.</li>
+      </ol>
+      <div class="resultat"><strong>Résultat :</strong> statut « Terminé », clôture notée à l'historique. S'il restait une somme due, l'outil refuse et liste les personnes concernées.</div>
     </div>
 
     <div class="tuto" id="tuto-annuler-activite" data-mots="annuler activite annulation statut annule rembourser tous">
@@ -359,8 +418,10 @@
         <li>Cliquez sur <span class="bouton plein">Reporter</span>.</li>
       </ol>
       <figure class="capture"><img src="captures/tuto-reporter.webp" alt="Fenêtre Reporter une activité"></figure>
-      <div class="resultat"><strong>Résultat :</strong> la même activité (même numéro, mêmes inscrits, mêmes paiements) passe à la nouvelle date ; la date de fin et les échéances non payées sont décalées d'autant ; la fiche indique « Reportée : date initiale le … ». Si la nouvelle date est l'année suivante, l'année affichée change.</div>
-      <div class="encadre info"><strong>Et le budget ?</strong>Ce qui a déjà été payé reste dans le budget de l'année où il a été payé ; le reste sera compté l'année du paiement. La fiche de l'activité rappelle, pour information, les recettes, dépenses et le solde de chaque année. Une activité annulée qu'on reporte repasse « En préparation ».</div>
+      <div class="resultat"><strong>Résultat :</strong> la même activité (même nom, même numéro, mêmes inscrits et leurs cases d'échéance, mêmes paiements) passe à la nouvelle date ; la date de fin et les échéances non payées sont décalées d'autant ; la fiche indique « Reportée : date initiale le … ». Si la nouvelle date est l'année suivante, l'année affichée change.</div>
+      <figure class="capture"><img src="captures/act-budget-annee.webp" alt="Budget de l'activité par année : année de création, année du report, total"></figure>
+      <div class="encadre info"><strong>Et le budget ?</strong>Ce qui a déjà été payé reste dans le budget de l'année où il a été payé. Si des paiements ont été faits l'année de création, l'activité <strong>reste visible dans cette année-là</strong> (liste, indicateurs, avec la mention « Reportée au … ») <strong>et</strong> dans l'année du report. Le tableau « Budget de l'activité par année » donne le budget de l'année de création, celui de l'année du report et le total. Une activité annulée qu'on reporte repasse « En préparation ».</div>
+      <figure class="capture"><img src="captures/act-liste-reportee.webp" alt="Liste des activités de l'année de création avec la mention Reportée au"></figure>
     </div>
   </div>
   <p class="haut"><a href="#accueil">↑ Retour à l'accueil</a></p>

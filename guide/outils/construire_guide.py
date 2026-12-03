@@ -16,7 +16,9 @@ import sys
 from PIL import Image
 
 DOSSIER = pathlib.Path(sys.argv[1])
-LOGO = pathlib.Path(sys.argv[2]).read_text(encoding='utf-8').strip()
+# Logo.html se termine (depuis le lot 9) par une marque de fin « <!-- Fin du fichier … --> » : on ne garde que l'image
+LOGO = '\n'.join(l for l in pathlib.Path(sys.argv[2]).read_text(encoding='utf-8').splitlines()
+                 if not l.strip().startswith('<!-- Fin du fichier')).strip()
 SORTIE = pathlib.Path(sys.argv[3])
 
 src = DOSSIER / 'source'

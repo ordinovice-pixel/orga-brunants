@@ -81,17 +81,28 @@ Une ligne par activité (sortie, séjour, repas, atelier…). Saisie : Rubrique 
 | Date de début | Date JJ/MM/AAAA | Oui | Oui |
 | Date de fin | Date JJ/MM/AAAA | Non | Oui |
 | Lieu | Texte | Non | Oui |
-| Descriptif | Texte | Non | Oui |
+| Descriptif (texte du mail aux adhérents) | Texte | Non | Oui |
 | Nombre maximum de participants | Nombre | Non | Oui |
-| Budget prévu (€) | Montant en € | Non | Oui |
-| Prix par personne (€) | Montant en € | Non | Oui |
-| Coût réel par personne (€) | Montant en € | Non | Oui |
-| Participation association par personne (€) | Montant en € | Non | Oui |
-| Participation association par personne (%) | Nombre de 0 à 100 | Non | Oui |
+| Budget prévu global (€) | Montant en € | Non | Oui |
+| Coût pour l'adhérent (€) | Montant en € | Non | Oui |
+| Coût réel pour l'association, par personne (€) | Montant en € | Non | Oui |
+| Participation de l'association par personne (automatique, €) | Montant en € | Non | Par l'outil (calculée) |
+| Participation de l'association par personne (automatique, %) | Nombre de 0 à 100 | Non | Par l'outil (calculée) |
 | Nombre d'échéances | Nombre de 1 à 12 | Non (vide = 1) | Oui |
 | Dates des échéances (JJ/MM/AAAA séparées par « ; ») | Texte | Non | Par l'outil (fiche activité) |
 | Notification par mail | Oui / Non | Non (vide = Oui) | Oui |
 | Statut | Liste : En préparation, Ouvert aux inscriptions, Complet, Terminé, Annulé | Non (vide = En préparation) | Oui |
+| Envoi de l'annonce programmé le | Date JJ/MM/AAAA | Non | Oui |
+| Heure d'envoi (HH:MM) | Texte | Non | Oui |
+| Relance programmée le | Date JJ/MM/AAAA | Non | Oui |
+| Pièce jointe du mail (lien Drive) | Texte | Non | Oui |
+| Annonce envoyée le | Texte | Non | Par l'outil |
+| Relance envoyée le | Texte | Non | Par l'outil |
+| Date initiale (avant report) | Date JJ/MM/AAAA | Non | Par l'outil |
+| Notes internes du bureau (jamais envoyées) | Texte | Non | Oui |
+| Envoyer la fiche d'inscription à l'organisateur | Oui / Non | Non (vide = Oui) | Oui |
+| Dossier de l'activité (Drive) | Texte | Non | Par l'outil |
+| Point des paiements envoyé à l'organisateur le | Texte | Non | Par l'outil |
 
 ## Inscriptions
 
@@ -198,11 +209,13 @@ Les entreprises avec lesquelles l'association travaille. « Autre » (PRE-000) e
 | ID | Identifiant, ex. PRE-001 | Oui | Jamais le modifier |
 | Raison sociale | Texte | Oui | Oui |
 | Activité | Liste : Transport, Restauration / traiteur, Hébergement / mobil-home, Animation / intervenant, Fournitures / matériel, Assurance, Impression / communication, Autre | Non | Oui |
+| Objet / identifiant | Texte | Non | Oui |
 | Adresse | Texte | Non | Oui |
 | Code postal | Code postal, 5 chiffres (texte) | Non | Oui |
 | Ville | Texte | Non | Oui |
 | Contact | Texte | Non | Oui |
 | Téléphone | Téléphone, 10 chiffres (texte) | Non | Oui |
+| Portable | Téléphone, 10 chiffres (texte) | Non | Oui |
 | E-mail | Adresse e-mail | Non | Oui |
 | Site web | Texte | Non | Oui |
 | SIRET | Texte | Non | Oui |
@@ -240,6 +253,8 @@ Les réglages de l'outil, une ligne par paramètre. Modifiez-les dans **9. Admin
 | NB_SAUVEGARDES | Nombre de sauvegardes conservées | 24 |
 | EMAIL_LISTE | Adresse de la liste de diffusion (facultatif) | (à saisir) |
 | COTISATION_DEFAUT | Cotisation par défaut (€) | 15 |
+| LIEN_AGENDA | Lien vers les agendas Google | lien vers Google Agenda du compte qui installe |
+| JOURS_POINT_PAIEMENTS | Point des paiements à l'organisateur : jours avant l'activité | 10 |
 
 ## Journal
 

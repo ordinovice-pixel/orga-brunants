@@ -265,8 +265,9 @@ function restaurerSauvegarde(id) {
  *  - Mode réel : destinataires en copie cachée, par paquets de 50.
  * Renvoie { envoyes, message }.
  */
-function envoyerMail_(destinataires, sujet, corpsHtml, ss, piecesJointes) {
+function envoyerMail_(destinataires, sujet, corpsHtml, ss, piecesJointes, options) {
   ss = ss || classeur_();
+  options = options || {};
   var p = contexte_(ss).params;
   var uniques = [];
   (destinataires || []).forEach(function (d) {
@@ -280,7 +281,9 @@ function envoyerMail_(destinataires, sujet, corpsHtml, ss, piecesJointes) {
   if (p.MODE_ENTRAINEMENT) {
     if (!p.EMAIL_TEST) throw new Error('Mode entraînement : renseignez l\'e-mail de test dans Administration > Paramètres.');
     if (quota < 1) throw new Error('Quota d\'envoi d\'e-mails atteint pour aujourd\'hui. Réessayez demain.');
-    var bandeau = '<div style="font-family:Calibri,Arial;font-size:14px;border:2px solid #F39C12;background:#FEF5E7;padding:10px;margin-bottom:14px">' +
+    var bandeau = options.direct ? '<div style="font-family:Calibri,Arial;font-size:14px;border:2px solid #F39C12;background:#FEF5E7;padding:10px;margin-bottom:14px">' +
+      '<strong>MODE ENTRAÎNEMENT</strong> — en mode réel, ce message serait envoyé à : ' + uniques.map(echapperHtml_).join(', ') + '</div>' :
+      '<div style="font-family:Calibri,Arial;font-size:14px;border:2px solid #F39C12;background:#FEF5E7;padding:10px;margin-bottom:14px">' +
       '<strong>MODE ENTRAÎNEMENT</strong> — en mode réel, ce message partirait du compte de l\'association : ' +
       'champ « À » = ' + echapperHtml_(Session.getEffectiveUser().getEmail()) + ' (preuve de l\'envoi dans « Messages envoyés »), ' +
       'adhérents en <strong>copie cachée (Cci)</strong>, invisibles les uns des autres. ' + uniques.length + ' destinataire(s) en Cci :<br>' +
@@ -295,6 +298,11 @@ function envoyerMail_(destinataires, sujet, corpsHtml, ss, piecesJointes) {
       uniques.length + ' destinataire(s). Réessayez demain ou réduisez la liste.');
   }
   var expediteur = Session.getEffectiveUser().getEmail();
+  if (options.direct) {   // lot 9 : fiche d'inscription ou point des paiements, envoyé à l'organisateur lui-même
+    MailApp.sendEmail(Object.assign({ to: uniques.join(','), subject: sujet, htmlBody: corpsHtml, name: 'Les Brunants' }, pj));
+    journaliser_(ss, 'E-mail', '', '', '« ' + sujet + ' » envoyé à ' + uniques.join(', '));
+    return { envoyes: uniques.length, prevus: uniques.length, message: 'E-mail envoyé à ' + uniques.join(', ') + '.' };
+  }
   for (var i = 0; i < uniques.length; i += TAILLE_LOT_EMAILS) {
     // « À » = le compte de l'association (copie dans « Messages envoyés »), adhérents en copie cachée
     MailApp.sendEmail(Object.assign({ to: expediteur, bcc: uniques.slice(i, i + TAILLE_LOT_EMAILS).join(','),
@@ -326,15 +334,34 @@ function envoyerMailTest() {
 function enregistrerActivite(obj) {
   obj = obj || {};
   var appliquer = obj.appliquerEcheances === true;
+  var recalculer = obj.recalculerInscrits === true;
   delete obj.appliquerEcheances;
+  delete obj.recalculerInscrits;
   if (obj.heureEnvoi) obj.heureEnvoi = heureNormalisee_(obj.heureEnvoi) || obj.heureEnvoi;
   var res = avecVerrou_(function () {
     var ss = classeur_();
     var ctx = contexte_(ss);
+    // lot 9 : « Terminé » seulement quand il ne reste aucune somme due (suggestion du 24/11)
+    if (obj.id && obj.statut === 'Terminé') {
+      var avant = lireEnregistrement_(ss, ctx, 'Activites', obj.id);
+      var dus = sommesDues_(ss, ctx, obj.id);
+      if (avant.statut !== 'Terminé' && dus.total > 0) throw new Error(messageSommesDues_(dus));
+    }
     var r = ecrireEnregistrement_(ss, ctx, 'Activites', obj, 'Saisie');
     if (appliquer && !r.creation) {
       var n = appliquerDatesEcheances_(ss, ctx, r.obj);
       r.message += '\n' + (n ? n + ' échéance(s) non payée(s) des inscrits recalée(s) sur les nouvelles dates.' : 'Aucune échéance non payée à recaler.');
+    }
+    if (recalculer && !r.creation) r.message += '\n' + recalculerInscrits_(ss, ctx, lireEnregistrement_(ss, ctx, 'Activites', r.id));
+    // lot 9 : dossier de l'activité sur le Drive (créé à la création, renommé avec l'activité)
+    try {
+      var act = lireEnregistrement_(ss, ctx, 'Activites', r.id);
+      var avaitDossier = !!act.dossierDrive;
+      var dossier = dossierActivite_(ss, ctx, act, true);
+      if (!avaitDossier && dossier) r.message += '\nDossier de l\'activité créé sur le Drive : Outil_Brunants/' + NOM_DOSSIER_ACTIVITES + '/' + dossier.getName() + '.';
+      rangerPieceJointe_(act, dossier);
+    } catch (e) {
+      r.message += '\nDossier de l\'activité non créé sur le Drive : ' + e.message;
     }
     return r;
   });
@@ -345,6 +372,219 @@ function enregistrerActivite(obj) {
     message += '\nAnnonce non envoyée : ' + e.message;
   }
   return reponse_(message, res.id);
+}
+
+/* ---------------------------------------------------------------------
+ *  Lot 9 (réunion du 24/11/2026) : dossier de l'activité, sommes dues,
+ *  clôture, recalcul des échéances, test du mail, point des paiements
+ * ------------------------------------------------------------------- */
+
+/** Nom du dossier Drive d'une activité : « ACT-2026-012 — Visite de Chartres ». */
+function nomDossierActivite_(act) {
+  return (act.id + ' — ' + String(act.nom || '')).replace(/[\\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+/** ID d'un dossier Drive à partir de son lien (…/folders/ID). */
+function idDossierDrive_(lien) {
+  var t = String(lien || '');
+  var m = t.match(/folders\/([-\w]{10,})/) || t.match(/[?&]id=([-\w]{10,})/);
+  return m ? m[1] : '';
+}
+
+/**
+ * Dossier de l'activité dans Outil_Brunants/Activites (créé si besoin quand « creer » est vrai).
+ * Il est renommé si l'intitulé de l'activité change. Le lien est noté dans la fiche (colonne « Dossier de l'activité »).
+ */
+function dossierActivite_(ss, ctx, act, creer) {
+  var nom = nomDossierActivite_(act);
+  var id = idDossierDrive_(act.dossierDrive);
+  if (id) {
+    try {
+      var existant = DriveApp.getFolderById(id);
+      if (!existant.isTrashed()) {
+        if (existant.getName() !== nom) existant.setName(nom);
+        return existant;
+      }
+    } catch (e) { /* dossier supprimé : on le recrée */ }
+  }
+  if (!creer) return null;
+  var props = PropertiesService.getScriptProperties();
+  var parent = dossierMemorise_(props, 'ID_DOSSIER_ACTIVITES');
+  if (!parent) {
+    var racine = dossierMemorise_(props, 'ID_DOSSIER') || sousDossier_(DriveApp.getRootFolder(), NOM_DOSSIER);
+    parent = sousDossier_(racine, NOM_DOSSIER_ACTIVITES);
+    props.setProperty('ID_DOSSIER_ACTIVITES', parent.getId());
+  }
+  var dossier = sousDossier_(parent, nom);
+  act.dossierDrive = dossier.getUrl();
+  majChampsActivite_(ss, ctx, act.id, { dossierDrive: act.dossierDrive });
+  journaliser_(ss, 'Automatisation', 'Activites', act.id, 'Dossier de l\'activité créé sur le Drive : ' + NOM_DOSSIER_ACTIVITES + '/' + nom);
+  return dossier;
+}
+
+/** La plaquette déposée avant la création de l'activité (dossier Pieces_jointes) rejoint le dossier de l'activité. */
+function rangerPieceJointe_(act, dossier) {
+  var id = idDrive_(act.pieceJointe);
+  if (!id || !dossier) return;
+  try {
+    var f = DriveApp.getFileById(id);
+    var pieces = dossierMemorise_(PropertiesService.getScriptProperties(), 'ID_PIECES');
+    if (pieces && estDansDossier_(f, pieces)) f.moveTo(dossier);
+  } catch (e) { /* fichier d'un autre compte : il reste où il est */ }
+}
+
+/** Sommes encore dues pour une activité : échéances non payées des inscrits. */
+function sommesDues_(ss, ctx, activiteId) {
+  var adherents = {};
+  lireTable_(ss, 'Adherents', [], ctx).forEach(function (a) { adherents[a.id] = a; });
+  var ech = lireTable_(ss, 'Echeances', [], ctx);
+  var total = 0, personnes = [];
+  lireTable_(ss, 'Inscriptions', [], ctx).forEach(function (i) {
+    if (i.activiteId !== activiteId || i.statut !== 'Inscrit') return;
+    var reste = 0;
+    ech.forEach(function (e) { if (e.inscriptionId === i.id && !e.paye) reste += Number(e.montant || 0); });
+    reste = Math.round(reste * 100) / 100;
+    if (reste > 0) { total += reste; personnes.push({ nom: nomComplet_(adherents[i.adherentId] || {}), reste: reste }); }
+  });
+  personnes.sort(function (a, b) { return a.nom.localeCompare(b.nom); });
+  return { total: Math.round(total * 100) / 100, personnes: personnes };
+}
+function messageSommesDues_(dus) {
+  var liste = dus.personnes.slice(0, 8).map(function (p) { return p.nom + ' (' + p.reste + ' €)'; }).join(', ');
+  return 'L\'activité ne peut pas passer à « Terminé » : il reste ' + dus.total + ' € à encaisser auprès de ' + dus.personnes.length +
+    ' inscrit(s) : ' + liste + (dus.personnes.length > 8 ? '…' : '') + '. Encaissez ou désinscrivez d\'abord, puis clôturez l\'activité.';
+}
+
+/**
+ * « Clôturer l'activité » : passe à « Terminé » s'il ne reste aucune somme due,
+ * et renvoie le récapitulatif pour la trésorière (inscrits, encaissé, remboursé, dépenses, solde).
+ */
+function cloturerActivite(id) {
+  var res = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    var act = lireEnregistrement_(ss, ctx, 'Activites', id);
+    if (act.statut === 'Annulé') throw new Error('L\'activité est annulée : elle ne se clôture pas.');
+    var dus = sommesDues_(ss, ctx, id);
+    if (dus.total > 0) throw new Error(messageSommesDues_(dus));
+    var recap = recapitulatifActivite_(ss, ctx, act);
+    if (act.statut !== 'Terminé') majChampsActivite_(ss, ctx, id, { statut: 'Terminé' });
+    journaliser_(ss, 'Clôture', 'Activites', id, '« ' + act.nom + ' » clôturée : ' + recap.texte);
+    return { message: 'Activité « ' + act.nom + ' » clôturée (statut « Terminé »). Récapitulatif : ' + recap.texte, recap: recap };
+  });
+  return reponse_(res.message, id, { recap: res.recap });
+}
+
+/** Chiffres de clôture d'une activité (toutes années confondues). */
+function recapitulatifActivite_(ss, ctx, act) {
+  var inscrits = lireTable_(ss, 'Inscriptions', [], ctx).filter(function (i) { return i.activiteId === act.id && i.statut === 'Inscrit'; }).length;
+  var r = { inscrits: inscrits, encaisse: 0, rembourse: 0, depenses: 0, parAnnee: {} };
+  function an(d) { var a = String(d || '').slice(0, 4) || '—'; r.parAnnee[a] = r.parAnnee[a] || { recettes: 0, depenses: 0 }; return r.parAnnee[a]; }
+  lireTable_(ss, 'Recettes', [], ctx).forEach(function (x) {
+    if (x.activiteId !== act.id) return;
+    var m = Number(x.montant || 0);
+    if (m < 0) r.rembourse += -m; else r.encaisse += m;
+    an(x.date).recettes += m;
+  });
+  lireTable_(ss, 'Depenses', [], ctx).forEach(function (x) {
+    if (x.activiteId !== act.id) return;
+    r.depenses += Number(x.montant || 0);
+    an(x.date).depenses += Number(x.montant || 0);
+  });
+  ['encaisse', 'rembourse', 'depenses'].forEach(function (k) { r[k] = Math.round(r[k] * 100) / 100; });
+  r.solde = Math.round((r.encaisse - r.rembourse - r.depenses) * 100) / 100;
+  r.texte = inscrits + ' inscrit(s), ' + r.encaisse + ' € encaissés' + (r.rembourse ? ', ' + r.rembourse + ' € remboursés' : '') +
+    ', ' + r.depenses + ' € de dépenses, solde ' + r.solde + ' €.';
+  return r;
+}
+
+/**
+ * Lot 9 (suggestion « verrou sur l'échéancier ») : après un changement du coût ou du nombre d'échéances,
+ * recalcule les inscrits existants qui n'ont encore RIEN payé (montant dû et cases de paiement).
+ * Les inscrits ayant déjà payé une échéance gardent leur échéancier (signalés dans le message).
+ */
+function recalculerInscrits_(ss, ctx, act) {
+  var inscriptions = lireTable_(ss, 'Inscriptions', [], ctx).filter(function (i) { return i.activiteId === act.id && i.statut === 'Inscrit'; });
+  var ech = lireTable_(ss, 'Echeances', [], ctx);
+  var refaits = 0, gardes = 0, aSupprimer = [], nouvelles = [];
+  inscriptions.forEach(function (i) {
+    var cases = ech.filter(function (e) { return e.inscriptionId === i.id; });
+    if (cases.some(function (e) { return e.paye; })) { gardes++; return; }
+    cases.forEach(function (e) { aSupprimer.push(e.id); });
+    i.montantDu = Number(act.prixParPersonne || 0);
+    delete i._ligne;
+    ecrireEnregistrement_(ss, ctx, 'Inscriptions', i, 'Échéancier recalculé', 'Automatisation');
+    nouvelles = nouvelles.concat(planifierEcheances_(i, act));
+    refaits++;
+  });
+  if (aSupprimer.length) supprimerParIds_(ss, 'Echeances', aSupprimer);
+  if (nouvelles.length) ajouterEnBloc_(ss, ctx, 'Echeances', nouvelles, nouvelles.length + ' case(s) de paiement recalculée(s) pour « ' + act.nom + ' »');
+  return (refaits ? refaits + ' inscrit(s) sans paiement : montant dû et échéances recalculés.' : 'Aucun inscrit à recalculer.') +
+    (gardes ? ' ' + gardes + ' inscrit(s) ayant déjà payé gardent leur échéancier.' : '');
+}
+
+/**
+ * « M'envoyer un test » : le mail d'annonce tel que les adhérents le recevront,
+ * envoyé UNIQUEMENT à l'adresse du compte des Brunants (même en mode réel).
+ * La fiche n'a pas besoin d'être enregistrée : le texte en cours de saisie est utilisé.
+ */
+function envoyerTestAnnonce(obj) {
+  obj = obj || {};
+  if (!String(obj.descriptif || '').trim()) throw new Error('Le descriptif est vide : rédigez d\'abord le texte du mail.');
+  var ss = classeur_();
+  var adresse = Session.getEffectiveUser().getEmail();
+  if (!adresse) throw new Error('Adresse du compte introuvable.');
+  if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Quota d\'envoi d\'e-mails atteint pour aujourd\'hui.');
+  var pj = pieceJointeBlob_(obj.pieceJointe);
+  MailApp.sendEmail(Object.assign({ to: adresse, subject: '[TEST] ' + String(obj.nom || 'Annonce'), name: 'Les Brunants',
+    htmlBody: corpsAnnonce_(obj) }, pj ? { attachments: [pj] } : {}));
+  journaliser_(ss, 'E-mail', 'Activites', obj.id || '', 'Test de l\'annonce « ' + (obj.nom || '') + ' » envoyé à ' + adresse);
+  return { ok: true, message: 'Mail de test envoyé à ' + adresse + ' (et à personne d\'autre). Vérifiez-le dans la boîte de réception des Brunants.' };
+}
+
+/** Corps du « point des paiements » envoyé à l'organisateur : payés, impayés, reste dû. */
+function corpsPointPaiements_(ss, ctx, act) {
+  var adherents = {};
+  lireTable_(ss, 'Adherents', [], ctx).forEach(function (a) { adherents[a.id] = a; });
+  var ech = lireTable_(ss, 'Echeances', [], ctx);
+  var lignes = lireTable_(ss, 'Inscriptions', [], ctx).filter(function (i) { return i.activiteId === act.id && i.statut === 'Inscrit'; }).map(function (i) {
+    var cases = ech.filter(function (e) { return e.inscriptionId === i.id; });
+    var paye = 0, reste = 0;
+    cases.forEach(function (e) { if (e.paye) paye += Number(e.montant || 0); else reste += Number(e.montant || 0); });
+    return { nom: nomComplet_(adherents[i.adherentId] || {}), paye: Math.round(paye * 100) / 100, reste: Math.round(reste * 100) / 100 };
+  }).sort(function (a, b) { return (b.reste > 0) - (a.reste > 0) || a.nom.localeCompare(b.nom); });
+  var impayes = lignes.filter(function (l) { return l.reste > 0; });
+  var td = 'style="border:1px solid #D5DBDB;padding:4px 8px"';
+  var html = '<div style="font-family:Calibri,Arial;font-size:15px;color:#1C2833">' +
+    '<p>Bonjour,</p><p>Voici le point des paiements pour <strong>' + echapperHtml_(act.nom) + '</strong> (' + isoVersFr_(act.dateDebut) + ') au ' + isoVersFr_(aujourdhuiIso_(ctx)) + ' : ' +
+    lignes.length + ' inscrit(s), <strong>' + (lignes.length - impayes.length) + ' à jour</strong>, <strong style="color:#C0392B">' + impayes.length + ' avec un reste dû</strong>.</p>' +
+    '<table style="border-collapse:collapse;font-size:14px"><tr style="background:#1A5276;color:#fff"><th ' + td + '>Participant</th><th ' + td + '>Payé</th><th ' + td + '>Reste dû</th></tr>' +
+    lignes.map(function (l) {
+      return '<tr><td ' + td + '>' + echapperHtml_(l.nom) + '</td><td ' + td + ' align="right">' + l.paye + ' €</td><td ' + td + ' align="right"' +
+        (l.reste > 0 ? ' style="color:#C0392B;font-weight:bold"' : '') + '>' + (l.reste > 0 ? l.reste + ' €' : 'à jour') + '</td></tr>';
+    }).join('') + '</table><p style="color:#5D6D7E;font-size:13px">Message envoyé automatiquement par l\'outil de gestion des Brunants.</p></div>';
+  return { html: html, nb: lignes.length, impayes: impayes.length };
+}
+
+/** Envoie le point des paiements à l'organisateur et le note dans la fiche. */
+function envoyerPointPaiements_(ss, ctx, act) {
+  var org = act.organisateur ? lireTable_(ss, 'Adherents', [], ctx).filter(function (a) { return a.id === act.organisateur; })[0] : null;
+  if (!org) throw new Error('aucun organisateur n\'est indiqué dans la fiche de l\'activité.');
+  if (!org.email) throw new Error(nomComplet_(org) + ' (organisateur) n\'a pas d\'adresse e-mail.');
+  var c = corpsPointPaiements_(ss, ctx, act);
+  var r = envoyerMail_([org.email], 'Point des paiements : ' + act.nom, c.html, ss, null, { direct: true });
+  majChampsActivite_(ss, ctx, act.id, { pointPaiementsEnvoye: horodatageFr_(ctx) + ' — ' + c.nb + ' inscrit(s), ' + c.impayes + ' avec un reste dû' + (ctx.params.MODE_ENTRAINEMENT ? ' (mode entraînement)' : '') });
+  journaliser_(ss, 'Point paiements', 'Activites', act.id, act.nom + ' — ' + r.message);
+  return 'Point des paiements envoyé à ' + nomComplet_(org) + ' : ' + r.message;
+}
+
+/** Bouton « Envoyer le point des paiements à l'organisateur ». */
+function envoyerPointPaiements(id) {
+  var msg = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    return envoyerPointPaiements_(ss, ctx, lireEnregistrement_(ss, ctx, 'Activites', id));
+  });
+  return reponse_(msg, id);
 }
 
 /* ---------------------------------------------------------------------
@@ -503,6 +743,26 @@ function envoisProgrammes() {
       journaliser_(ss, 'Erreur', 'Activites', a.id, (nature === 'relance' ? 'Relance' : 'Annonce') + ' programmée non envoyée : ' + e.message);
     }
   });
+  // lot 9 : point des paiements envoyé à l'organisateur N jours avant l'activité (paramètre JOURS_POINT_PAIEMENTS)
+  var jours = Number(ctx.params.JOURS_POINT_PAIEMENTS);
+  if (jours > 0) {
+    var avecInscrits = {};
+    lireTable_(ss, 'Inscriptions', [], ctx).forEach(function (i) { if (i.statut === 'Inscrit') avecInscrits[i.activiteId] = true; });
+    lireTable_(ss, 'Activites', [], ctx).forEach(function (a) {
+      if (!a.envoyerOrganisateur || !a.organisateur || a.pointPaiementsEnvoye || !avecInscrits[a.id]) return;
+      if (['Ouvert aux inscriptions', 'Complet'].indexOf(a.statut) < 0 || !a.dateDebut || a.dateDebut < auj) return;
+      if (ajouterJours_(a.dateDebut, -jours) > auj) return;
+      try {
+        bilan.push(avecVerrou_(function () {
+          var act = lireEnregistrement_(ss, ctx, 'Activites', a.id);
+          return act.pointPaiementsEnvoye ? '' : envoyerPointPaiements_(ss, ctx, act);
+        }));
+      } catch (e) {
+        majChampsActivite_(ss, ctx, a.id, { pointPaiementsEnvoye: 'Échec ' + horodatageFr_(ctx) + ' : ' + e.message });
+        journaliser_(ss, 'Erreur', 'Activites', a.id, 'Point des paiements non envoyé : ' + e.message);
+      }
+    });
+  }
   return bilan.filter(Boolean);
 }
 
@@ -510,10 +770,18 @@ function envoisProgrammes() {
  * Pièce jointe choisie sur le PC (fiche ou plaquette) : rangée dans Outil_Brunants/Pieces_jointes.
  * Renvoie le lien Drive à mettre dans la fiche activité.
  */
-function deposerPieceJointe(nom, typeMime, base64) {
+function deposerPieceJointe(nom, typeMime, base64, activiteId) {
   if (!base64) throw new Error('Fichier vide.');
   var props = PropertiesService.getScriptProperties();
-  var dossier = dossierMemorise_(props, 'ID_PIECES');
+  var dossier = null, ou = NOM_DOSSIER_PIECES;
+  if (activiteId) {   // lot 9 : activité déjà enregistrée → directement dans son dossier
+    try {
+      var ss0 = classeur_(), ctx0 = contexte_(ss0);
+      dossier = dossierActivite_(ss0, ctx0, lireEnregistrement_(ss0, ctx0, 'Activites', activiteId), true);
+      ou = NOM_DOSSIER_ACTIVITES + '/' + dossier.getName();
+    } catch (e) { dossier = null; }
+  }
+  if (!dossier) dossier = dossierMemorise_(props, 'ID_PIECES');
   if (!dossier) {
     var racine = dossierMemorise_(props, 'ID_DOSSIER');
     if (!racine) throw new Error('Dossier Outil_Brunants introuvable : relancez setup().');
@@ -522,8 +790,8 @@ function deposerPieceJointe(nom, typeMime, base64) {
   }
   var blob = Utilities.newBlob(Utilities.base64Decode(base64), typeMime || 'application/octet-stream', String(nom || 'piece_jointe'));
   var fichier = dossier.createFile(blob);
-  journaliser_(classeur_(), 'Pièce jointe', 'Activites', '', 'Fichier « ' + nom + ' » déposé dans ' + NOM_DOSSIER_PIECES);
-  return { ok: true, url: fichier.getUrl(), nom: String(nom || ''), message: 'Fichier « ' + nom + ' » déposé sur le Drive (dossier ' + NOM_DOSSIER_PIECES + ').' };
+  journaliser_(classeur_(), 'Pièce jointe', 'Activites', activiteId || '', 'Fichier « ' + nom + ' » déposé dans ' + ou);
+  return { ok: true, url: fichier.getUrl(), nom: String(nom || ''), message: 'Fichier « ' + nom + ' » déposé sur le Drive (dossier ' + ou + ').' };
 }
 
 /**
@@ -654,7 +922,37 @@ function inscrireActivite(activiteId, adherentId, montantDu) {
   var res = avecVerrou_(function () {
     var ss = classeur_();
     var ctx = contexte_(ss);
+    return inscrireUn_(ss, ctx, lireEnregistrement_(ss, ctx, 'Activites', activiteId), adherentId, montantDu);
+  });
+  return reponse_(res.message, res.id);
+}
+
+/**
+ * Lot 9 (réunion du 24/11) : inscrire PLUSIEURS adhérents en une seule fois (un seul enregistrement,
+ * une seule attente). Chaque personne est contrôlée comme une inscription simple ; une personne refusée
+ * (déjà inscrite, archivée, plus de place…) n'empêche pas l'inscription des autres.
+ */
+function inscrireActivites(activiteId, adherentIds, montantDu) {
+  var ids = (adherentIds || []).filter(function (x, i, t) { return x && t.indexOf(x) === i; });
+  if (!ids.length) throw new Error('Aucun adhérent choisi.');
+  var res = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
     var act = lireEnregistrement_(ss, ctx, 'Activites', activiteId);
+    var ok = [], refus = [];
+    ids.forEach(function (id) {
+      try { inscrireUn_(ss, ctx, act, id, montantDu); ok.push(id); }
+      catch (e) { refus.push(e.message); }
+    });
+    if (!ok.length) throw new Error(refus.join('\n'));
+    return { id: act.id, message: ok.length + ' personne(s) inscrite(s) à « ' + act.nom + ' » en une fois.' +
+      (refus.length ? '\n' + refus.length + ' refus : ' + refus.join(' · ') : '') };
+  });
+  return reponse_(res.message, res.id);
+}
+
+/** Une inscription (sous verrou) : contrôles, inscription, cases de paiement. */
+function inscrireUn_(ss, ctx, act, adherentId, montantDu) {
     var adh = lireEnregistrement_(ss, ctx, 'Adherents', adherentId);
     if (act.statut === 'Annulé') throw new Error('L\'activité « ' + act.nom + ' » est annulée : inscription impossible.');
     if (adh.desinscrit || adh.deces) throw new Error(adh.nom + ' ' + adh.prenom + ' n\'est plus adhérent (fiche archivée) : réinscrivez-le d\'abord dans la rubrique Adhérents.');
@@ -672,8 +970,6 @@ function inscrireActivite(activiteId, adherentId, montantDu) {
       planifierEcheances_(ins, act).length + ' case(s) de paiement créée(s) pour ' + ins.id + ' (' + nomComplet_(adh) + ' — ' + act.nom + ')');
     return { id: ins.id, message: nomComplet_(adh) + ' inscrit(e) à « ' + act.nom + ' » (' + ins.id + ') : ' +
       (cases.length ? cases.length + ' case(s) de paiement créée(s).' : 'activité gratuite, aucun paiement.') };
-  });
-  return reponse_(res.message, res.id);
 }
 
 /** Désinscrire d'une activité : les échéances non payées sont supprimées, les échéances payées restent (à rembourser). */
@@ -713,6 +1009,33 @@ function payerEcheance(echeanceId, datePaiement, modePaiement) {
   var res = avecVerrou_(function () {
     var ss = classeur_();
     var ctx = contexte_(ss);
+    return payerUne_(ss, ctx, echeanceId, datePaiement, modePaiement);
+  });
+  return reponse_(res.message, res.id);
+}
+
+/**
+ * Lot 9 (réunion du 24/11) : cocher PLUSIEURS échéances d'un inscrit et les enregistrer en une fois
+ * (même date, même mode). Une recette automatique par échéance, comme pour une échéance seule.
+ */
+function payerEcheances(echeanceIds, datePaiement, modePaiement) {
+  var ids = (echeanceIds || []).filter(function (x, i, t) { return x && t.indexOf(x) === i; });
+  if (!ids.length) throw new Error('Cochez au moins une échéance.');
+  var res = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    var recettes = [], total = 0;
+    ids.forEach(function (id) {
+      var r = payerUne_(ss, ctx, id, datePaiement, modePaiement);
+      recettes.push(r.id); total += r.montant;
+    });
+    return { id: recettes[0], message: ids.length + ' échéance(s) payée(s) en une fois (' + Math.round(total * 100) / 100 + ' €) : recette(s) ' + recettes.join(', ') + ' créée(s) automatiquement.' };
+  });
+  return reponse_(res.message, res.id);
+}
+
+/** Paiement d'une échéance (sous verrou) : recette automatique, échéance cochée. */
+function payerUne_(ss, ctx, echeanceId, datePaiement, modePaiement) {
     var c = contexteEcheance_(ss, ctx, echeanceId);
     if (c.e.paye || c.e.recetteId) throw new Error('Cette échéance est déjà payée (recette ' + (c.e.recetteId || '—') + ') : aucune double saisie.');
     var date = texteVersIso_(datePaiement || '') || aujourdhuiIso_(ctx);
@@ -726,9 +1049,7 @@ function payerEcheance(echeanceId, datePaiement, modePaiement) {
     }, 'Paiement ' + c.e.id, 'Automatisation');
     c.e.paye = true; c.e.datePaiement = date; c.e.recetteId = rec.id;
     ecrireEnregistrement_(ss, ctx, 'Echeances', c.e, 'Payé', 'Modification');
-    return { id: rec.id, message: 'Recette ' + rec.id + ' créée automatiquement : ' + c.e.montant + ' € (' + c.libelle + ').' };
-  });
-  return reponse_(res.message, res.id);
+    return { id: rec.id, montant: Number(c.e.montant), message: 'Recette ' + rec.id + ' créée automatiquement : ' + c.e.montant + ' € (' + c.libelle + ').' };
 }
 
 /** Décocher « Payé » : la recette générée est supprimée (impossible si l'échéance a été remboursée). */
@@ -933,6 +1254,29 @@ function dossierFiches_() {
   return d;
 }
 
+/** Nombre minimal de lignes de la fiche d'inscription (réunion du 24/11 : 25 à 30 inscrits). */
+var LIGNES_FICHE_MIN = 30;
+var LIGNES_ATTENTE = 5;
+
+/**
+ * Date(s) limite(s) de paiement affichées sur la fiche : dates de la fiche activité,
+ * sinon la veille de l'activité (paiement unique ou dernière échéance).
+ */
+function datesLimitesPaiement_(act) {
+  var n = Math.max(1, Number(act.nbEcheances) || 1);
+  var choisies = datesEcheancesActivite_(act);
+  var veille = act.dateDebut ? ajouterJours_(act.dateDebut, -1) : '';
+  var dates = [];
+  for (var k = 0; k < n; k++) dates.push(choisies[k] || (k === n - 1 ? veille : ''));
+  return dates;
+}
+
+/**
+ * Fiche d'inscription de l'organisateur (Google Doc + PDF, A4 portrait), rangée dans le dossier de l'activité.
+ * Réunion du 24/11/2026 : une ligne par personne (nom, prénom), ni téléphone ni e-mail, case(s) « Payé »,
+ * colonne libre « Observation », au moins 30 lignes, quelques lignes « Liste d'attente » ;
+ * le descriptif seul (jamais les notes internes). Envoyée par mail à l'organisateur si la case est cochée.
+ */
 function genererFicheInscription(activiteId) {
   var res = avecVerrou_(function () {
     var ss = classeur_();
@@ -946,45 +1290,56 @@ function genererFicheInscription(activiteId) {
     var n = Math.max(1, Number(act.nbEcheances) || 1);
     var org = act.organisateur ? adherents[act.organisateur] : null;
     var nom = 'Fiche_inscription_' + act.id + '_' + act.nom.replace(/[\\\/:*?"<>|]+/g, ' ').trim();
+    var limites = datesLimitesPaiement_(act);
 
     var doc = DocumentApp.create(nom);
     var body = doc.getBody();
-    body.setPageWidth(842).setPageHeight(595);   // A4 paysage : le tableau des paiements est large
-    body.setMarginTop(36).setMarginBottom(36).setMarginLeft(36).setMarginRight(36);
+    body.setPageWidth(595).setPageHeight(842);   // A4 portrait (réunion du 24/11)
+    body.setMarginTop(34).setMarginBottom(34).setMarginLeft(40).setMarginRight(40);
     try {
       var uri = include('Logo');   // sans la marque de fin du fichier
       var blob = Utilities.newBlob(Utilities.base64Decode(uri.split(',')[1]), 'image/png', 'logo.png');
-      body.appendImage(blob).setWidth(70).setHeight(70);
+      body.appendImage(blob).setWidth(56).setHeight(56);
     } catch (e) { /* le logo est facultatif */ }
     body.appendParagraph(act.nom).setHeading(DocumentApp.ParagraphHeading.HEADING1);
     var prix = Number(act.prixParPersonne || 0), part = Number(act.participationEuro || 0);
+    var texteLimites = n > 1
+      ? limites.map(function (d, k) { return 'échéance ' + (k + 1) + ' : ' + (d ? isoVersFr_(d) : 'selon la date d\'inscription'); }).join(' · ')
+      : (limites[0] ? 'avant le ' + isoVersFr_(limites[0]) : '—');
     var infos = [
-      ['Descriptif', act.descriptif || '—'],
+      ['Descriptif', String(act.descriptif || '—').trim() || '—'],
       ['Date(s)', isoVersFr_(act.dateDebut) + (act.dateFin ? ' au ' + isoVersFr_(act.dateFin) : '')],
       ['Lieu', act.lieu || '—'],
       ['Organisateur', org ? nomComplet_(org) + (org.mobile || org.telFixe ? ' — ' + telLisible_(org.mobile || org.telFixe) : '') : '—'],
-      ['Nombre maximum de participants', String(act.maxParticipants || '—')],
+      ['Nombre de places', String(act.maxParticipants || '—')],
       ['Budget prévu global', act.budgetPrevu === '' ? '—' : act.budgetPrevu + ' €'],
       ['Coût pour l\'adhérent', prix ? prix + ' €' + (n > 1 ? ' (en ' + n + ' fois)' : '') : 'gratuit'],
-      ['Participation de l\'association par personne', part + ' €']
+      ['Participation de l\'association par personne', part + ' €'],
+      ['Date limite de paiement', prix ? texteLimites : '—']
     ];
     var tInfos = body.appendTable(infos);
     tInfos.setBorderWidth(0);
-    for (var r = 0; r < infos.length; r++) tInfos.getRow(r).getCell(0).editAsText().setBold(true);
+    for (var r = 0; r < infos.length; r++) {
+      tInfos.getRow(r).getCell(0).setWidth(170).editAsText().setBold(true).setFontSize(10);
+      tInfos.getRow(r).getCell(1).editAsText().setFontSize(10);
+    }
     body.appendParagraph('');
 
-    var entetes = ['N°', 'Nom', 'Prénom', 'E-mail', 'Téléphone'];
-    for (var k = 1; k <= n; k++) entetes.push(n > 1 ? 'Payé ' + k : 'Payé', n > 1 ? 'Date ' + k : 'Date de paiement');
+    // une ligne par personne : un couple occupe deux lignes
+    var entetes = ['N°', 'Nom', 'Prénom'];
+    for (var k = 1; k <= n; k++) entetes.push(n > 1 ? 'Payé ' + k + (limites[k - 1] ? ' (' + isoVersFr_(limites[k - 1]).slice(0, 5) + ')' : '') : 'Payé');
+    entetes.push('Observation');
     var lignes = [entetes];
-    var nbLignes = Math.max(Number(act.maxParticipants) || 0, inscriptions.length);
+    var nbLignes = Math.max(LIGNES_FICHE_MIN, Number(act.maxParticipants) || 0, inscriptions.length);
     for (var i = 0; i < nbLignes; i++) {
       var ins = inscriptions[i];
       var a = ins ? adherents[ins.adherentId] || {} : null;
-      var l = [String(i + 1), a ? a.nom : '', a ? a.prenom : '', a ? a.email || '' : '', a ? telLisible_(a.mobile || a.telFixe || '') : ''];
+      var l = [String(i + 1), a ? a.nom : '', a ? a.prenom : ''];
       for (var j = 1; j <= n; j++) {
         var e = ins ? echeances.filter(function (x) { return x.inscriptionId === ins.id && Number(x.numero) === j; })[0] : null;
-        l.push(e && e.paye ? '☑' : '☐', e && e.paye ? isoVersFr_(e.datePaiement) : '');
+        l.push(e && e.paye ? '☑' : '☐');
       }
+      l.push('');
       lignes.push(l);
     }
     var t = body.appendTable(lignes);
@@ -992,20 +1347,47 @@ function genererFicheInscription(activiteId) {
     for (var c = 0; c < entetes.length; c++) {
       entete.getCell(c).setBackgroundColor('#1A5276').editAsText().setBold(true).setForegroundColor('#FFFFFF');
     }
+    t.editAsText().setFontSize(10);
+    body.appendParagraph('Liste d\'attente').setHeading(DocumentApp.ParagraphHeading.HEADING2);
+    var attente = [['N°', 'Nom', 'Prénom', 'Observation']];
+    for (var w = 1; w <= LIGNES_ATTENTE; w++) attente.push([String(w), '', '', '']);
+    var tA = body.appendTable(attente);
+    for (var c2 = 0; c2 < 4; c2++) tA.getRow(0).getCell(c2).setBackgroundColor('#F39C12').editAsText().setBold(true).setForegroundColor('#FFFFFF');
+    tA.editAsText().setFontSize(10);
     body.appendParagraph('Fiche générée le ' + isoVersFr_(aujourdhuiIso_(ctx)) + ' — ' + inscriptions.length + ' inscrit(s) à cette date. ☑ = payé.')
       .editAsText().setItalic(true).setFontSize(9);
     var idDoc = doc.getId(), urlDoc = doc.getUrl();   // lus avant la fermeture du document
     doc.saveAndClose();
 
-    var dossier = dossierFiches_();
+    var dossier = null;
+    try { dossier = dossierActivite_(ss, ctx, act, true); } catch (e) { dossier = null; }
+    if (!dossier) dossier = dossierFiches_();
     var fichier = DriveApp.getFileById(idDoc);
     fichier.moveTo(dossier);
     var pdf = dossier.createFile(fichier.getAs(MimeType.PDF)).setName(nom + '.pdf');
     journaliser_(ss, 'Automatisation', 'Activites', act.id, 'Fiche d\'inscription générée (' + inscriptions.length + ' inscrit(s), ' + nbLignes + ' ligne(s))');
-    return { id: act.id, urlDoc: urlDoc, urlPdf: pdf.getUrl(),
-             message: 'Fiche d\'inscription « ' + act.nom + ' » générée dans Outil_Brunants/Fiches_inscription (Google Doc + PDF).' };
+    var message = 'Fiche d\'inscription « ' + act.nom + ' » générée (Google Doc + PDF, format portrait) dans le dossier de l\'activité : ' +
+      (dossier.getName() === NOM_DOSSIER_FICHES ? 'Outil_Brunants/' + NOM_DOSSIER_FICHES : 'Outil_Brunants/' + NOM_DOSSIER_ACTIVITES + '/' + dossier.getName()) + '.';
+    // envoi à l'organisateur (case « Envoyer la fiche d'inscription à l'organisateur »)
+    if (act.envoyerOrganisateur) {
+      try {
+        if (!org) throw new Error('aucun organisateur n\'est indiqué');
+        if (!org.email) throw new Error(nomComplet_(org) + ' n\'a pas d\'adresse e-mail');
+        var corps = '<div style="font-family:Calibri,Arial;font-size:15px;color:#1C2833">Bonjour ' + echapperHtml_(org.prenom || '') + ',<br><br>' +
+          'Vous trouverez ci-joint la fiche d\'inscription de <strong>' + echapperHtml_(act.nom) + '</strong> (' + isoVersFr_(act.dateDebut) + '), ' +
+          inscriptions.length + ' inscrit(s) à ce jour.<br><br>Le bureau des Brunants</div>';
+        var r2 = envoyerMail_([org.email], 'Fiche d\'inscription : ' + act.nom, corps, ss, [pdf.getBlob()], { direct: true });
+        message += '\nFiche envoyée à l\'organisateur (' + nomComplet_(org) + ') : ' + r2.message;
+        journaliser_(ss, 'E-mail', 'Activites', act.id, 'Fiche d\'inscription envoyée à l\'organisateur ' + nomComplet_(org));
+      } catch (e) {
+        message += '\nFiche NON envoyée à l\'organisateur : ' + e.message + '.';
+      }
+    } else {
+      message += '\nCase « Envoyer à l\'organisateur » non cochée : la fiche n\'a pas été envoyée.';
+    }
+    return { id: act.id, urlDoc: urlDoc, urlPdf: pdf.getUrl(), urlDossier: dossier.getUrl ? dossier.getUrl() : '', message: message };
   });
-  return reponse_(res.message, res.id, { urlDoc: res.urlDoc, urlPdf: res.urlPdf });
+  return reponse_(res.message, res.id, { urlDoc: res.urlDoc, urlPdf: res.urlPdf, urlDossier: res.urlDossier });
 }
 
 /* =====================================================================
@@ -1024,8 +1406,10 @@ function reinitialiserDonnees() {
     if (!ctx.params.MODE_ENTRAINEMENT) throw new Error('La réinitialisation n\'est possible qu\'en mode entraînement (Administration > Paramètres).');
     var sauvegarde = effectuerSauvegarde_('Avant réinitialisation');
     var reels = adherentsReels_(ss, ctx);
+    var presReels = prestatairesReels_(ss, ctx);
     TABLES_DONNEES.forEach(function (t) {
       if (reels && t === 'Adherents') return;   // les vrais adhérents (et leurs fiches complétées) ne sont jamais effacés
+      if (presReels && t === 'Prestataires') return;   // lot 9 : les vrais prestataires non plus
       var f = ss.getSheetByName(t);
       if (f && f.getLastRow() > 1) f.getRange(2, 1, f.getLastRow() - 1, Math.max(f.getLastColumn(), 1)).clearContent();
     });
@@ -1033,7 +1417,8 @@ function reinitialiserDonnees() {
     chargerDonneesDeDepart_(ss, ctx, rapport);
     journaliser_(ss, 'Réinitialisation', 'Classeur', '', 'Données d\'entraînement rechargées (' + rapport.length + ' opération(s)) — sauvegarde préalable « ' + sauvegarde.nom + ' »');
     return { message: 'Données d\'entraînement réinitialisées. Une sauvegarde a été faite juste avant (« ' + sauvegarde.nom + ' »).' +
-      (reels ? '\nVos ' + reels.nb + ' adhérents réels ont été conservés tels quels.' : '') };
+      (reels ? '\nVos ' + reels.nb + ' adhérents réels ont été conservés tels quels.' : '') +
+      (presReels ? '\nVos ' + presReels.nb + ' prestataires réels ont été conservés tels quels.' : '') };
   });
   return reponse_(res.message);
 }
@@ -1046,4 +1431,4 @@ function telLisible_(t) {
   if (/^\+33\d{9}$/.test(c)) return '+33 ' + c.slice(3, 4) + ' ' + c.slice(4).replace(/(\d{2})(?=\d)/g, '$1 ');
   return brut;
 }
-var EMPREINTE_AUTOMATISATIONS_GS = '694632f8';   // Fin du fichier Automatisations.gs : rien après cette ligne.
+var EMPREINTE_AUTOMATISATIONS_GS = 'fe99a77c';   // Fin du fichier Automatisations.gs : rien après cette ligne.

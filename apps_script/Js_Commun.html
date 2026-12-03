@@ -172,8 +172,27 @@ var ANNEE = {
   finAdhesion: function (a) { return a.dateFin || (a.deces ? a.dateDeces : '') || ''; },
   /** Recette / dépense : année de la date de paiement ou d'encaissement. */
   mouvement: function (m, N) { return anneeDe(m.date) === N; },
-  /** Activité : année de sa date de début. */
-  activite: function (act, N) { return anneeDe(act.dateDebut) === N; },
+  /**
+   * Activité : année de sa date de début. Lot 9 (réunion du 24/11) : une activité REPORTÉE reste aussi
+   * dans les années où elle a des recettes ou dépenses (en général son année de création), avec ses indicateurs.
+   */
+  activite: function (act, N) {
+    if (anneeDe(act.dateDebut) === N) return true;
+    return !!act.dateInitiale && ANNEE.anneesPaiements(act.id).indexOf(N) >= 0;
+  },
+  /** Années des recettes et dépenses liées à une activité. */
+  anneesPaiements: function (id) {
+    return memo('anneesPaiementsActivites', function () {
+      var m = {};
+      T('Recettes').concat(T('Depenses')).forEach(function (x) {
+        if (!x.activiteId || !x.date) return;
+        var l = m[x.activiteId] = m[x.activiteId] || [];
+        var y = anneeDe(x.date);
+        if (l.indexOf(y) < 0) l.push(y);
+      });
+      return m;
+    })[id] || [];
+  },
   /** Inscription : rattachée à l'année de son activité. */
   inscription: function (ins, N) { var act = parId('Activites', ins.activiteId); return !!act && ANNEE.activite(act, N); },
   /** Échéance : rattachée à l'année de l'activité de son inscription. */
@@ -212,11 +231,31 @@ function majTitresAnnee() {
 /* ---------------------------------------------------------------------
    Échanges avec le serveur
    ------------------------------------------------------------------- */
+/**
+ * Lot 9 (réunion du 24/11) : pendant un enregistrement (10 à 15 secondes parfois), un sablier,
+ * une barre qui avance et le temps écoulé ; l'écran est couvert, aucun double clic n'est possible.
+ */
+var ATTENTE = { debut: 0, minuteur: null, nb: 0 };
 function afficherChargement(texte) {
   document.getElementById('chargement-texte').textContent = texte || 'Chargement…';
   document.getElementById('chargement').classList.remove('hidden');
+  ATTENTE.nb++;
+  if (ATTENTE.nb > 1) return;
+  ATTENTE.debut = Date.now();
+  var chrono = document.getElementById('chargement-chrono');
+  if (chrono) chrono.textContent = '';
+  clearInterval(ATTENTE.minuteur);
+  ATTENTE.minuteur = setInterval(function () {
+    var s = Math.round((Date.now() - ATTENTE.debut) / 1000);
+    if (chrono) chrono.textContent = s >= 2 ? '⏳ ' + s + ' s — merci de patienter, ne cliquez pas une deuxième fois' : '';
+  }, 500);
 }
-function masquerChargement() { document.getElementById('chargement').classList.add('hidden'); }
+function masquerChargement() {
+  ATTENTE.nb = Math.max(0, ATTENTE.nb - 1);
+  if (ATTENTE.nb) return;
+  clearInterval(ATTENTE.minuteur);
+  document.getElementById('chargement').classList.add('hidden');
+}
 
 /** Nettoie un message d'erreur Apps Script (« Exception: », « Error: »). */
 function messageErreur(err) {
@@ -230,6 +269,10 @@ function messageErreur(err) {
  */
 function appelServeur(fonction, args, options) {
   options = options || {};
+  // double clic : un enregistrement est déjà en cours → on ne relance pas la même action
+  if (!options.silencieux && ATTENTE.nb > 0 && fonction !== 'chargerTout') {
+    return Promise.reject(new Error('Un enregistrement est déjà en cours.'));
+  }
   if (!options.silencieux) afficherChargement(options.attente || 'Enregistrement en cours…');
   return new Promise(function (resoudre, rejeter) {
     var run = google.script.run
@@ -354,7 +397,11 @@ function notifier(message, type) {
   n.querySelector('button').onclick = function () { n.remove(); };
   zone.appendChild(n);
   while (zone.children.length > 3) zone.removeChild(zone.firstChild);   // 3 messages au plus à l'écran
-  setTimeout(function () { n.remove(); }, type === 'erreur' ? 12000 : 6000);
+  // lot 9 (réunion du 24/11) : les avertissements restent plus longtemps ; le survol de la souris les retient
+  var duree = type === 'erreur' ? 45000 : (type === 'info' ? 25000 : 10000);
+  var minuteur = setTimeout(function () { n.remove(); }, duree);
+  n.addEventListener('mouseenter', function () { clearTimeout(minuteur); });
+  n.addEventListener('mouseleave', function () { minuteur = setTimeout(function () { n.remove(); }, 8000); });
 }
 
 /**
@@ -1239,4 +1286,4 @@ function sauvegarderMaintenant() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
 else setTimeout(demarrer, 0);
 </script>
-<!-- Fin du fichier Js_Commun.html · empreinte 831ddbb0 -->
+<!-- Fin du fichier Js_Commun.html · empreinte 2aa9fd8a -->

@@ -39,6 +39,14 @@ Mise à jour : 14/11/2026
 - Avant tout ajout, vérifier qu'aucun fichier confidentiel n'est pris : `git status` ; en cas de doute, ne pas forcer (`git add -f`).
 - Les vraies données des adhérents ne vont **jamais** dans Git : elles restent sur le Drive des Brunants.
 
+## Procédure : importer les vrais prestataires (lot 9, DEC-101)
+
+1. Après l'installation du lot 9 : **9. Administration → 📥 Assistant d'import**, table **Prestataires**.
+2. Fichier `Coordonnées Prestataires.xlsx` (PC de Jeff) : l'onglet et la **ligne des en-têtes (3)** sont trouvés tout seuls ; les colonnes Prestataires, Objet/et Identifiant, Adresse, Ville, CP, Contact, Tél., Portable et Mail sont reconnues.
+3. **Contrôler** : 18 lignes valides attendues (contrôle fait par Claude le 03/12 avec le vrai fichier, en local, sans le copier dans le dépôt).
+4. Mode **Remplacer** (double confirmation, sauvegarde automatique avant). Les dépenses d'entraînement suivent les vrais prestataires du même domaine.
+5. Le fichier change ? Refaire l'import en mode Remplacer, ou corriger directement dans la rubrique Prestataires.
+
 ## Leçons de méthode
 
 - Toujours **sauvegarder avant** une mise à jour ou un import.
@@ -48,4 +56,6 @@ Mise à jour : 14/11/2026
 - Le dossier de travail de Claude est effacé entre deux conversations : le dépôt GitHub fait référence (à défaut, joindre le dernier ZIP).
 - **Un copier-coller manuel de 14 à 21 fichiers doit toujours être contrôlé** (14/11) : un clic sur le nom d'un fichier dans Apps Script ne met pas forcément le curseur dans le code, et un presse-papiers peut contenir autre chose que ce qu'on croit. Le contrôle est outillé : « 🔎 Vérifier le collage » dans l'assistant, et contrôle automatique dans `setup` (DEC-100).
 - **Pour Claude** : chaque fichier de `apps_script/` doit finir par sa marque de fin. `outils/empreintes.py` les recalcule (et la liste des empreintes dans `Code.gs`) ; les générateurs (assistants, aperçu) l'appellent eux-mêmes. Avant un commit : `python3 outils/empreintes.py --verifier`. Ne jamais écrire de code après la marque de fin.
+- **Marque de fin et fichiers relus par d'autres outils** (03/12) : `Logo.html` finit par `<!-- Fin du fichier … -->`. Tout générateur qui lit `Logo.html` (aperçu, guide…) doit retirer cette ligne, sinon l'image `data:` est cassée (ERR_INVALID_URL). Corrigé dans `guide/outils/construire_guide.py`.
+- **Un bug signalé en réunion et non reproduit** (cases d'échéance après un report, 24/11) : ne pas le déclarer corrigé. On écrit les scénarios testés, on ajoute le test, et on le note « à revérifier sur le cas réel » (Q-78).
 - Si le contrôle bloquait à tort (calcul d'empreinte différent chez Google), issue de secours : Paramètres du projet → Propriétés du script → `CONTROLE_FICHIERS` = `desactive`, puis prévenir Claude.

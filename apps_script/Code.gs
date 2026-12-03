@@ -15,6 +15,7 @@ var NOM_DOSSIER = 'Outil_Brunants';
 var NOM_DOSSIER_SAUVEGARDES = 'Sauvegardes';
 var NOM_DOSSIER_FICHES = 'Fiches_inscription';
 var NOM_DOSSIER_PIECES = 'Pieces_jointes';   // lot 8 : fiches et plaquettes jointes aux annonces
+var NOM_DOSSIER_ACTIVITES = 'Activites';   // lot 9 : un dossier par activité (fiche d'inscription, plaquette…)
 var NB_LIGNES_PREPAREES = 1000;   // lignes formatées à l'avance dans chaque onglet
 
 /* =====================================================================
@@ -47,25 +48,25 @@ function doGet(e) {
  * ===================================================================== */
 // <empreintes> — tenu à jour par outils/empreintes.py : ne pas modifier à la main
 var EMPREINTES_FICHIERS_ = {
-  'Automatisations.gs': '694632f8',
-  'Donnees.gs': 'db23bc82',
-  'DonneesFictives.gs': 'c3e3860a',
-  'Import.gs': '15d439fb',
-  'Index.html': 'c92d7171',
+  'Automatisations.gs': 'fe99a77c',
+  'Donnees.gs': '129e17eb',
+  'DonneesFictives.gs': 'cfc5fbaf',
+  'Import.gs': 'af306b04',
+  'Index.html': '88bc2bb4',
   'Js_AG.html': '39c6980a',
-  'Js_Activites.html': 'e8548a7f',
-  'Js_Adherents.html': 'cfabdbbd',
-  'Js_Administration.html': '4d44a277',
+  'Js_Activites.html': '93507534',
+  'Js_Adherents.html': '8f0f3d2d',
+  'Js_Administration.html': 'ef485173',
   'Js_Budget.html': '979df631',
-  'Js_Calendrier.html': 'ee3e5d28',
-  'Js_Commun.html': '831ddbb0',
-  'Js_Import.html': 'ccb18825',
+  'Js_Calendrier.html': 'df1d12b7',
+  'Js_Commun.html': '2aa9fd8a',
+  'Js_Import.html': 'e70e02c9',
   'Js_NAS.html': 'c037944a',
-  'Js_Prestataires.html': 'e4b39933',
+  'Js_Prestataires.html': '42cd18f3',
   'Js_Procedures.html': 'fdff93f8',
   'Js_TableauDeBord.html': '73d52fb3',
   'Logo.html': '2cc2bba9',
-  'Styles.html': '73bb2370'
+  'Styles.html': '5ca08cf4'
 };
 // </empreintes>
 
@@ -267,6 +268,7 @@ function setup() {
   var ctx = contexte_(ss);
   chargerDonneesDeDepart_(ss, ctx, rapport);
   marquerAnnoncesAnterieures_(ss, ctx, props, rapport);
+  miseAJourLot9_(ss, ctx, props, rapport);
   // lot 6b : un classeur qui a encore les anciennes catégories provisoires doit être réinitialisé
   var catsActuelles = lireTable_(ss, 'Categories', [], ctx);
   completerCategoriesBureau_(ss, ctx, catsActuelles, rapport);
@@ -612,6 +614,24 @@ function ecrireLignesDeDepart_(ss, ctx, table, objets) {
 /** Charge le jeu de départ dans les onglets encore vides (voir DonneesFictives.gs). */
 function chargerDonneesDeDepart_(ss, ctx, rapport) {
   var jeu = jeuDeDepart_();
+  // lot 9 : vrais prestataires dans l'outil → on ne recharge pas les prestataires fictifs ;
+  // les dépenses et locations d'entraînement sont rattachées aux vrais prestataires du même domaine.
+  var presReels = prestatairesReels_(ss, ctx);
+  if (presReels) {
+    var corresp = correspondancePrestataires_(jeu.Prestataires, presReels.liste);
+    var nomsFictifs = {}, nomsReels = {};
+    jeu.Prestataires.forEach(function (x) { nomsFictifs[x.id] = x.raisonSociale; });
+    presReels.liste.forEach(function (x) { nomsReels[x.id] = x.raisonSociale; });
+    (jeu.Depenses || []).forEach(function (d) {
+      var nv = corresp[d.prestataireId];
+      if (!nv) return;
+      if (nomsFictifs[d.prestataireId] && nomsReels[nv]) d.libelle = String(d.libelle || '').split(nomsFictifs[d.prestataireId]).join(nomsReels[nv]);
+      d.prestataireId = nv;
+    });
+    (jeu.MobilHome || []).forEach(function (m) { if (corresp[m.campingId]) m.campingId = corresp[m.campingId]; });
+    delete jeu.Prestataires;
+    rapport.push('Prestataires réels conservés (' + presReels.nb + ') : les dépenses d\'entraînement leur sont rattachées selon leur activité.');
+  }
   if (adherentsReels_(ss, ctx)) {
     // Vrais adhérents dans l'outil (lot 6c) : aucune donnée fictive ne doit s'accrocher à eux.
     // On ne charge ni adhérents, ni inscriptions, ni échéances, ni locations de mobil-home fictifs,
@@ -659,6 +679,91 @@ function adherentsReels_(ss, ctx) {
   var info = {};
   try { info = JSON.parse(p); } catch (e) { info = { date: p }; }
   return { date: info.date || '', nb: adh.length };
+}
+
+/**
+ * Lot 9 : vrais prestataires dans l'outil ? Oui si un import « Ajouter » ou « Remplacer » des prestataires
+ * a été fait (propriété PRESTATAIRES_REELS) ET que l'onglet contient des prestataires qui ne sont pas
+ * ceux du jeu d'entraînement. Renvoie { date, nb, liste } ou null.
+ */
+function prestatairesReels_(ss, ctx) {
+  var p = PropertiesService.getScriptProperties().getProperty('PRESTATAIRES_REELS');
+  if (!p) return null;
+  var fictifs = {};
+  prestatairesFictifs_().forEach(function (f) { fictifs[f.raisonSociale] = true; });
+  var reels = lireTable_(ss, 'Prestataires', [], ctx).filter(function (x) { return x.id !== ID_PRESTATAIRE_AUTRE && !fictifs[x.raisonSociale]; });
+  if (!reels.length) return null;
+  var info = {};
+  try { info = JSON.parse(p); } catch (e) { info = { date: p }; }
+  return { date: info.date || '', nb: reels.length, liste: reels };
+}
+
+/**
+ * Correspondance « ancien prestataire → nouveau prestataire du même domaine » (Transport, Restauration…),
+ * pour garder des dépenses d'entraînement cohérentes quand les vrais prestataires remplacent les fictifs.
+ * Les anciens d'un même domaine sont répartis à tour de rôle ; sans équivalent : « Autre ».
+ */
+function correspondancePrestataires_(anciens, nouveaux) {
+  var parDomaine = {}, rang = {}, corresp = {};
+  nouveaux.forEach(function (n) { if (n.id !== ID_PRESTATAIRE_AUTRE) (parDomaine[n.activite || 'Autre'] = parDomaine[n.activite || 'Autre'] || []).push(n.id); });
+  anciens.forEach(function (a) {
+    if (a.id === ID_PRESTATAIRE_AUTRE) return;
+    var dom = a.activite || 'Autre', liste = parDomaine[dom];
+    if (!liste || !liste.length) { corresp[a.id] = ID_PRESTATAIRE_AUTRE; return; }
+    rang[dom] = rang[dom] || 0;
+    corresp[a.id] = liste[rang[dom]++ % liste.length];
+  });
+  return corresp;
+}
+
+/**
+ * Lot 9 (réunion du 24/11/2026), une seule fois par classeur :
+ *  - « Recevoir toutes les communications par mail » coché pour les titulaires et sympathisants qui ont une adresse e-mail
+ *    (choix de Jeff le 03/12), avec une sauvegarde juste avant ;
+ *  - les activités déjà proches ne déclenchent pas de « point des paiements » surprise à l'installation.
+ */
+function miseAJourLot9_(ss, ctx, props, rapport) {
+  if (props.getProperty('LOT9_MIGRE')) return;
+  var f = ss.getSheetByName('Adherents');
+  var v = f.getDataRange().getValues();
+  var carte = carteColonnes_(v[0], SCHEMA.Adherents);
+  var aCocher = 0;
+  if (carte.toutParMail >= 0 && carte.email >= 0) {
+    for (var i = 1; i < v.length; i++) {
+      if (!String(v[i][carte.id] || '').trim() || !String(v[i][carte.email] || '').trim()) continue;
+      if (VRAIS_.indexOf(sansAccents_(v[i][carte.toutParMail]).toLowerCase()) < 0) aCocher++;
+    }
+  }
+  if (aCocher) {
+    var sauvegarde = null;
+    try { sauvegarde = effectuerSauvegarde_('Avant mise à jour lot 9'); } catch (e) { /* la mise à jour se fait quand même */ }
+    var col = f.getRange(2, carte.toutParMail + 1, v.length - 1, 1).getValues();
+    for (var j = 1; j < v.length; j++) {
+      if (String(v[j][carte.id] || '').trim() && String(v[j][carte.email] || '').trim()) col[j - 1][0] = 'Oui';
+    }
+    f.getRange(2, carte.toutParMail + 1, v.length - 1, 1).setValues(col);
+    journaliser_(ss, 'Mise à jour', 'Adherents', '', '« Recevoir toutes les communications par mail » coché pour ' + aCocher + ' adhérent(s) ayant une adresse e-mail (lot 9)' +
+      (sauvegarde ? ' — sauvegarde préalable « ' + sauvegarde.nom + ' »' : ''));
+    rapport.push('Adhérents : « Recevoir toutes les communications par mail » coché pour ' + aCocher + ' fiche(s) avec une adresse e-mail' + (sauvegarde ? ' (sauvegarde faite juste avant).' : '.'));
+  }
+  // point des paiements : pas d'envoi automatique pour les activités déjà dans la fenêtre des N jours
+  var jours = Number(ctx.params.JOURS_POINT_PAIEMENTS) || 10;
+  var limite = Utilities.formatDate(new Date(Date.now() + jours * 86400000), ctx.tz, 'yyyy-MM-dd');
+  var fa = ss.getSheetByName('Activites');
+  var va = fa.getDataRange().getValues();
+  var ca = carteColonnes_(va[0], SCHEMA.Activites);
+  var n = 0;
+  if (ca.pointPaiementsEnvoye >= 0 && ca.dateDebut >= 0) {
+    for (var k = 1; k < va.length; k++) {
+      if (!String(va[k][ca.id] || '').trim() || !estVide_(va[k][ca.pointPaiementsEnvoye])) continue;
+      var d = va[k][ca.dateDebut];
+      var iso = Object.prototype.toString.call(d) === '[object Date]' ? Utilities.formatDate(d, ctx.tz, 'yyyy-MM-dd') : texteVersIso_(String(d || ''));
+      if (iso && iso <= limite) { va[k][ca.pointPaiementsEnvoye] = 'Sans objet (avant le lot 9)'; n++; }
+    }
+    if (n) fa.getRange(1, 1, va.length, va[0].length).setValues(va);
+  }
+  props.setProperty('LOT9_MIGRE', new Date().toISOString());
+  if (n) rapport.push('Activités : ' + n + ' activité(s) proche(s) ou passée(s) sans « point des paiements » automatique (installation du lot 9).');
 }
 
 /**
@@ -712,4 +817,4 @@ function assurerPrestataireAutre_(ss, ctx, rapport) {
   }]);
   rapport.push('Prestataires : entrée permanente « Autre » (' + ID_PRESTATAIRE_AUTRE + ') ajoutée.');
 }
-var EMPREINTE_CODE_GS = '04b7b99e';   // Fin du fichier Code.gs : rien après cette ligne.
+var EMPREINTE_CODE_GS = '94087f74';   // Fin du fichier Code.gs : rien après cette ligne.

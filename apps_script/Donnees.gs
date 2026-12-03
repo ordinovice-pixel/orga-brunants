@@ -19,7 +19,7 @@
  * =====================================================================
  */
 
-var VERSION_OUTIL = 'Lot 8 — annonces programmées, report d\'activité, effectif en temps réel (novembre 2026)';
+var VERSION_OUTIL = 'Lot 9 — réunion du 24/11 : fiche d\'inscription, inscriptions par liste, vrais prestataires (décembre 2026)';
 
 /* ---------------------------------------------------------------------
  * Listes de valeurs autorisées (listes déroulantes)
@@ -141,7 +141,12 @@ var SCHEMA = {
       c_('pieceJointe', 'Pièce jointe du mail (lien Drive)', 'texte'),
       c_('annonceEnvoyee', 'Annonce envoyée le', 'texte', { serveur: true }),
       c_('relanceEnvoyee', 'Relance envoyée le', 'texte', { serveur: true }),
-      c_('dateInitiale', 'Date initiale (avant report)', 'date', { serveur: true })
+      c_('dateInitiale', 'Date initiale (avant report)', 'date', { serveur: true }),
+      // lot 9 : réunion du 24/11/2026
+      c_('notesInternes', 'Notes internes du bureau (jamais envoyées)', 'texte'),
+      c_('envoyerOrganisateur', "Envoyer la fiche d'inscription à l'organisateur", 'oui_non', { defaut: true }),
+      c_('dossierDrive', "Dossier de l'activité (Drive)", 'texte', { serveur: true }),
+      c_('pointPaiementsEnvoye', "Point des paiements envoyé à l'organisateur le", 'texte', { serveur: true })
     ]
   },
 
@@ -251,11 +256,13 @@ var SCHEMA = {
       c_('id', 'ID', 'id'),
       c_('raisonSociale', 'Raison sociale', 'texte', { requis: true, lecture: true }),
       c_('activite', 'Activité', 'liste', { valeurs: LISTES.DOMAINE_PRE }),
+      c_('objet', 'Objet / identifiant', 'texte'),
       c_('adresse', 'Adresse', 'texte'),
       c_('codePostal', 'Code postal', 'cp'),
       c_('ville', 'Ville', 'texte'),
       c_('contact', 'Contact', 'texte'),
       c_('telephone', 'Téléphone', 'tel'),
+      c_('portable', 'Portable', 'tel'),
       c_('email', 'E-mail', 'email'),
       c_('siteWeb', 'Site web', 'texte'),
       c_('siret', 'SIRET', 'texte'),
@@ -309,7 +316,9 @@ var PARAMETRES_DEF = [
   { cle: 'COTISATION_DEFAUT', libelle: 'Cotisation par défaut (€)', type: 'montant', defaut: 15,
     description: "Montant proposé pour un nouvel adhérent (modifiable fiche par fiche pour un don supérieur)." },
   { cle: 'LIEN_AGENDA', libelle: 'Lien vers les agendas Google', type: 'texte', defaut: '',
-    description: "Adresse ouverte par le bouton « Ouvrir les agendas Google » de la rubrique Calendrier (compte Google des Brunants)." }
+    description: "Adresse ouverte par le bouton « Ouvrir les agendas Google » de la rubrique Calendrier (compte Google des Brunants)." },
+  { cle: 'JOURS_POINT_PAIEMENTS', libelle: "Point des paiements à l'organisateur : jours avant l'activité", type: 'nombre', defaut: 10,
+    description: "L'organisateur reçoit automatiquement la liste des payés et des impayés ce nombre de jours avant l'activité (si « Envoyer à l'organisateur » est coché). 0 = jamais d'envoi automatique." }
 ];
 
 var TITRES_PARAMETRES = ['Clé', 'Paramètre', 'Valeur', 'Description'];
@@ -664,6 +673,7 @@ function chargerTout() {
     aujourdhui: Utilities.formatDate(new Date(), ctx.tz, 'yyyy-MM-dd'),
     derniereSauvegarde: props.getProperty('DERNIERE_SAUVEGARDE') || '',
     adherentsReels: adherentsReels_(ss, ctx),
+    prestatairesReels: (function () { var r = prestatairesReels_(ss, ctx); return r ? { date: r.date, nb: r.nb } : null; })(),
     urlClasseur: ss.getUrl()
   };
 }
@@ -897,9 +907,39 @@ function ecrireEnregistrement_(ss, ctx, table, brut, origineJournal, actionJourn
 
   var report = avant ? reporterRenommageCategorie_(ss, ctx, avant, obj) : '';
   var verbe = creation ? (sch.feminin ? 'créée' : 'créé') : (sch.feminin ? 'modifiée' : 'modifié');
+  // lot 9 (suggestion du 24/11) : pour une activité, le journal garde le détail de ce qui a changé
+  var detail = '';
+  if (!creation && table === 'Activites') {
+    var precedent = (existants.Activites || []).filter(function (x) { return x.id === obj.id; })[0];
+    if (precedent) detail = changementsActivite_(precedent, obj);
+  }
   journaliser_(ss, actionJournal || (creation ? 'Création' : 'Modification'), table, obj.id,
-    (origineJournal ? origineJournal + ' — ' : '') + resumeEnregistrement_(table, obj));
+    (origineJournal ? origineJournal + ' — ' : '') + resumeEnregistrement_(table, obj) + detail);
   return { id: obj.id, creation: creation, obj: obj, message: sch.libelle + ' ' + obj.id + ' ' + verbe + '.' + report };
+}
+
+/**
+ * Lot 9 : liste lisible des champs modifiés d'une activité (« Lieu : « A » → « B » ; Statut : … »).
+ * Les champs tenus par l'outil (annonce envoyée, dossier…) ne sont pas listés.
+ */
+function changementsActivite_(avant, apres) {
+  var lisible = function (ch, v) {
+    if (v === '' || v === null || v === undefined) return 'vide';
+    if (ch.type === 'oui_non') return v ? 'oui' : 'non';
+    if (ch.type === 'date') return isoVersFr_(v);
+    var s = String(v).replace(/\s+/g, ' ');
+    return '« ' + (s.length > 40 ? s.slice(0, 40) + '…' : s) + ' »';
+  };
+  var morceaux = [];
+  SCHEMA.Activites.champs.forEach(function (ch) {
+    if (ch.serveur || ch.type === 'id' || ch.type === 'calcule' || /^participation/.test(ch.cle)) return;
+    var a = avant[ch.cle], b = apres[ch.cle];
+    var egal = ch.type === 'oui_non' ? !!a === !!b : String(a === undefined || a === null ? '' : a) === String(b === undefined || b === null ? '' : b);
+    if (egal) return;
+    var titre = ch.titre.replace(/\s*\(.*\)$/, '');
+    morceaux.push(ch.cle === 'descriptif' || ch.cle === 'notesInternes' ? titre + ' modifié' : titre + ' : ' + lisible(ch, a) + ' → ' + lisible(ch, b));
+  });
+  return morceaux.length ? ' · Changements : ' + morceaux.join(' ; ') : ' · Aucun changement';
 }
 
 /** Résumé lisible d'un enregistrement pour le journal. */
@@ -1444,4 +1484,4 @@ function sousCategoriePour_(categories, table, categorie, sous) {
     return c.categorie === categorie && normaliserEntete_(c.sousCategorie) === normaliserEntete_(sous) && types.indexOf(c.type) >= 0;
   }) ? sous : '';
 }
-var EMPREINTE_DONNEES_GS = 'db23bc82';   // Fin du fichier Donnees.gs : rien après cette ligne.
+var EMPREINTE_DONNEES_GS = '129e17eb';   // Fin du fichier Donnees.gs : rien après cette ligne.

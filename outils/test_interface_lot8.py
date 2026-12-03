@@ -74,7 +74,7 @@ with sync_playwright() as p:
     fond = page.evaluate("getComputedStyle(document.body).backgroundColor")
     panneau = page.evaluate("getComputedStyle(document.querySelector('.panel')).backgroundColor")
     verif(fond == 'rgb(236, 238, 239)' and panneau == 'rgb(247, 246, 242)', f'fond général {fond}, panneaux {panneau} (plus de blanc pur)')
-    verif('Lot 8' in page.inner_text('.sidebar'), 'version affichée : lot 8')
+    verif(any(x in page.inner_text('.sidebar') for x in ('Lot 8', 'Lot 9')), 'version affichée : lot 8 (ou suivant)')
 
     print('\n2. Fiche activité : libellés et annonce')
     aller('chantier-3')
@@ -151,7 +151,7 @@ with sync_playwright() as p:
     page.evaluate(f"SERVEUR.payerEcheance('{ech[0]['id']}', APP.d.aujourdhui, 'Chèque')")
     page.evaluate('chargerDonnees(false)'); fin()
     resume = page.inner_text('#act-fiche-resume')
-    verif('Recettes et dépenses par année de paiement' in resume and str(annee_avant) in resume, f'paiement de {annee_avant} pour une activité de {annee_avant + 1} : historique affiché pour information')
+    verif(('Recettes et dépenses par année de paiement' in resume or 'Budget de l\'activité par année' in resume) and str(annee_avant) in resume, f'paiement de {annee_avant} pour une activité de {annee_avant + 1} : historique affiché pour information')
     avant = {e['id']: e['datePrevue'] for e in ech}
     page.click('#act-reporter')
     verif('Reporter' in page.inner_text('.modale-titre') and page.input_value('.modale [data-champ="date"]') == f'{annee_avant + 2}-01-20', 'fenêtre de report : nouvelle date proposée un an plus tard')

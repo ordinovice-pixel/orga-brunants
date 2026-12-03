@@ -398,6 +398,25 @@ body {
   animation: tourner 0.8s linear infinite;
 }
 @keyframes tourner { to { transform: rotate(360deg); } }
+/* lot 9 : barre d'attente et temps écoulé */
+.chargement-barre { margin-top: 8px; height: 5px; width: 260px; max-width: 60vw; background: var(--light-blue); border-radius: 3px; overflow: hidden; }
+.chargement-barre span { display: block; height: 100%; width: 35%; background: var(--accent); border-radius: 3px; animation: barre 1.4s ease-in-out infinite; }
+@keyframes barre { 0% { transform: translateX(-100%); } 100% { transform: translateX(290%); } }
+.chargement-chrono { margin-top: 6px; font-size: 13px; font-weight: 400; color: var(--mid); min-height: 1em; }
+/* lot 9 : notes internes, inscription par liste, paiement de plusieurs échéances, aperçu du mail, historique */
+.notes-internes { background: #FFFBEA; }
+.notes-internes-resume { margin-top: 6px; padding: 6px 10px; background: #FFFBEA; border-left: 3px solid var(--accent); border-radius: 4px; font-size: 14px; }
+.ins-panier { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; }
+.panier-puce { display: inline-flex; align-items: center; gap: 4px; background: var(--light-blue); color: var(--primary); border-radius: 14px; padding: 3px 4px 3px 10px; font-size: 14px; font-weight: 600; }
+.panier-puce button { border: none; background: none; cursor: pointer; font-size: 16px; color: var(--primary); padding: 0 4px; }
+.liste-echeances-paiement { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; background: var(--light-bg); border-radius: 6px; }
+.apercu-mail { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+.apercu-entete { background: var(--light-bg); padding: 8px 12px; font-size: 13px; line-height: 1.6; border-bottom: 1px solid var(--border); }
+.apercu-corps { padding: 12px; font-family: Calibri, Arial, sans-serif; font-size: 15px; line-height: 1.5; max-height: 45vh; overflow: auto; }
+.apercu-pj { padding: 6px 12px; border-top: 1px dashed var(--border); font-size: 14px; }
+.historique-activite { margin: 4px 0 14px; }
+.historique-activite summary { cursor: pointer; color: var(--secondary); font-weight: 600; padding: 4px 0; }
+tr.ligne-total td { border-top: 2px solid var(--primary); }
 
 .notifications {
   position: fixed; right: 20px; bottom: 20px; z-index: 120;
@@ -624,4 +643,4 @@ tr.ligne-manquante td { background: #FDEDEC; }
 .historique-financier table { margin-top: 6px; max-width: 640px; }
 @media (max-width: 700px) { .pj-ligne { flex-wrap: wrap; } }
 </style>
-<!-- Fin du fichier Styles.html · empreinte 73bb2370 -->
+<!-- Fin du fichier Styles.html · empreinte 5ca08cf4 -->

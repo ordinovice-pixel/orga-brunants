@@ -37,7 +37,7 @@ const rapport = G('setup()');
 let d = appel('chargerTout');
 
 console.log('\n1. Installation');
-verif(/Lot 8/.test(d.version), 'version : ' + d.version);
+verif(/Lot (8|9)/.test(d.version), 'version : ' + d.version);
 verif(G('FauxGAS.declencheurs').some(t => t.fn === 'envoisProgrammes') && /quarts d'heure/.test(rapport), 'déclencheur des envois programmés installé (tous les quarts d\'heure)');
 const cats = d.tables.Categories.map(c => c.sousCategorie);
 verif(cats.includes('7.5 Intendance') && !cats.includes('7.5 Local et logistique') && cats.includes('7.8 Équipement du club'), 'catégories : 7.5 Intendance, 7.8 Équipement du club');
@@ -189,7 +189,7 @@ console.log('\n8. Mise à jour d\'un classeur du lot 6c');
   c6.FauxGAS.mails = [];
   const rap = vm.runInContext('setup()', c6);
   const ap = JSON.parse(JSON.stringify(c6.chargerTout()));
-  verif(ap.avertissements.length === 0 && /Lot 8/.test(ap.version), 'setup du lot 8 sur un classeur du lot 6c : aucun avertissement');
+  verif(ap.avertissements.length === 0 && /Lot (8|9)/.test(ap.version), 'setup du lot 8 sur un classeur du lot 6c : aucun avertissement');
   verif(nb75 > 0 && ap.tables.Depenses.filter(x => x.sousCategorie === '7.5 Intendance').length === nb75 && !ap.tables.Depenses.some(x => x.sousCategorie === '7.5 Local et logistique'),
     nb75 + ' dépense(s) passée(s) de « 7.5 Local et logistique » à « 7.5 Intendance »');
   verif(ap.tables.Categories.some(c => c.sousCategorie === '7.8 Équipement du club') && new Set(ap.tables.Categories.map(c => c.id)).size === ap.tables.Categories.length, '7.8 ajoutée, identifiants uniques');

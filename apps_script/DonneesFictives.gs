@@ -331,7 +331,7 @@ function adherentsFictifs_() {
     } else {
       a.anneeEntreeJMB = ''; a.dateSortieJMB = '';
     }
-    a.toutParMail = !!a.email && hj.oui(a.recoitMaillon ? 0.15 : 0.8);
+    a.toutParMail = !!a.email;   // lot 9 (réunion du 24/11) : coché dès qu'il y a une adresse e-mail
   });
 
   liste.forEach(function (a) { delete a._age; delete a.estPremierDuCouple; });
@@ -717,4 +717,4 @@ function echeancesFictives_(adherents, activites, inscriptions, recettes, depens
   });
   return lignes;
 }
-var EMPREINTE_DONNEESFICTIVES_GS = 'c3e3860a';   // Fin du fichier DonneesFictives.gs : rien après cette ligne.
+var EMPREINTE_DONNEESFICTIVES_GS = 'cfc5fbaf';   // Fin du fichier DonneesFictives.gs : rien après cette ligne.

@@ -466,7 +466,8 @@ footer.pied { text-align: center; color: var(--mid); font-size: 14px; padding: 2
     <h4>Messages et confirmations</h4>
     <div class="cote">
       <div>
-        <p>Après chaque action, un <strong>message</strong> apparaît en haut à droite pendant quelques secondes : <span style="color:var(--green)">vert</span> quand tout s'est bien passé, <span style="color:var(--secondary)">bleu</span> pour une information, <span style="color:var(--red)">rouge</span> pour une erreur (il reste plus longtemps). La croix × le ferme.</p>
+        <p>Après chaque action, un <strong>message</strong> apparaît en bas à droite : <span style="color:var(--green)">vert</span> quand tout s'est bien passé (10 secondes), <span style="color:var(--secondary)">bleu</span> pour un avertissement (25 secondes), <span style="color:var(--red)">rouge</span> pour une erreur (45 secondes). Tant que la souris est dessus, il reste affiché. La croix × le ferme.</p>
+        <p>Pendant un enregistrement (parfois 10 à 15 secondes), l'écran est voilé avec une <strong>roue, une barre qui avance et le temps écoulé</strong> : « ⏳ 8 s — merci de patienter ». Inutile de cliquer une deuxième fois : un second clic est ignoré.</p>
         <p>Avant une action importante (suppression, remboursement…), une <strong>fenêtre de confirmation</strong> s'ouvre. <span class="bouton">Annuler</span> ou la touche <kbd>Échap</kbd> ne font rien. Les actions les plus lourdes demandent une seconde confirmation.</p>
       </div>
       <figure class="capture"><img src="captures/commun-confirmation.webp" alt="Fenêtre de confirmation de suppression"><figcaption>Fenêtre de confirmation.</figcaption></figure>

@@ -24,6 +24,8 @@ SORTIE = pathlib.Path(sys.argv[3])
 SORTIE.mkdir(parents=True, exist_ok=True)
 CJ = (NPM / 'cj/package/dist/chart.umd.js').read_text()
 DL = (NPM / 'dl/package/dist/chartjs-plugin-datalabels.min.js').read_text()
+XL_CHEMIN = NPM / 'xl/package/dist/xlsx.full.min.js'   # lot 9 : SheetJS (npm pack xlsx@0.18.5) pour la capture de l'import
+XL = XL_CHEMIN.read_text() if XL_CHEMIN.exists() else ''
 ECHELLE = 1.25
 QUALITE = 74
 
@@ -65,7 +67,25 @@ ANNOTER_JS = r"""
 
 
 def route(r):
-    r.fulfill(status=200, content_type='application/javascript', body=CJ if 'Chart.js' in r.request.url else DL)
+    u = r.request.url
+    r.fulfill(status=200, content_type='application/javascript', body=XL if 'xlsx' in u else (CJ if 'Chart.js' in u else DL))
+
+
+def fichier_prestataires():
+    """Même présentation que le fichier « Coordonnées Prestataires » du bureau, avec des entreprises inventées (DEC-062)."""
+    import datetime
+    import openpyxl
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append([None] * 7 + ['Mise à jour le : ', datetime.datetime(2026, 10, 26)])
+    ws.append(['COORDONNEES DES PRESTATAIRES BRUNANTS '])
+    ws.append(['Prestataires', 'Objet/et Identifiant', 'Adresse', 'Ville', 'CP', 'Contact', 'Tél.', 'Portable', 'Mail'])
+    ws.append(['AUTOCARS DU VAL', 'Sorties dans Paris et Province', '1 route du Val', 'VILLE-SUR-YVETTE', 91000, 'Paul', '01 00 00 00 01', None, 'contact@autocars.example'])
+    ws.append(['CAMPINGS EXEMPLE', 'Location Mobil Home', '3 rue Imaginaire', 'Paris', 75010, 'Anne', '06 00 00 00 03', None, 'anne@campings.example'])
+    ws.append(['TRAITEUR DU MOULIN', 'Repas et Buffet au club', '5 chemin du Moulin', 'Ville-D', 91410, 'Lucie', '01 00 00 00 05', '06 00 00 00 05', None])
+    b = io.BytesIO()
+    wb.save(b)
+    return b.getvalue()
 
 
 manquants_total = []
@@ -445,10 +465,11 @@ with sync_playwright() as p:
     # --- T4 : inscription
     choisir_adherent('#ins-adherent-saisie', 'EXERCICE Paul')
     page.fill('#ins-montant', '45')
-    shot('tuto-inscrire', '#form-inscription', pad=20, items=[
+    shot('tuto-inscrire', '#ins-panier', pad=20, items=[
         {'sel': '#ins-adherent-saisie', 'n': '1'},
-        {'sel': '#ins-montant', 'n': '2'},
-        {'sel': '#ins-inscrire', 'n': '3'},
+        {'sel': '#ins-panier .panier-puce', 'n': '2', 'pos': 'tr'},
+        {'sel': '#ins-montant', 'n': '3'},
+        {'sel': '#ins-inscrire', 'n': '4'},
     ], depuis='#panneau-activite-selectionnee h4.sous-titre')
     page.click('#ins-inscrire'); fin(400)
     shot('tuto-cases', '#act-suivi', items=[
@@ -461,12 +482,11 @@ with sync_playwright() as p:
     shot_ecran('tuto-date-echeance', '.modale')
     non(); page.wait_for_timeout(200)
 
-    # --- T5 : payer deux échéances
+    # --- T5 : payer deux échéances en une fois (lot 9)
     page.click('#act-suivi .ech:nth-child(1) input[data-ech="payer"]'); page.wait_for_timeout(300)
+    page.locator('.modale [data-montant]').nth(1).check()
+    page.dispatch_event('.modale form', 'change'); page.wait_for_timeout(150)
     shot_ecran('tuto-payer', '.modale')
-    oui(); fin(400)
-    page.click('#act-suivi .ech:nth-child(2) input[data-ech="payer"]'); page.wait_for_timeout(300)
-    page.select_option('.modale [data-champ="mode"]', 'Chèque')
     oui(); fin(400)
     shot('tuto-payees', '#act-suivi', items=[
         {'sel': '#act-suivi .ech:nth-child(1)', 'n': '1', 'pos': 'l', 'dx': 4},
@@ -551,6 +571,93 @@ with sync_playwright() as p:
     page.fill('.modale [data-champ="date"]', '2027-02-04'); page.wait_for_timeout(100)
     shot_ecran('tuto-reporter', '.modale')
     non(); page.wait_for_timeout(200)
+
+    # --- Lot 9 : aperçu du mail, verrou sur l'échéancier, historique, inscription par liste, clôture, budget par année
+    aller('chantier-3')
+    page.click('#act-nouvelle'); page.wait_for_timeout(300)
+    page.fill(fa + '[data-champ="nom"]', 'Visite de Chartres')
+    page.fill(fa + '[data-champ="descriptif"]', 'Bonjour à tous,\nVisite guidée de la cathédrale de Chartres, déjeuner au restaurant.\nInscriptions auprès de l\'organisateur.')
+    page.fill(fa + '[data-champ="notesInternes"]', 'Devis du car à relancer.')
+    page.fill(fa + '[data-champ="pieceJointe"]', 'https://drive.google.com/file/d/plaquette-exemple/view')
+    page.click('#act-apercu-mail'); page.wait_for_timeout(300)
+    shot_ecran('act-apercu-mail', '.modale')
+    non(); page.wait_for_timeout(150)
+    page.click('#act-annuler'); page.wait_for_timeout(200)
+    page.select_option('#act-selection', id_act); page.wait_for_timeout(300)
+    page.click('#act-modifier-selection'); page.wait_for_timeout(300)
+    page.fill(fa + '[data-champ="prixParPersonne"]', '50')
+    page.click('#act-enregistrer'); page.wait_for_timeout(300)
+    shot_ecran('act-verrou', '.modale')
+    non(); page.wait_for_timeout(150)
+    page.click('#act-annuler'); page.wait_for_timeout(200)
+    page.select_option('#act-selection', id_act); page.wait_for_timeout(300)
+    page.click('#act-historique-bloc summary'); page.wait_for_timeout(200)
+    shot('act-historique', '#act-historique-bloc', max_h=430)
+    page.click('#act-historique-bloc summary'); page.wait_for_timeout(150)
+    couple = page.evaluate("""() => { const a = T('Adherents').find(x => !CALC.estArchive(x) && x.rattacheA && parId('Adherents', x.rattacheA)
+        && !CALC.estArchive(parId('Adherents', x.rattacheA)) && !actDejaInscrit(x.id) && !actDejaInscrit(x.rattacheA)); return a.nom + ' ' + a.prenom; }""")
+    choisir_adherent('#ins-adherent-saisie', couple)
+    autre = page.evaluate("""() => { const a = T('Adherents').find(x => !CALC.estArchive(x) && !x.rattacheA && !T('Adherents').some(y => y.rattacheA === x.id) && !actDejaInscrit(x.id)); return a.nom + ' ' + a.prenom; }""")
+    choisir_adherent('#ins-adherent-saisie', autre)
+    shot('tuto-inscrire-liste', '#ins-panier', pad=20, items=[
+        {'sel': '#ins-panier .panier-puce', 'n': '1', 'pos': 'tr'},
+        {'sel': '#ins-panier [data-panier="ajouter"]', 'n': '2', 'pos': 'tr'},
+        {'sel': '#ins-inscrire', 'n': '3'},
+    ], depuis='#panneau-activite-selectionnee h4.sous-titre')
+    page.evaluate('ACT.panier = []; actRendrePanier()')
+    a_clore = page.evaluate("""() => { const l = T('Activites').filter(a => a.statut !== 'Annulé' && actInscrits(a.id).length >= 2
+        && actPaiements(a.id).reste === 0 && actPaiements(a.id).encaisse > 0).sort((x, y) => actInscrits(y.id).length - actInscrits(x.id).length); return l.length ? l[0].id : ''; }""")
+    if a_clore:
+        an_clore = page.evaluate("id => anneeDe(parId('Activites', id).dateDebut)", a_clore)
+        page.select_option('#annee-select', str(an_clore)); page.wait_for_timeout(500)
+        page.select_option('#act-selection', a_clore); page.wait_for_timeout(300)
+        if page.is_disabled('#act-cloturer'):   # déjà « Terminé » : on la rouvre le temps de la capture
+            page.evaluate("id => { SERVEUR.enregistrer('Activites', Object.assign({}, parId('Activites', id), { statut: 'Ouvert aux inscriptions' })); }", a_clore)
+            page.evaluate('chargerDonnees(false)'); fin(500)
+            page.select_option('#act-selection', a_clore); page.wait_for_timeout(300)
+        page.click('#act-cloturer'); page.wait_for_timeout(200); oui(); fin(400)
+        shot_ecran('act-cloture', '.modale')
+        non(); page.wait_for_timeout(200)
+        page.select_option('#annee-select', str(page.evaluate('anneeDe(APP.d.aujourdhui)'))); page.wait_for_timeout(400)
+    else:
+        print('  ! aucune activité entièrement payée pour la capture de clôture')
+    # report : une sortie avec un paiement cette année, reportée à l'année suivante
+    page.evaluate("""() => {
+        const auj = APP.d.aujourdhui, an = Number(auj.slice(0, 4));
+        const r = SERVEUR.enregistrerActivite({ nom: 'Sortie reportée (exemple)', categorie: '2. Sorties et spectacles', sousCategorie: '2.2 Visites et découvertes 1 journée',
+          dateDebut: ajouterJoursClient(auj, 20), prixParPersonne: 30, coutReelParPersonne: 40, nbEcheances: 2, notification: false, statut: 'Ouvert aux inscriptions' });
+        const ids = T('Adherents').filter(x => !CALC.estArchive(x)).slice(40, 43).map(x => x.id);
+        SERVEUR.inscrireActivites(r.id, ids, '');
+        const d = SERVEUR.chargerTout();
+        const ins = d.tables.Inscriptions.filter(i => i.activiteId === r.id);
+        const e = d.tables.Echeances.find(x => x.inscriptionId === ins[0].id && x.numero === 1);
+        SERVEUR.payerEcheance(e.id, auj, 'Virement');
+        SERVEUR.enregistrer('Depenses', { date: auj, libelle: 'Acompte car (exemple)', montant: 150, categorie: '2. Sorties et spectacles', sousCategorie: '2.2 Visites et découvertes 1 journée', activiteId: r.id });
+        SERVEUR.reporterActivite(r.id, (an + 1) + ajouterJoursClient(auj, 20).slice(4), true);
+        window.__idReport = r.id;
+    }""")
+    page.evaluate('chargerDonnees(false)'); fin(600)
+    id_rep = page.evaluate('window.__idReport')
+    an_rep = page.evaluate("anneeDe(parId('Activites', window.__idReport).dateDebut)")
+    page.select_option('#annee-select', str(an_rep)); page.wait_for_timeout(500)
+    page.select_option('#act-selection', id_rep); page.wait_for_timeout(300)
+    shot('act-budget-annee', '#act-fiche-resume .historique-financier', pad=14)
+    page.select_option('#annee-select', str(an_rep - 1)); page.wait_for_timeout(500)
+    page.locator('#liste-activites').scroll_into_view_if_needed()
+    page.fill('#liste-activites .liste-recherche', 'reportée'); page.wait_for_timeout(250)
+    shot('act-liste-reportee', '#liste-activites', max_h=280, items=[
+        {'sel': '#liste-activites tbody tr:first-child .badge-amber', 'n': '1', 'pos': 'tr'},
+    ])
+    page.click('#liste-activites .liste-raz'); page.wait_for_timeout(200)
+    # import du fichier « Coordonnées Prestataires » (exemple fictif) : colonnes reconnues
+    if XL:
+        aller('administration')
+        page.select_option('#imp-table', 'Prestataires')
+        page.set_input_files('#imp-fichier', files=[{'name': 'Coordonnées Prestataires.xlsx', 'mimeType': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'buffer': fichier_prestataires()}])
+        page.wait_for_selector('#imp-etape-2:not(.hidden)', timeout=15000); page.wait_for_timeout(300)
+        shot('adm-import-prestataires', '#imp-etape-2', max_h=760, depuis='#imp-etape-1')
+    else:
+        print('  ! SheetJS absent (npm/xl) : capture de l\'import non prise')
 
     # --- T9 : désinscrire puis réinscrire
     aller('chantier-1')
