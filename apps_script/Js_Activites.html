@@ -34,7 +34,7 @@ enregistrerRubrique('chantier-3', {
     f.querySelector('[data-champ="categorie"]').addEventListener('change', function () {
       remplirSousCategories(f.querySelector('[data-champ="sousCategorie"]'), this.value, 'Les deux');
     });
-    ['prixParPersonne', 'coutReelParPersonne'].forEach(function (c) { f.querySelector('[data-champ="' + c + '"]').addEventListener('input', actMajParticipation); });
+    ['prixParPersonne', 'coutReelParPersonne', 'budgetPrevu', 'maxParticipants'].forEach(function (c) { f.querySelector('[data-champ="' + c + '"]').addEventListener('input', actMajParticipation); });
     ACT.recherches.organisateur = brancherRechercheAdherent(document.getElementById('act-organisateur-saisie'),
       f.querySelector('[data-champ="organisateur"]'), function (a) { return !CALC.estArchive(a); });
     document.getElementById('act-enregistrer').onclick = actEnregistrer;
@@ -67,6 +67,10 @@ enregistrerRubrique('chantier-3', {
     document.getElementById('act-point-paiements').onclick = actPointPaiements;
     document.getElementById('act-cloturer').onclick = actCloturer;
     document.getElementById('act-voir-desinscrits').addEventListener('change', actRendreSuivi);
+    // 05/12 : cocher les paiements de plusieurs inscrits, puis un seul enregistrement
+    document.getElementById('act-saisie-groupee').onclick = function () { actModeGroupe(!ACT.groupe); };
+    document.getElementById('act-groupe-annuler').onclick = function () { actModeGroupe(false); };
+    document.getElementById('act-groupe-enregistrer').onclick = actEnregistrerGroupe;
     document.getElementById('act-graph-mesure').addEventListener('change', actDessinerParts);
     document.getElementById('act-suivi-recherche').addEventListener('input', actRendreSuivi);
     document.getElementById('act-suivi-filtre').addEventListener('change', actRendreSuivi);
@@ -405,13 +409,47 @@ function actDessinerParts() {
    ------------------------------------------------------------------- */
 function actForm() { return document.getElementById('form-activite'); }
 
+/**
+ * 05/12 : coût budgété pour l'association par personne = budget prévu global ÷ places max (automatique et verrouillé
+ * quand les deux sont remplis ; saisissable sinon), puis participation = coût budgété − coût pour l'adhérent.
+ */
 function actMajParticipation() {
   var f = actForm();
-  var prix = f.querySelector('[data-champ="prixParPersonne"]').value, cout = f.querySelector('[data-champ="coutReelParPersonne"]').value;
+  var champCout = f.querySelector('[data-champ="coutReelParPersonne"]');
+  var budget = Number(f.querySelector('[data-champ="budgetPrevu"]').value), places = Number(f.querySelector('[data-champ="maxParticipants"]').value);
+  var aide = document.getElementById('act-cout-budgete-aide');
+  var auto = f.querySelector('[data-champ="budgetPrevu"]').value !== '' && budget > 0 && places > 0;
+  if (auto) {
+    champCout.value = Math.round(budget / places * 100) / 100;
+    aide.textContent = 'Calculé : ' + fmtEuro(budget) + ' ÷ ' + places + ' place(s)';
+  } else if (champCout.readOnly) {
+    champCout.value = '';
+  }
+  if (!auto) aide.textContent = 'Automatique quand le budget prévu global et les places max sont remplis ; sinon, à saisir';
+  champCout.readOnly = auto;
+  champCout.classList.toggle('champ-calcule', auto);
+  champCout.tabIndex = auto ? -1 : 0;
+  var prix = f.querySelector('[data-champ="prixParPersonne"]').value, cout = champCout.value;
   var champ = document.getElementById('act-participation');
-  if (prix === '' || cout === '') { champ.value = ''; return; }
+  var totaux = document.getElementById('act-totaux-prevus');
+  if (prix === '' || cout === '') { champ.value = ''; totaux.textContent = ''; return; }
   var pa = Math.max(0, Number(cout) - Number(prix));
   champ.value = fmtEuro(pa) + ' · ' + (Number(cout) ? Math.round(100 * pa / Number(cout)) : 0) + ' %';
+  totaux.textContent = places > 0 ? 'Pour ' + places + ' place(s) : ' + fmtEuro(Number(prix) * places) + ' payés par les adhérents / ' + fmtEuro(pa * places) + ' pour l\'association' : '';
+}
+
+/** Sommes de l'activité : payé par les adhérents (recettes nettes) et dépenses effectuées, par année et au total. */
+function actSommes(a) {
+  var parAn = {}, tot = { r: 0, d: 0 };
+  function ajout(m, sens) {
+    if (m.activiteId !== a.id) return;
+    var an = m.date ? anneeDe(m.date) : anneeDe(a.dateDebut);
+    parAn[an] = parAn[an] || { r: 0, d: 0 };
+    parAn[an][sens] += Number(m.montant || 0); tot[sens] += Number(m.montant || 0);
+  }
+  T('Recettes').forEach(function (m) { ajout(m, 'r'); });
+  T('Depenses').forEach(function (m) { ajout(m, 'd'); });
+  return { parAn: parAn, tot: tot };
 }
 
 function actNouvelle() {
@@ -564,6 +602,7 @@ function actRendreSelection() {
   var a = ACT.selection ? parId('Activites', ACT.selection) : null;
   if (ACT.suiviPour !== ACT.selection) {   // autre activité : la recherche et le filtre du suivi repartent de zéro
     ACT.suiviPour = ACT.selection;
+    if (ACT.groupe) actModeGroupe(false);
     document.getElementById('act-suivi-recherche').value = '';
     document.getElementById('act-suivi-filtre').value = '';
   }
@@ -590,14 +629,91 @@ function actRendreSelection() {
       (a.maxParticipants ? Math.max(0, a.maxParticipants - ins.length) + ' place(s) restante(s)' : 'sans limite') + '</div></div>' +
     '<div class="kpi-card green"><div class="kpi-label">Encaissé</div><div class="kpi-value">' + fmtEuro(p.encaisse, 0) + '</div><div class="kpi-trend neutre">' + p.nbPayees + ' / ' + p.nbTotal + ' échéance(s) payée(s)</div></div>' +
     '<div class="kpi-card red"><div class="kpi-label">Reste dû</div><div class="kpi-value">' + fmtEuro(p.reste, 0) + '</div><div class="kpi-trend neutre">' + (p.nbTotal - p.nbPayees) + ' échéance(s) en attente</div></div>' +
-    '<div class="kpi-card accent"><div class="kpi-label">Coût adhérent · part asso / pers.</div><div class="kpi-value petit">' + (Number(a.prixParPersonne) ? fmtEuro(a.prixParPersonne) : 'Gratuit') +
-      ' · ' + fmtEuro(a.participationEuro || 0) + '</div><div class="kpi-trend neutre">en ' + (a.nbEcheances || 1) + ' fois · coût réel asso ' + (a.coutReelParPersonne === '' ? '—' : fmtEuro(a.coutReelParPersonne)) + '</div></div></div>' +
+    actCarteCouts(a, ins) + actCartesSommes(a) + '</div>' +
     actResumeAnnonce(a) + actHistoriqueFinancier(a);
   document.getElementById('ins-montant').value = a.prixParPersonne === '' ? '' : a.prixParPersonne;
   document.getElementById('ins-adherent').value = '';
   ACT.recherches.inscription.majListe();
   ACT.recherches.inscription.afficher();
   actRendreSuivi();
+}
+
+/**
+ * 05/12 : « Coût adhérent · part asso / pers. » avec les sommes globales (inscrits actuels et prévu sur toutes les places).
+ * Pour les inscrits, le montant dû de chacun est pris en compte (tarif réduit, gratuit).
+ */
+function actCarteCouts(a, ins) {
+  var prix = Number(a.prixParPersonne || 0), cout = a.coutReelParPersonne === '' ? null : Number(a.coutReelParPersonne);
+  var part = Number(a.participationEuro || 0);
+  var duIns = 0, partIns = 0;
+  ins.forEach(function (i) {
+    var du = Number(i.montantDu || 0);
+    duIns += du;
+    partIns += cout === null ? part : Math.max(0, cout - du);
+  });
+  var places = Number(a.maxParticipants) || 0;
+  return '<div class="kpi-card accent"><div class="kpi-label">Coût adhérent · part asso / pers.</div><div class="kpi-value petit">' + (prix ? fmtEuro(prix) : 'Gratuit') +
+    ' · ' + fmtEuro(part) + '</div><div class="kpi-trend neutre">en ' + (a.nbEcheances || 1) + ' fois · coût budgété asso ' + (cout === null ? '—' : fmtEuro(cout)) + ' / pers.</div>' +
+    '<div class="kpi-totaux"><div><span>Inscrits (' + ins.length + ')</span> <strong>' + fmtEuro(duIns, 0) + ' / ' + fmtEuro(partIns, 0) + '</strong></div>' +
+    (places ? '<div><span>Prévu (' + places + ' places)</span> <strong>' + fmtEuro(prix * places, 0) + ' / ' + fmtEuro(part * places, 0) + '</strong></div>' : '') +
+    '<div class="kpi-totaux-legende">adhérents / association</div></div></div>';
+}
+
+/**
+ * 05/12 : payé par les adhérents et dépenses déjà effectuées (toutes années), et, pour une activité à cheval sur deux années,
+ * ce qui a été encaissé et dépensé les autres années : où en est le budget global de l'activité.
+ */
+function actCartesSommes(a) {
+  var s = actSommes(a), anAct = anneeDe(a.dateDebut);
+  var budget = a.budgetPrevu === '' || a.budgetPrevu === undefined ? null : Number(a.budgetPrevu);
+  var html = '<div class="kpi-card"><div class="kpi-label">Payé par les adhérents · dépenses</div><div class="kpi-value petit">' + fmtEuro(s.tot.r, 0) + ' · ' + fmtEuro(s.tot.d, 0) + '</div>' +
+    '<div class="kpi-trend neutre">solde ' + fmtEuro(s.tot.r - s.tot.d, 0) + (budget ? ' · ' + Math.round(100 * s.tot.d / budget) + ' % du budget prévu (' + fmtEuro(budget, 0) + ') dépensé' : '') + '</div></div>';
+  var autres = Object.keys(s.parAn).map(Number).filter(function (y) { return y !== anAct; }).sort();
+  if (autres.length) {
+    var r = 0, d = 0;
+    autres.forEach(function (y) { r += s.parAn[y].r; d += s.parAn[y].d; });
+    var avant = autres.every(function (y) { return y < anAct; });
+    html += '<div class="kpi-card accent"><div class="kpi-label">' + (avant ? 'Déjà réglé en ' : 'Réglé en ') + autres.join(', ') + '</div><div class="kpi-value petit">' +
+      fmtEuro(r, 0) + ' · ' + fmtEuro(d, 0) + '</div><div class="kpi-trend neutre">encaissé · dépensé ' + (avant ? 'avant ' + anAct : 'hors ' + anAct) +
+      ' · en ' + anAct + ' : ' + fmtEuro((s.parAn[anAct] || { r: 0 }).r, 0) + ' · ' + fmtEuro((s.parAn[anAct] || { d: 0 }).d, 0) + '</div></div>';
+  }
+  return html;
+}
+
+/* ---- 05/12 : cocher les paiements de plusieurs inscrits, puis un seul enregistrement ---- */
+function actModeGroupe(actif) {
+  ACT.groupe = actif ? { ids: [] } : null;
+  var b = document.getElementById('act-saisie-groupee');
+  b.setAttribute('aria-pressed', actif ? 'true' : 'false');
+  b.classList.toggle('actif', !!actif);
+  document.getElementById('act-barre-paiements').classList.toggle('hidden', !actif);
+  var choixMode = document.getElementById('act-groupe-mode');
+  if (actif && !choixMode.options.length) remplirSelect(choixMode, APP.d.schema.listes.MODE_PAIEMENT || []);   // listes connues après le chargement
+  if (actif) document.getElementById('act-groupe-date').value = APP.d.aujourdhui;
+  if (actif) document.getElementById('act-groupe-mode').value = 'Virement';
+  actRendreSuivi();
+  actMajBarreGroupe();
+}
+function actMajBarreGroupe() {
+  if (!ACT.groupe) return;
+  var ids = ACT.groupe.ids, total = 0, personnes = {};
+  ids.forEach(function (id) { var e = parId('Echeances', id); if (e) { total += Number(e.montant || 0); personnes[e.inscriptionId] = true; } });
+  document.getElementById('act-barre-texte').innerHTML = ids.length
+    ? '<strong>' + ids.length + ' échéance(s) cochée(s)</strong> pour ' + Object.keys(personnes).length + ' inscrit(s) · total <strong>' + fmtEuro(total) + '</strong>'
+    : 'Cochez les échéances payées, de un ou plusieurs inscrits, puis enregistrez-les en une fois.';
+  var bouton = document.getElementById('act-groupe-enregistrer');
+  bouton.disabled = !ids.length;
+  bouton.textContent = ids.length ? 'Enregistrer les ' + ids.length + ' paiement(s)' : 'Enregistrer les paiements';
+}
+function actEnregistrerGroupe() {
+  var ids = ACT.groupe ? ACT.groupe.ids.slice() : [];
+  var date = document.getElementById('act-groupe-date').value, mode = document.getElementById('act-groupe-mode').value;
+  if (!ids.length) return;
+  if (!date) { notifier('Saisissez la date de paiement.', 'erreur'); return; }
+  if (date > APP.d.aujourdhui) { notifier('La date de paiement ne peut pas être dans le futur.', 'erreur'); return; }
+  appelServeur('payerEcheances', [ids, date, mode], { attente: 'Enregistrement de ' + ids.length + ' paiement(s) et création des recettes…' })
+    .then(function () { if (ACT.groupe) ACT.groupe.ids = []; actRendreSuivi(); actMajBarreGroupe(); })
+    .catch(function () {});
 }
 
 function actRendreSuivi() {
@@ -629,7 +745,7 @@ function actRendreSuivi() {
       if (e.paye) paye += Number(e.montant); else if (i.statut === 'Inscrit') reste += Number(e.montant);
       var retard = !e.paye && e.datePrevue && e.datePrevue < auj && i.statut === 'Inscrit';
       var ligne = '<div class="ech' + (e.paye ? ' ech-payee' : '') + (e.rembourse ? ' ech-remboursee' : '') + (retard ? ' ech-retard' : '') + '">' +
-        '<label class="case"><input type="checkbox" ' + (e.paye ? 'checked ' : '') + (e.rembourse ? 'disabled ' : '') + 'data-ech="' + (e.paye ? 'annuler' : 'payer') + '" data-id="' + e.id + '" ' +
+        '<label class="case' + (ACT.groupe && ACT.groupe.ids.indexOf(e.id) >= 0 ? ' ech-cochee' : '') + '"><input type="checkbox" ' + (e.paye || (ACT.groupe && ACT.groupe.ids.indexOf(e.id) >= 0) ? 'checked ' : '') + (e.rembourse ? 'disabled ' : '') + 'data-ech="' + (e.paye ? 'annuler' : 'payer') + '" data-id="' + e.id + '" ' +
         'aria-label="Échéance ' + e.numero + ' payée"> <strong>' + e.numero + '/' + n + '</strong> · ' + fmtEuro(e.montant) + '</label>' +
         (e.paye ? '<small title="' + (e.recetteId ? 'Recette ' + echapper(e.recetteId) : '') + '">payée ' + fmtDate(e.datePaiement).slice(0, 5) + '</small>'
           : '<button type="button" class="lien-date" data-ech="date" data-id="' + e.id + '" title="Modifier la date prévue (' + fmtDate(e.datePrevue) + ')">' +
@@ -654,6 +770,14 @@ function actClicSuivi(ev) {
   var action = b.getAttribute('data-ech'), id = b.getAttribute('data-id');
   if (b.type === 'checkbox') ev.preventDefault();
   var e = parId('Echeances', id);
+  if (ACT.groupe && (action === 'payer' || action === 'annuler')) {
+    if (action === 'annuler') { notifier('Échéance déjà payée : quittez la saisie groupée pour annuler un paiement.', 'info'); return; }
+    var k = ACT.groupe.ids.indexOf(id);
+    if (k >= 0) ACT.groupe.ids.splice(k, 1); else ACT.groupe.ids.push(id);
+    actRendreSuivi();
+    actMajBarreGroupe();
+    return;
+  }
   if (action === 'payer') {
     // lot 9 : toutes les échéances non payées de l'inscrit sont proposées ; on peut en cocher plusieurs
     var insP = parId('Inscriptions', e.inscriptionId);
@@ -1119,4 +1243,4 @@ function mhAidesParTitulaire() {
   return Object.keys(par).map(function (k) { par[k].reste = Math.max(0, plafond - par[k].aides); return par[k]; });
 }
 </script>
-<!-- Fin du fichier Js_Activites.html · empreinte 93507534 -->
+<!-- Fin du fichier Js_Activites.html · empreinte 5aaa567b -->

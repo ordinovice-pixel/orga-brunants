@@ -19,7 +19,7 @@
  * =====================================================================
  */
 
-var VERSION_OUTIL = 'Lot 9 — réunion du 24/11 : fiche d\'inscription, inscriptions par liste, vrais prestataires (décembre 2026)';
+var VERSION_OUTIL = 'Lot 9c — coût budgété automatique, paiements groupés, suivi des sommes (décembre 2026)';
 
 /* ---------------------------------------------------------------------
  * Listes de valeurs autorisées (listes déroulantes)
@@ -127,7 +127,7 @@ var SCHEMA = {
       c_('maxParticipants', 'Nombre maximum de participants', 'nombre', { min: 1, entier: true }),
       c_('budgetPrevu', 'Budget prévu global (€)', 'montant', { anciensTitres: ['Budget prévu (€)'] }),
       c_('prixParPersonne', "Coût pour l'adhérent (€)", 'montant', { anciensTitres: ['Prix par personne (€)'] }),
-      c_('coutReelParPersonne', "Coût réel pour l'association, par personne (€)", 'montant', { anciensTitres: ['Coût réel par personne (€)'] }),
+      c_('coutReelParPersonne', "Coût budgété pour l'association, par personne (€)", 'montant', { anciensTitres: ["Coût réel pour l'association, par personne (€)", 'Coût réel par personne (€)'] }),
       c_('participationEuro', "Participation de l'association par personne (automatique, €)", 'montant', { anciensTitres: ['Participation association par personne (€)'] }),
       c_('participationPct', "Participation de l'association par personne (automatique, %)", 'nombre', { min: 0, max: 100, anciensTitres: ['Participation association par personne (%)'] }),
       c_('nbEcheances', "Nombre d'échéances", 'nombre', { min: 1, max: 12, entier: true, defaut: 1 }),
@@ -525,7 +525,13 @@ function versCellule_(v, ch) {
 function calculerChamps_(table, obj, ctx) {
   if (table === 'Adherents') obj.region = regionDepuisCp_(obj.codePostal, ctx);
   if (table === 'Activites') {
-    // participation de l'association par personne = coût réel − prix demandé (€ et %)
+    // 05/12 : coût budgété pour l'association par personne = budget prévu global ÷ places max (automatique quand les deux
+    // sont renseignés ; sinon la valeur saisie à la main est gardée)
+    var budget = Number(obj.budgetPrevu), places = Number(obj.maxParticipants);
+    if (obj.budgetPrevu !== '' && obj.budgetPrevu !== undefined && budget > 0 && places > 0) {
+      obj.coutReelParPersonne = Math.round(budget / places * 100) / 100;
+    }
+    // participation de l'association par personne = coût budgété − coût pour l'adhérent (€ et %)
     var cout = obj.coutReelParPersonne, prix = obj.prixParPersonne;
     if (cout !== '' && cout !== undefined && prix !== '' && prix !== undefined) {
       obj.participationEuro = Math.max(0, Math.round((Number(cout) - Number(prix)) * 100) / 100);
@@ -1484,4 +1490,4 @@ function sousCategoriePour_(categories, table, categorie, sous) {
     return c.categorie === categorie && normaliserEntete_(c.sousCategorie) === normaliserEntete_(sous) && types.indexOf(c.type) >= 0;
   }) ? sous : '';
 }
-var EMPREINTE_DONNEES_GS = '129e17eb';   // Fin du fichier Donnees.gs : rien après cette ligne.
+var EMPREINTE_DONNEES_GS = '66daf2ec';   // Fin du fichier Donnees.gs : rien après cette ligne.

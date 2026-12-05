@@ -430,9 +430,9 @@ with sync_playwright() as p:
     page.fill(fa + '[data-champ="lieu"]', 'Paris')
     page.fill(fa + '[data-champ="descriptif"]', 'Bonjour à tous,\nVisite guidée de Paris le 5 décembre, déjeuner compris.\nInscriptions auprès de l\'organisateur.')
     page.fill(fa + '[data-champ="maxParticipants"]', '20')
+    page.fill(fa + '[data-champ="budgetPrevu"]', '1200')   # 05/12 : coût budgété calculé = 1 200 € ÷ 20 places = 60 €
     page.select_option(fa + '[data-champ="nbEcheances"]', '3'); page.wait_for_timeout(150)
     page.type(fa + '[data-champ="prixParPersonne"]', '45')
-    page.type(fa + '[data-champ="coutReelParPersonne"]', '60')
     for k, d in enumerate(['2026-11-15', '2026-12-01', '2026-12-15']):
         page.fill(f'#act-dates-echeances input[data-k="{k}"]', d)
     page.dispatch_event('#act-dates-echeances input[data-k="2"]', 'change')
@@ -481,6 +481,9 @@ with sync_playwright() as p:
     page.click('#act-suivi .ech:nth-child(3) .lien-date'); page.wait_for_timeout(300)
     shot_ecran('tuto-date-echeance', '.modale')
     non(); page.wait_for_timeout(200)
+
+    # --- 05/12 : cartes de l'activité (sommes globales, payé · dépenses)
+    shot('act-cartes', '#act-fiche-resume .kpi-grid', pad=10)
 
     # --- T5 : payer deux échéances en une fois (lot 9)
     page.click('#act-suivi .ech:nth-child(1) input[data-ech="payer"]'); page.wait_for_timeout(300)
@@ -571,6 +574,26 @@ with sync_playwright() as p:
     page.fill('.modale [data-champ="date"]', '2027-02-04'); page.wait_for_timeout(100)
     shot_ecran('tuto-reporter', '.modale')
     non(); page.wait_for_timeout(200)
+
+    # --- 05/12 : saisie groupée des paiements de plusieurs inscrits (capture sans enregistrer)
+    aller('chantier-3')
+    a_groupe = page.evaluate("""() => { const l = T('Activites').filter(a => ANNEE.activite(a, APP.annee) && actInscrits(a.id).filter(i => actEcheancesInscription(i.id).some(e => !e.paye)).length >= 3); return l.length ? l[0].id : ''; }""")
+    if a_groupe:
+        page.select_option('#act-selection', a_groupe); page.wait_for_timeout(300)
+        page.click('#act-saisie-groupee'); page.wait_for_timeout(200)
+        lignes = page.locator('#act-suivi tbody tr')
+        for k in range(min(3, lignes.count())):
+            c = lignes.nth(k).locator('input[data-ech="payer"]')
+            if c.count():
+                c.first.click(); page.wait_for_timeout(120)
+        shot('act-saisie-groupee', '#act-suivi tbody tr:nth-child(3)', pad=14, items=[
+            {'sel': '#act-saisie-groupee', 'n': '1'},
+            {'sel': '#act-suivi .ech-cochee', 'n': '2', 'pos': 'l'},
+            {'sel': '#act-groupe-enregistrer', 'n': '3'},
+        ], depuis='#act-suivi-recherche')
+        page.click('#act-groupe-annuler'); page.wait_for_timeout(200)
+    else:
+        print('  ! aucune activité avec 3 inscrits à payer pour la capture de la saisie groupée')
 
     # --- Lot 9 : aperçu du mail, verrou sur l'échéancier, historique, inscription par liste, clôture, budget par année
     aller('chantier-3')

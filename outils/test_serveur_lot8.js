@@ -45,7 +45,7 @@ verif(d.tables.Categories.find(c => c.sousCategorie === '7.8 Équipement du club
 verif(/calendar\.google\.com/.test(d.parametres.LIEN_AGENDA) && /authuser=/.test(d.parametres.LIEN_AGENDA), 'paramètre LIEN_AGENDA : ' + d.parametres.LIEN_AGENDA);
 verif(d.tables.Activites.length > 0 && d.tables.Activites.every(a => a.annonceEnvoyee && a.relanceEnvoyee), 'activités d\'entraînement marquées « déjà annoncées » (aucun envoi automatique)');
 const entetes = Array.from(G("(function(){ var f = classeur_().getSheetByName('Activites'); return f.getRange(1, 1, 1, f.getLastColumn()).getValues()[0]; })()"));
-verif(['Budget prévu global (€)', 'Coût pour l\'adhérent (€)', 'Coût réel pour l\'association, par personne (€)', 'Participation de l\'association par personne (automatique, €)',
+verif(['Budget prévu global (€)', 'Coût pour l\'adhérent (€)', 'Coût budgété pour l\'association, par personne (€)', 'Participation de l\'association par personne (automatique, €)',
   'Envoi de l\'annonce programmé le', 'Relance programmée le', 'Pièce jointe du mail (lien Drive)'].every(t => entetes.includes(t)), 'onglet Activites : libellés renommés et nouvelles colonnes');
 G('FauxGAS.mails = []');
 G('envoisProgrammes()');

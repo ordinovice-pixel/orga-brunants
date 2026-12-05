@@ -1,4 +1,4 @@
-# Guide d'utilisation de l'outil « Les Brunants » — lot 9
+# Guide d'utilisation de l'outil « Les Brunants » — lot 9c
 
 `Guide_utilisation_Brunants.html` est un fichier **autonome** (images, styles et script intégrés, environ 3 Mo). Il s'ouvre dans n'importe quel navigateur, même sans connexion internet, sur ordinateur comme sur téléphone, et s'imprime proprement (une rubrique par page).
 
@@ -10,8 +10,9 @@
   - Chaque partie reprend les zones de l'outil : **Indicateurs** (bleu), **Saisie** (vert), **Listes** (jaune), puis **Tutos** (orange).
 - **20 tutos illustrés**, dont les 10 exercices de la Prise en main (lot 8 : programmer une annonce, reporter une activité ; lot 9 : vérifier le mail avant l'envoi, clôturer une activité ; tutos « inscrire » et « payer » refaits pour l'inscription par liste et le paiement de plusieurs échéances).
 - **Lot 9** : notes internes, dossier de l'activité, fiche d'inscription portrait et envoi à l'organisateur, point des paiements, clôture, historique, verrou sur l'échéancier, report visible dans les deux années, messages et sablier, formulaire adhérent (xxxxxx, tout par mail), vrais prestataires (import du fichier « Coordonnées Prestataires »).
+- **Lot 9c (05/12)** : coût budgété calculé tout seul (budget ÷ places), totaux adhérents / association, carte « Payé par les adhérents · dépenses », carte « Déjà réglé l'année précédente », cases de paiement de plusieurs inscrits à cocher avant d'enregistrer.
 - **Glossaire** de 50 termes.
-- **79 captures**, toutes prises avec les **données fictives** de l'aperçu local (DEC-062).
+- **81 captures**, toutes prises avec les **données fictives** de l'aperçu local (DEC-062).
 
 ## Lien direct vers un endroit du guide (futur bouton « ? »)
 

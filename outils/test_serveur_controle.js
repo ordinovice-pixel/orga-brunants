@@ -87,7 +87,7 @@ console.log('\n6. Le cas du 05/12 : Google retire les commentaires HTML de getCo
   // l'ancien Code.gs (lot 9 livré le 03/12) lisait les .html avec getContent() : les 15 marques de fin disparaissaient
   const ancien = projet({ 'Code.gs': () => fs.readFileSync(path.join(__dirname, 'reference_lot9', 'Code.gs'), 'utf8') });
   const mAncien = setupMessage(ancien);
-  verif(/15 problème/.test(mAncien) && /Logo\.html : marque de fin absente/.test(mAncien), 'ancien Code.gs + simulateur fidèle : le message du 05/12 est reproduit (15 fichiers HTML « marque de fin absente »)');
+  verif((mAncien.match(/\.html : marque de fin absente/g) || []).length === 15 && /Logo\.html : marque de fin absente/.test(mAncien), 'ancien Code.gs + simulateur fidèle : le message du 05/12 est reproduit (15 fichiers HTML « marque de fin absente »)');
   verif(setupMessage(projet()) === '', 'Code.gs corrigé (texte brut, getRawContent) : setup passe avec les mêmes fichiers');
   // filet de sécurité : si un compte ne laissait lire aucune marque HTML, on ne bloque plus (avertissement)
   const sansBrut = projet();

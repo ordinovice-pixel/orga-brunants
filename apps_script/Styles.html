@@ -417,6 +417,21 @@ body {
 .historique-activite { margin: 4px 0 14px; }
 .historique-activite summary { cursor: pointer; color: var(--secondary); font-weight: 600; padding: 4px 0; }
 tr.ligne-total td { border-top: 2px solid var(--primary); }
+/* 05/12 : formulaire d'inscription aligné, sommes globales, saisie groupée des paiements */
+.form-inscription { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 14px; align-items: start; }
+.form-inscription .btn { height: 42px; }
+@media (max-width: 700px) { .form-inscription { grid-template-columns: 1fr; } .form-inscription .form-group:last-child .form-label { display: none; } }
+.kpi-totaux { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); font-size: 13px; line-height: 1.5; }
+.kpi-totaux div { display: flex; justify-content: space-between; gap: 8px; }
+.kpi-totaux span { color: var(--mid); }
+.kpi-totaux .kpi-totaux-legende { display: block; color: var(--mid); font-size: 12px; font-style: italic; text-align: right; }
+#act-saisie-groupee.actif { background: var(--accent); color: #fff; border-color: var(--accent); }
+.barre-paiements { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; background: #FEF5E7; border: 1px solid var(--accent);
+  border-top: none; position: sticky; top: 0; z-index: 5; }
+.barre-paiements .form-label { margin: 0; }
+.barre-paiements .form-input, .barre-paiements .form-select { width: auto; min-width: 140px; padding: 6px 8px; }
+.barre-paiements-texte { flex: 1 1 260px; font-size: 14px; }
+.ech-cochee { background: #FDEBD0; border-radius: 4px; outline: 2px solid var(--accent); }
 
 .notifications {
   position: fixed; right: 20px; bottom: 20px; z-index: 120;
@@ -490,6 +505,21 @@ tr.ligne-total td { border-top: 2px solid var(--primary); }
 .montant-negatif { color: var(--red); font-weight: 700; }
 .montant-positif { color: var(--green); font-weight: 700; }
 .data-table tr.ligne-total td { border-top: 2px solid var(--primary); }
+/* 05/12 : formulaire d'inscription aligné, sommes globales, saisie groupée des paiements */
+.form-inscription { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 14px; align-items: start; }
+.form-inscription .btn { height: 42px; }
+@media (max-width: 700px) { .form-inscription { grid-template-columns: 1fr; } .form-inscription .form-group:last-child .form-label { display: none; } }
+.kpi-totaux { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); font-size: 13px; line-height: 1.5; }
+.kpi-totaux div { display: flex; justify-content: space-between; gap: 8px; }
+.kpi-totaux span { color: var(--mid); }
+.kpi-totaux .kpi-totaux-legende { display: block; color: var(--mid); font-size: 12px; font-style: italic; text-align: right; }
+#act-saisie-groupee.actif { background: var(--accent); color: #fff; border-color: var(--accent); }
+.barre-paiements { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; background: #FEF5E7; border: 1px solid var(--accent);
+  border-top: none; position: sticky; top: 0; z-index: 5; }
+.barre-paiements .form-label { margin: 0; }
+.barre-paiements .form-input, .barre-paiements .form-select { width: auto; min-width: 140px; padding: 6px 8px; }
+.barre-paiements-texte { flex: 1 1 260px; font-size: 14px; }
+.ech-cochee { background: #FDEBD0; border-radius: 4px; outline: 2px solid var(--accent); }
 .saisie-montant { width: 100%; text-align: right; }
 .case input[type="radio"] { width: 18px; height: 18px; }
 /* Lot 4 : activités */
@@ -643,4 +673,4 @@ tr.ligne-manquante td { background: #FDEDEC; }
 .historique-financier table { margin-top: 6px; max-width: 640px; }
 @media (max-width: 700px) { .pj-ligne { flex-wrap: wrap; } }
 </style>
-<!-- Fin du fichier Styles.html · empreinte 5ca08cf4 -->
+<!-- Fin du fichier Styles.html · empreinte 0f5e83ff -->

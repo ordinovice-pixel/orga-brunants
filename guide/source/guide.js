@@ -29,6 +29,10 @@
 
   /* ---------- Synonymes : un mot tapé cherche aussi ses équivalents ---------- */
   var SYN = {
+    // 05/12
+    budgete: ['cout budgete', 'budget prevu global'],
+    groupe: ['cocher les paiements de plusieurs inscrits', 'saisie groupee'],
+    depenses: ['payé par les adhérents', 'depenses'],
     // lot 9
     cloturer: ['cloture', 'terminee', 'recapitulatif'],
     terminer: ['cloturer', 'cloture', 'termine'],

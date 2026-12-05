@@ -1,4 +1,4 @@
-# `apps_script/` — le code de l'outil (version lot 9)
+# `apps_script/` — le code de l'outil (version lot 9c)
 
 Ces 21 fichiers forment le projet Google Apps Script rattaché au classeur `Brunants_Donnees` (Extensions → Apps Script). Ils se copient avec `livrables/Assistant_installation.html` (installation complète) ou `livrables/Assistant_mise_a_jour_LotN.html` (mise à jour). Ne pas copier ce fichier `LISEZMOI.md`.
 

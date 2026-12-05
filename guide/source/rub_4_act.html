@@ -75,11 +75,11 @@
         <dt>Ce que ça montre</dt><dd>Une ligne par activité de l'année : catégorie, inscrits / places, coût total, coût pour l'adhérent par personne, participation de l'association, recouvrement.</dd>
         <dt>Comment c'est calculé</dt><dd>
           <ul class="serre">
-            <li><strong>Coût total</strong> = <span class="formule">coût réel pour l'association par personne × nombre d'inscrits</span> ;</li>
-            <li><strong>Part. asso</strong> = somme, pour chaque inscrit, de <span class="formule">coût réel − montant dû</span> (et le % du coût total) ;</li>
+            <li><strong>Coût total</strong> = <span class="formule">coût budgété pour l'association par personne × nombre d'inscrits</span> ;</li>
+            <li><strong>Part. asso</strong> = somme, pour chaque inscrit, de <span class="formule">coût budgété − montant dû</span> (et le % du coût total) ;</li>
             <li><strong>Recouvrement</strong> = échéances payées / échéances prévues des inscrits : <span class="puce p-sai">vert</span> si tout est payé, <span class="puce p-lis">orange</span> sinon, « Gratuit » sans paiement.</li>
           </ul>
-          <span class="exemple">Ex. : sortie au coût réel de 60 €, coût pour l'adhérent 45 €, 20 inscrits → coût total 1 200 €, part asso 300 € (25 %).</span></dd>
+          <span class="exemple">Ex. : sortie au coût budgété de 60 €, coût pour l'adhérent 45 €, 20 inscrits → coût total 1 200 €, part asso 300 € (25 %).</span></dd>
         <dt>À quoi ça sert</dt><dd>Préparer le bilan financier de chaque activité.</dd>
       </dl>
     </article>
@@ -104,10 +104,11 @@
             <li><strong>🔒 Notes internes du bureau</strong> : échanges du bureau, points à vérifier, contacts… Elles ne sont <strong>jamais</strong> reprises dans le mail aux adhérents ni dans la fiche d'inscription ; elles s'affichent sur fond jaune pâle dans le résumé de l'activité ;</li>
             <li><strong>Places max</strong> : au-delà, l'inscription est refusée ; <strong>Budget prévu global</strong> : le budget de toute l'activité <span class="exemple">(ex. 20 places × 60 € = 1 200 €)</span> ;</li>
             <li><strong>Nombre d'échéances</strong> : paiement en 1 à 12 fois ; <strong>Dates des échéances</strong> (une case par échéance, voir ci-dessous) ;</li>
-            <li><strong>Coût pour l'adhérent</strong> (ce que la personne paie réellement) et <strong>Coût réel pour l'association, par personne</strong> (ce que coûte réellement l'activité) ;</li>
+            <li><strong>Coût pour l'adhérent (montant à saisir)</strong> : ce que la personne paie réellement ;</li>
+            <li><strong>Coût budgété pour l'association, par personne (automatique)</strong> = <span class="formule">budget prévu global ÷ places max</span>, calculé et verrouillé dès que les deux sont remplis (« Calculé : 1 200 € ÷ 20 place(s) ») ; sans budget global ou sans nombre de places, il se saisit à la main ;</li>
             <li><strong>Annoncer l'activité par mail aux adhérents</strong> (cochée par défaut), avec <strong>Envoi programmé le … à …</strong>, <strong>Relance unique le</strong> et <strong>Pièce jointe</strong> : voir <a href="#act-notification">l'annonce par mail</a>.</li>
           </ul></dd>
-        <dt>Calculé</dt><dd><strong>Participation de l'association par personne (automatique)</strong> = <span class="formule">coût réel pour l'association − coût pour l'adhérent</span>, en € et en %. <span class="exemple">Ex. : coût réel 60 €, coût pour l'adhérent 45 € → 15 € soit 25 %.</span></dd>
+        <dt>Calculé</dt><dd><strong>Participation de l'association par personne (automatique)</strong> = <span class="formule">coût budgété − coût pour l'adhérent</span>, en € et en %, avec sous le champ les sommes prévues pour toutes les places. <span class="exemple">Ex. : budget 1 200 €, 20 places → coût budgété 60 € ; coût pour l'adhérent 45 € → participation 15 € soit 25 % ; « Pour 20 place(s) : 900 € payés par les adhérents / 300 € pour l'association ».</span></dd>
         <dt>Dates des échéances</dt><dd>Facultatives. Une case laissée vide est calculée par l'outil : 1re échéance le jour de l'inscription, dernière la veille de l'activité, les autres réparties régulièrement entre les deux. Une date peut tomber <strong>après</strong> l'activité. Les dates saisies apparaissent dans le <a href="#cal-grille">calendrier</a>.</dd>
         <dt>Contrôles</dt><dd>Date de fin postérieure au début ; organisateur choisi dans la liste ; relance après l'envoi ; heure au format HH:MM.</dd>
         <dt>Après la création</dt><dd>L'activité s'ouvre aussitôt dans <a href="#act-selection">« Sélectionner une activité existante »</a>, où se trouve le bouton <span class="bouton">🖨 Générer la fiche d'inscription</span>. Son <strong>dossier sur le Drive</strong> est créé tout seul : <em>Outil_Brunants/Activites/ACT-2026-012 — nom de l'activité</em> (renommé si l'intitulé change). La plaquette et la fiche d'inscription y sont rangées. Une activité de l'année suivante (programme de l'année prochaine) fait passer l'année affichée sur cette année-là.</dd>
@@ -119,8 +120,9 @@
     <article class="fiche" id="act-selection" data-mots="activite selectionnee consulter resume inscrits encaisse reste du modifier la fiche boutons reporter historique annonce envoyee">
       <h4>Sélectionner une activité existante</h4>
       <figure class="capture"><img src="captures/act-selection.webp" alt="Panneau de l'activité sélectionnée avec inscription et suivi des paiements"></figure>
+      <figure class="capture"><img src="captures/act-cartes.webp" alt="Chiffres de l'activité : inscrits, encaissé, reste dû, coûts avec sommes globales, payé et dépenses"></figure>
       <dl class="grille">
-        <dt>Ce qu'on y trouve</dt><dd>La liste déroulante en haut à droite choisit l'activité (par défaut la dernière enregistrée). Dessous : statut, dates, lieu, catégorie, organisateur, lien <strong>📁 dossier sur le Drive</strong>, les <strong>notes internes</strong> (fond jaune pâle), puis quatre chiffres : <strong>Inscrits</strong> (et places restantes), <strong>Encaissé</strong>, <strong>Reste dû</strong>, <strong>Coût adhérent · part asso / pers.</strong> Dessous, l'état de l'annonce (« Annonce envoyée le … », « programmée le … » ou « En préparation : aucun mail envoyé ») avec le lien vers la pièce jointe, et « Reportée : date initiale le … » après un report.</dd>
+        <dt>Ce qu'on y trouve</dt><dd>La liste déroulante en haut à droite choisit l'activité (par défaut la dernière enregistrée). Dessous : statut, dates, lieu, catégorie, organisateur, lien <strong>📁 dossier sur le Drive</strong>, les <strong>notes internes</strong> (fond jaune pâle), puis les chiffres de l'activité : <strong>Inscrits</strong> (et places restantes), <strong>Encaissé</strong>, <strong>Reste dû</strong>, <strong>Coût adhérent · part asso / pers.</strong> avec les <strong>sommes globales</strong> « adhérents / association » pour les inscrits actuels et pour toutes les places (prévu), <strong>Payé par les adhérents · dépenses</strong> (toutes les recettes et dépenses de l'activité, le solde et la part du budget prévu déjà dépensée) et, pour une activité à cheval sur deux années, <strong>« Déjà réglé en 2026 »</strong> : ce qui a été encaissé et dépensé l'année précédente, et ce qui l'a été depuis. Dessous, l'état de l'annonce (« Annonce envoyée le … », « programmée le … » ou « En préparation : aucun mail envoyé ») avec le lien vers la pièce jointe, et « Reportée : date initiale le … » après un report.</dd>
         <dt>Boutons</dt><dd><span class="bouton">✎ Modifier la fiche</span> · <span class="bouton">🖨 Générer la fiche d'inscription</span> · <span class="bouton">✉️ Envoyer l'annonce maintenant</span> (grisé pour une activité « En préparation ») · <span class="bouton">📅 Reporter à une autre date</span> (voir le <a href="#tuto-reporter">tuto</a>) · <span class="bouton">📊 Point des paiements à l'organisateur</span> (voir <a href="#act-point-paiements">plus bas</a>) · <span class="bouton">✅ Clôturer l'activité</span> (voir <a href="#act-cloturer">plus bas</a>).</dd>
         <dt>Budget de l'activité par année</dt><dd>Quand une activité a des recettes ou des dépenses payées une autre année que celle de l'activité (ski de janvier payé en partie l'année d'avant, sortie reportée…), un tableau donne, année par année, les recettes, les dépenses et le solde, puis le <strong>total de l'activité</strong> et le budget prévu global. Après un report, l'<strong>année de création</strong> et l'<strong>année du report</strong> y figurent toujours. Chaque somme reste dans le budget de l'année où elle a été payée.</dd>
         <dt>Historique</dt><dd>« 🕘 Historique des modifications de cette activité » (à déplier) : qui a modifié quoi et quand (voir <a href="#act-historique">plus bas</a>).</dd>
@@ -148,12 +150,14 @@
         <dt>Actions</dt><dd>
           <ul class="serre">
             <li><strong>Cocher « Payé »</strong> → une fenêtre montre <strong>toutes les échéances non payées</strong> de la personne : cochez-en une ou plusieurs, date de paiement (pas dans le futur) et mode (<strong>Virement</strong> par défaut) → <a href="#tuto-payer">une recette par échéance</a>, en un seul enregistrement ;</li>
+            <li><strong>☑ Cocher les paiements de plusieurs inscrits</strong> → cochez les échéances payées de plusieurs personnes (elles sont surlignées en orange, rien n'est encore enregistré), choisissez la date et le mode dans la barre, puis <span class="bouton plein">Enregistrer les N paiement(s)</span> : une recette par échéance, en un seul enregistrement. <span class="bouton">Annuler</span> quitte sans rien enregistrer ;</li>
             <li><strong>Décocher</strong> → confirmation → la recette est supprimée ;</li>
             <li><strong>↩</strong> sur une échéance payée → <a href="#tuto-rembourser">remboursement</a> ; <strong>✕</strong> l'annule ;</li>
             <li><strong>« prévue 15/11 ✎ »</strong> → changer la date prévue d'une échéance non payée ;</li>
             <li><strong>Désinscrire</strong> → la personne est retirée de l'activité.</li>
           </ul></dd>
       </dl>
+      <figure class="capture"><img src="captures/act-saisie-groupee.webp" alt="Saisie groupée : échéances de plusieurs inscrits cochées, barre Enregistrer les paiements"></figure>
       <div class="encadre auto"><strong>Ce que l'outil fait tout seul</strong>
         <ul class="serre">
           <li><strong>Payé</strong> : une recette « Paiement échéance 1/3 — activité — NOM Prénom », dans la catégorie et la sous-catégorie de l'activité, liée à l'adhérent, origine Automatique. Jamais deux recettes pour la même échéance.</li>
@@ -281,14 +285,14 @@
 
     <div class="tuto" id="tuto-activite" data-mots="creer activite sortie sejour nouvelle activite echeances 3 fois">
       <h4>Créer une sortie payable en 3 fois <span class="duree">3 min</span></h4>
-      <p class="objectif">Exemple : « Sortie exercice » le 05/12/2026, 20 places, coût pour l'adhérent 45 €, coût réel 60 €.</p>
+      <p class="objectif">Exemple : « Sortie exercice » le 05/12/2026, 20 places, budget prévu global 1 200 €, coût pour l'adhérent 45 €.</p>
       <ol class="etapes">
         <li>Cliquez sur <span class="bouton plein">+ Nouvelle activité</span> (au-dessus de la liste des activités). Saisissez l'intitulé et le statut <strong>Ouvert aux inscriptions</strong>.</li>
         <li>Choisissez la catégorie <strong>2. Sorties et spectacles</strong> puis la sous-catégorie <strong>2.2</strong> ; lisez l'encadré « Ce qu'elle recouvre ».</li>
-        <li>Saisissez la date de début, le lieu, le <strong>descriptif</strong> (c'est le texte du mail aux adhérents) et <strong>20</strong> places.</li>
+        <li>Saisissez la date de début, le lieu, le <strong>descriptif</strong> (c'est le texte du mail aux adhérents), <strong>20</strong> places et le budget prévu global <strong>1 200</strong> : le coût budgété pour l'association (60 €) se calcule tout seul.</li>
         <li>Choisissez <strong>3 fois</strong> dans « Nombre d'échéances » : trois cases date apparaissent.</li>
         <li>Facultatif : saisissez les dates des échéances (sinon l'outil les calcule).</li>
-        <li>Saisissez le coût pour l'adhérent <strong>45</strong> et le coût réel pour l'association <strong>60</strong> : la participation de l'association s'affiche (15 € · 25 %).</li>
+        <li>Saisissez le coût pour l'adhérent <strong>45</strong> : la participation de l'association s'affiche (15 € · 25 %), avec les sommes prévues pour les 20 places.</li>
         <li>Pour un essai, <strong>décochez</strong> « Annoncer l'activité par mail aux adhérents ».</li>
         <li><span class="bouton plein">Enregistrer l'activité</span>.</li>
       </ol>

@@ -4,7 +4,7 @@ Mise à jour : 05/12/2026
 
 ## En une phrase
 
-La version opérationnelle d'entraînement est construite **par lots**. Les lots 1 à 6c sont installés et testés par Jeff ; ses 398 vrais adhérents sont dans l'outil (mode entraînement). La documentation (lot 7) et le guide sont livrés, le dépôt GitHub contient tout l'outil. Le **lot 9** (réunion du 24/11 + vrais prestataires + contrôle automatique des fichiers) est livré le 03/12 : à installer (20 fichiers), puis import des prestataires. Prochaines étapes : séance du 09/12, base vierge au 1er janvier.
+La version opérationnelle d'entraînement est construite **par lots**. Les lots 1 à 6c sont installés et testés par Jeff ; ses 398 vrais adhérents sont dans l'outil (mode entraînement). La documentation (lot 7) et le guide sont livrés, le dépôt GitHub contient tout l'outil. Le **lot 9** (réunion du 24/11 + vrais prestataires + contrôle automatique des fichiers) est livré le 03/12 : à installer (20 fichiers), puis import des prestataires. Le **lot 9c** (demandes du 05/12 sur les activités : coût budgété automatique, sommes globales, paiements de plusieurs inscrits, cartes « payé · dépenses » et « déjà réglé l'année précédente ») est livré le 05/12 : 5 fichiers. Prochaines étapes : séance du 09/12, base vierge au 1er janvier.
 
 ## Les lots de la version opérationnelle
 
@@ -23,12 +23,14 @@ La version opérationnelle d'entraînement est construite **par lots**. Les lots
 | Dépôt GitHub | Code lot 6c, simulateur et tests, versions de référence, livrables, README complet, présentation vitrine anonymisée, description des tables (DEC-090) | ✅ 02/11/2026 |
 | 8 | Décisions du 10/11 (CR + suggestions) : annonce programmée, relance unique aux non-inscrits, pièce jointe, mail = descriptif seul, report d'activité, effectif et liste en temps réel, téléphones lisibles, export CSV adresse découpée, 7.5 Intendance / 7.8 Équipement, lien Google Agenda, fond moins blanc ; guide mis à jour (18 tutos, 44 termes, 71 captures, recherche agrandie) | ✅ Livré le 11/11 (ZIP + assistant de mise à jour 14 fichiers + LISEZMOI_Lot8 avec checklist et changements pour le bureau) ; à installer et vérifier par Jeff |
 | 9 | Réunion du 24/11 (19 modifications, 3 divers, 11 suggestions), vrais prestataires (DEC-101 à 108), contrôle automatique des fichiers dans `setup` (DEC-100) ; guide 20 tutos / 79 captures ; check-list Word du bureau | ✅ Livré le 03/12 (ZIP, assistant 20 fichiers, LISEZMOI_Lot9, `Brunants_Checklist_Lot9_03-12-2026.docx`) ; à installer par Jeff, puis import de « Coordonnées Prestataires.xlsx » |
+| 9b / 9c | 9b (05/12) : `setup` relit les .html en texte brut (Code.gs seul). 9c (05/12) : coût budgété = budget ÷ places (automatique), sommes globales inscrits + prévu, carte « Payé par les adhérents · dépenses », carte « Déjà réglé en AAAA », cases de paiement de plusieurs inscrits cochées avant un seul enregistrement, alignement du formulaire d'inscription (DEC-109) | ✅ Livrés le 05/12 (9c : assistant 5 fichiers, `LISEZMOI_Lot9c.md`, guide 81 captures, 982 vérifications) ; à installer par Jeff |
 | Phase de test | Tests de l'outil par le bureau ; séance avec Maryse et Patrice le 09/12 ; refaire l'ensemble des tests avant le 31/12 | ⏳ En cours |
 | Passage complet au réel | Vider activités et comptes fictifs (bouton à fournir), saisir les vrais, couper le mode entraînement | ⏳ Après la phase de test |
 
 ## Prochaine action
 
-1. **Jeff** : installer le lot 9 (05/12 : 20 fichiers recopiés, `setup` bloqué à tort sur les .html → **correctif 9b : recopier seulement `Code.gs`** avec `Assistant_mise_a_jour_Lot9b.html`, relancer `setup`, puis reprendre `LISEZMOI_Lot9.md` à l'étape 5).
+1. **Jeff** : installer le **lot 9c** par-dessus le 9b (`Assistant_mise_a_jour_Lot9c.html`, 5 fichiers : Code.gs, Donnees.gs, Index.html, Js_Activites.html, Styles.html ; `setup` ; nouvelle version du déploiement ; menu « Lot 9c »), puis dérouler `LISEZMOI_Lot9c.md`.
+   - Avant : installer le lot 9 (05/12 : 20 fichiers recopiés, `setup` bloqué à tort sur les .html → **correctif 9b : recopier seulement `Code.gs`** avec `Assistant_mise_a_jour_Lot9b.html`, relancer `setup`, puis reprendre `LISEZMOI_Lot9.md` à l'étape 5).
    - Recopier les **20 fichiers** avec l'assistant (marques de fin), lancer `setup` : le contrôle des fichiers passe d'abord.
    - Importer **Coordonnées Prestataires.xlsx** (assistant, table Prestataires, mode Remplacer, 18 lignes).
    - Dérouler `LISEZMOI_Lot9.md`, transmettre au bureau `Brunants_Checklist_Lot9_03-12-2026.docx`.

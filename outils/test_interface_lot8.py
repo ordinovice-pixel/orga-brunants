@@ -80,7 +80,7 @@ with sync_playwright() as p:
     aller('chantier-3')
     f = '#form-activite'
     lib = page.eval_on_selector_all(f + ' label', 'l => l.map(x => x.textContent.trim())')
-    attendus = ['Budget prévu global (€)', "Coût pour l'adhérent (€)", "Coût réel pour l'association, par personne (€)",
+    attendus = ['Budget prévu global (€)', "Coût pour l'adhérent (montant à saisir, €)", "Coût budgété pour l'association, par personne (automatique, €)",   # libellés du 05/12
                 "Participation de l'association par personne (automatique)", 'Envoi programmé le', 'Relance unique le', 'Pièce jointe (fiche ou plaquette)']
     verif(all(a in lib for a in attendus) and not any('Prix par personne' in x for x in lib), 'libellés renommés et champs d\'annonce présents')
     verif('20 places × 60 € = 1 200 €' in page.inner_text('#panneau-fiche-activite'), 'exemple sous « Budget prévu global »')

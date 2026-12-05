@@ -21,6 +21,12 @@ SORTIE = RACINE / f'Assistant_mise_a_jour_Lot{LOT}.html'
 
 # Étapes propres à certains lots (insérées dans la partie « Quand les fichiers sont remplacés »)
 ETAPES_LOT = {
+    '9c': {
+        'setup': '''
+        <div class="attention" style="margin-top:8px"><b>5 fichiers à recopier</b> (demandes du 05/12). Lancez ensuite <code>setup</code> avec le compte des Brunants : le journal affiche « Contrôle des fichiers : 20 fichiers complets et à jour » et « Onglet « Activites » : colonne « Coût réel pour l'association, par personne (€) » renommée « Coût budgété pour l'association, par personne (€) » ». Aucune réinitialisation : vos données ne sont pas touchées.</div>''',
+        'fin': '''
+      <li>Faites les contrôles du fichier <code>LISEZMOI_Lot9c.md</code> (5 minutes).</li>'''
+    },
     '9b': {
         'setup': '''
         <div class="attention" style="margin-top:8px"><b>Correctif du 05/12 : un seul fichier, <code>Code.gs</code>.</b> Le contrôle de <code>setup</code> relisait les fichiers HTML avec une fonction de Google qui retire les commentaires : il ne voyait jamais leur marque de fin (message « marque de fin absente » pour les 15 fichiers .html). Vos fichiers HTML sont bons, ne les recopiez pas. Après avoir remplacé <code>Code.gs</code>, lancez <code>setup</code> : le journal doit afficher « Contrôle des fichiers : 20 fichiers complets et à jour », puis la suite de la mise à jour du lot 9 (colonnes ajoutées, paramètre, cases « tout par mail » cochées).</div>''',

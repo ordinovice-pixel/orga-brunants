@@ -5,6 +5,7 @@ subventions, coût par activité) dans un navigateur (aperçu local), recalcule 
 de façon indépendante, puis vérifie les nouveaux champs de Budget & Compta et la réinitialisation.
 Usage : python3 outils/test_interface_lot4.py <dossier_chartjs_npm> [dossier_captures]
 """
+import datetime
 import pathlib
 import re
 import sys
@@ -226,14 +227,18 @@ with sync_playwright() as p:
     page.select_option(f + ' [data-champ="categorie"]', '2. Sorties et spectacles')
     sc = [o for o in page.eval_on_selector_all(f + ' [data-champ="sousCategorie"] option', 'o => o.map(x => x.value)') if o]
     page.select_option(f + ' [data-champ="sousCategorie"]', sc[0])
-    page.fill(f + ' [data-champ="dateDebut"]', '2026-12-05')
+    # date de l'activité : au moins 3 semaines après « aujourd'hui » (dans l'année 2026) pour que les échéances tombent avant
+    j21 = (datetime.date.fromisoformat(auj) + datetime.timedelta(days=21)).isoformat()
+    date_act = max('2026-12-05', min('2026-12-31', j21))
+    page.fill(f + ' [data-champ="dateDebut"]', date_act)
     page.fill(f + ' [data-champ="lieu"]', 'Salle des fêtes')
     page.fill(f + ' [data-champ="descriptif"]', 'Atelier cuisine test : apportez vos tabliers.')   # lot 8 : texte du mail
     page.fill(f + ' [data-champ="maxParticipants"]', '3')
     page.fill(f + ' [data-champ="budgetPrevu"]', '450')
     page.select_option(f + ' [data-champ="nbEcheances"]', '3')
     page.fill(f + ' [data-champ="prixParPersonne"]', '90')
-    page.fill(f + ' [data-champ="coutReelParPersonne"]', '150')
+    # 05/12 : 450 € ÷ 3 places → coût budgété 150 € calculé tout seul (champ verrouillé)
+    verif(page.input_value(f + ' [data-champ="coutReelParPersonne"]') == '150', 'coût budgété calculé : 450 € ÷ 3 places = 150 €')
     verif(page.input_value('#act-participation') == '60 € · 40 %', 'participation de l\'association calculée en direct : ' + page.input_value('#act-participation'))
     mails_avant = page.evaluate('FauxGAS.mails.length')
     page.click('#act-enregistrer')
@@ -268,7 +273,7 @@ with sync_playwright() as p:
     verif(len(ins) == 3 and all(len(v) == 3 and proche(sum(num(e['montant']) for e in v), 90, 0.001) for v in ech.values()),
           '3 inscrits, 3 échéances chacun (total 90 €)')
     dates = [e['datePrevue'] for e in next(iter(ech.values()))]
-    verif(dates == sorted(dates) and dates[-1] < '2026-12-05' and dates[0] >= auj, 'dates prévues échelonnées avant l\'activité : ' + ', '.join(dates))
+    verif(dates == sorted(dates) and dates[-1] < date_act and dates[0] >= auj, 'dates prévues échelonnées avant l\'activité : ' + ', '.join(dates))
     verif(txt('#act-suivi-compteur').startswith('3') and page.locator('#act-suivi .ech').count() == 9, 'suivi : 3 participants, 9 cases d\'échéance')
     page.fill('#ins-adherent-saisie', f"{choisis[3]['nom']} {choisis[3]['prenom']} — {choisis[3]['id']}")
     page.dispatch_event('#ins-adherent-saisie', 'change')
