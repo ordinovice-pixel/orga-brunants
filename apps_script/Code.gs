@@ -95,7 +95,7 @@ function controleInstallation_(bloquer) {
   if (PropertiesService.getScriptProperties().getProperty('CONTROLE_FICHIERS') === 'desactive') {
     return { ok: true, problemes: [], message: 'Contrôle des fichiers désactivé (propriété CONTROLE_FICHIERS).' };
   }
-  var problemes = [], htmlVerifies = 0, htmlDifferents = [];
+  var problemes = [], htmlVerifies = 0, htmlDifferents = [], htmlSansMarque = [];
   var attendus = Object.keys(EMPREINTES_FICHIERS_).concat(['Code.gs']);
   attendus.forEach(function (fichier) {
     var attendue = EMPREINTES_FICHIERS_[fichier];
@@ -108,19 +108,26 @@ function controleInstallation_(bloquer) {
       return;
     }
     var nom = fichier.replace(/\.html$/, ''), contenu;
-    try { contenu = HtmlService.createHtmlOutputFromFile(nom).getContent(); }
+    // texte BRUT du fichier : getContent() renvoie le HTML sans ses commentaires, donc sans la marque de fin (05/12)
+    try { contenu = HtmlService.createTemplateFromFile(nom).getRawContent(); }
     catch (e) { problemes.push(fichier + ' : fichier absent du projet.'); return; }
     if (typeof FauxGAS !== 'undefined' && !(FauxGAS.fichiersHtml || {})[nom]) return;   // simulateur sans les sources HTML
     var lignes = normaliserPourEmpreinte_(contenu).split('\n');
     var derniere = lignes.pop();
     var m = /^<!-- Fin du fichier (.+) · empreinte ([0-9a-f]*) -->$/.exec(derniere || '');
-    if (!m) { problemes.push(fichier + ' : marque de fin absente — fichier incomplet, ou rempli avec un autre contenu.'); return; }
+    if (!m) { htmlSansMarque.push(fichier); problemes.push(fichier + ' : marque de fin absente — fichier incomplet, ou rempli avec un autre contenu.'); return; }
     if (m[1] !== fichier) { problemes.push(fichier + ' : contient le fichier ' + m[1] + ' (mauvais fichier collé).'); return; }
     htmlVerifies++;
     if (empreinte_(normaliserPourEmpreinte_(lignes.join('\n'))) !== attendue) htmlDifferents.push(fichier);
   });
-  // si TOUS les fichiers HTML diffèrent malgré des marques correctes, c'est le calcul qui n'est pas fiable ici : simple avertissement
+  // si AUCUN fichier HTML ne montre sa marque alors que les .gs sont bons, c'est la relecture des .html qui n'est pas
+  // possible sur ce compte (pas 15 collages ratés à la fois) : on ne bloque pas, on le signale
   var avertissement = '';
+  var nbHtml = attendus.filter(function (f) { return /\.html$/.test(f); }).length;
+  if (htmlSansMarque.length === nbHtml && nbHtml > 3 && problemes.length === nbHtml) {
+    problemes = [];
+    avertissement = 'Marques de fin des fichiers HTML illisibles sur ce compte : seuls les fichiers .gs ont été contrôlés.';
+  }
   if (htmlDifferents.length && htmlDifferents.length === htmlVerifies && htmlVerifies > 3) {
     avertissement = 'Empreintes HTML non vérifiables sur ce compte (marques de fin correctes).';
   } else {
@@ -817,4 +824,4 @@ function assurerPrestataireAutre_(ss, ctx, rapport) {
   }]);
   rapport.push('Prestataires : entrée permanente « Autre » (' + ID_PRESTATAIRE_AUTRE + ') ajoutée.');
 }
-var EMPREINTE_CODE_GS = '94087f74';   // Fin du fichier Code.gs : rien après cette ligne.
+var EMPREINTE_CODE_GS = '1f7a41f2';   // Fin du fichier Code.gs : rien après cette ligne.

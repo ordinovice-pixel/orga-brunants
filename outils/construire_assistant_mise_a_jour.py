@@ -21,6 +21,12 @@ SORTIE = RACINE / f'Assistant_mise_a_jour_Lot{LOT}.html'
 
 # Étapes propres à certains lots (insérées dans la partie « Quand les fichiers sont remplacés »)
 ETAPES_LOT = {
+    '9b': {
+        'setup': '''
+        <div class="attention" style="margin-top:8px"><b>Correctif du 05/12 : un seul fichier, <code>Code.gs</code>.</b> Le contrôle de <code>setup</code> relisait les fichiers HTML avec une fonction de Google qui retire les commentaires : il ne voyait jamais leur marque de fin (message « marque de fin absente » pour les 15 fichiers .html). Vos fichiers HTML sont bons, ne les recopiez pas. Après avoir remplacé <code>Code.gs</code>, lancez <code>setup</code> : le journal doit afficher « Contrôle des fichiers : 20 fichiers complets et à jour », puis la suite de la mise à jour du lot 9 (colonnes ajoutées, paramètre, cases « tout par mail » cochées).</div>''',
+        'fin': '''
+      <li>Reprenez ensuite le fichier <code>LISEZMOI_Lot9.md</code> à l'étape 5 (nouvelle version du déploiement), puis l'étape 7 (import des vrais prestataires) et la checklist.</li>'''
+    },
     '9': {
         'setup': '''
         <div class="attention" style="margin-top:8px"><b>Cette fois, les 20 fichiers sont à recopier</b> (tous ont reçu une « marque de fin » pour le contrôle automatique). Lancez ensuite <code>setup</code> connecté au <b>compte Google des Brunants</b>. Nouveau : <code>setup</code> <b>vérifie d'abord les 20 fichiers</b> ; si un fichier est absent, incomplet ou collé au mauvais endroit, il s'arrête avec la liste des fichiers à recopier, sans rien modifier dans le classeur. Recopiez-les et relancez. Quand tout est bon, le journal affiche : « colonne(s) ajoutée(s) : Notes internes du bureau… » (onglet Activites), « Objet / identifiant, Portable » (onglet Prestataires), « Paramètres : 1 paramètre(s) ajouté(s) », et « Adhérents : « Recevoir toutes les communications par mail » coché pour N fiche(s) avec une adresse e-mail (sauvegarde faite juste avant) ». Pour revoir le contrôle seul : exécutez <code>verifierFichiers</code>.</div>''',

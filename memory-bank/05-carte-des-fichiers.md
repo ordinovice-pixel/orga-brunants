@@ -15,7 +15,7 @@ Dépôt privé **https://github.com/ordinovice-pixel/orga-brunants** (compte per
 | `memory-bank/` | Cette memory bank (copie identique aux documents du projet claude.ai) |
 | `docs/` | Cahier des charges opérationnel, compte rendu du 11/08, `Description_des_tables.md` (générée depuis le schéma), `Presentation_vitrine.md` (cas client **anonymisé**, DEC-090), `captures/` (24 captures de l'outil + 6 du guide, adhérents aux noms inventés, galerie `captures/LISEZMOI.md`) |
 | `apps_script/` | **Code de l'outil, version lot 8** (21 fichiers) + `LISEZMOI.md` (rôle de chaque fichier) |
-| `outils/` | Simulateur, tests serveur et interface, générateurs, versions de référence `reference_lot3` … `reference_lot9`, `empreintes.py` (marques de fin, DEC-100) + `LISEZMOI.md` |
+| `outils/` | Simulateur, tests serveur et interface, générateurs, versions de référence `reference_lot3` … `reference_lot9b`, `empreintes.py` (marques de fin, DEC-100) + `LISEZMOI.md` |
 | `livrables/` | LISEZMOI des lots 1 à 8 (le lot 8 avec checklist et changements pour le bureau), assistant d'installation, assistant de mise à jour du lot 8, aperçu local, modèle d'import, `guide/` (guide illustré) |
 
 Depuis le 02/11/2026, **le dépôt est la version de référence du code** (même contenu que `Outil_Brunants_Lot8.zip`). Pour reprendre le développement : cloner le dépôt.

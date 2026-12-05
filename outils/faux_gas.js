@@ -357,8 +357,16 @@
       g.Logger = { log: function () { if (FauxGAS.bavard) console.log.apply(console, arguments); } };
       g.MimeType = { PDF: 'application/pdf', GOOGLE_DOCS: 'application/vnd.google-apps.document' };
       g.HtmlService = {
+        // comme Google : getContent() renvoie le HTML SANS ses commentaires <!-- … --> (constaté le 05/12 chez Jeff) ;
+        // le texte brut du fichier s'obtient avec createTemplateFromFile(nom).getRawContent()
         createHtmlOutputFromFile: function (nom) {
-          return { getContent: function () { return FauxGAS.fichiersHtml[nom] || 'data:image/png;base64,iVBORw0KGgo='; } };
+          var brut = FauxGAS.fichiersHtml[nom] || 'data:image/png;base64,iVBORw0KGgo=';
+          return { getContent: function () { return brut.replace(/<!--[\s\S]*?-->/g, ''); } };
+        },
+        createTemplateFromFile: function (nom) {
+          if (FauxGAS.fichiersHtml && !(nom in FauxGAS.fichiersHtml) && Object.keys(FauxGAS.fichiersHtml).length) throw new Error('No HTML file named ' + nom);
+          var brut = FauxGAS.fichiersHtml[nom] || 'data:image/png;base64,iVBORw0KGgo=';
+          return { getRawContent: function () { return brut; } };
         }
       };
       g.Utilities.base64Decode = function (b64) {

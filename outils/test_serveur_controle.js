@@ -82,7 +82,23 @@ m = setupMessage(c);
 verif(/2 problème\(s\)/.test(m) && /Import\.gs/.test(m) && /Js_Import\.html/.test(m), 'deux fichiers signalés en une fois');
 verif(!vm.runInContext("SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Adherents')", c), 'aucun onglet créé : le contrôle passe avant toute écriture');
 
-console.log('\n6. Empreintes du dépôt à jour');
+console.log('\n6. Le cas du 05/12 : Google retire les commentaires HTML de getContent()');
+{
+  // l'ancien Code.gs (lot 9 livré le 03/12) lisait les .html avec getContent() : les 15 marques de fin disparaissaient
+  const ancien = projet({ 'Code.gs': () => fs.readFileSync(path.join(__dirname, 'reference_lot9', 'Code.gs'), 'utf8') });
+  const mAncien = setupMessage(ancien);
+  verif(/15 problème/.test(mAncien) && /Logo\.html : marque de fin absente/.test(mAncien), 'ancien Code.gs + simulateur fidèle : le message du 05/12 est reproduit (15 fichiers HTML « marque de fin absente »)');
+  verif(setupMessage(projet()) === '', 'Code.gs corrigé (texte brut, getRawContent) : setup passe avec les mêmes fichiers');
+  // filet de sécurité : si un compte ne laissait lire aucune marque HTML, on ne bloque plus (avertissement)
+  const sansBrut = projet();
+  sansBrut.HtmlService.createTemplateFromFile = (nom) => ({ getRawContent: () => sansBrut.HtmlService.createHtmlOutputFromFile(nom).getContent() });
+  const ms = setupMessage(sansBrut);
+  verif(ms === '' && /illisibles/.test(vm.runInContext('verifierFichiers()', sansBrut)), 'aucune marque HTML lisible sur le compte : setup ne bloque pas, avertissement « seuls les .gs contrôlés »');
+  const unSeul = projet(null, { 'Js_Budget.html': (t) => t.split('\n').slice(0, 50).join('\n') });
+  verif(/Js_Budget\.html : marque de fin absente/.test(setupMessage(unSeul)), 'un seul fichier HTML mal collé : toujours bloqué et signalé');
+}
+
+console.log('\n7. Empreintes du dépôt à jour');
 const r = require('child_process').spawnSync('python3', [path.join(__dirname, 'empreintes.py'), '--verifier'], { encoding: 'utf8' });
 verif(r.status === 0, 'outils/empreintes.py --verifier : ' + (r.stdout || r.stderr).trim());
 

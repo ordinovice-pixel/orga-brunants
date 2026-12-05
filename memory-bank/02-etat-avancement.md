@@ -1,6 +1,6 @@
 # 02 — État d'avancement
 
-Mise à jour : 03/12/2026
+Mise à jour : 05/12/2026
 
 ## En une phrase
 
@@ -28,7 +28,7 @@ La version opérationnelle d'entraînement est construite **par lots**. Les lots
 
 ## Prochaine action
 
-1. **Jeff** : installer le lot 9.
+1. **Jeff** : installer le lot 9 (05/12 : 20 fichiers recopiés, `setup` bloqué à tort sur les .html → **correctif 9b : recopier seulement `Code.gs`** avec `Assistant_mise_a_jour_Lot9b.html`, relancer `setup`, puis reprendre `LISEZMOI_Lot9.md` à l'étape 5).
    - Recopier les **20 fichiers** avec l'assistant (marques de fin), lancer `setup` : le contrôle des fichiers passe d'abord.
    - Importer **Coordonnées Prestataires.xlsx** (assistant, table Prestataires, mode Remplacer, 18 lignes).
    - Dérouler `LISEZMOI_Lot9.md`, transmettre au bureau `Brunants_Checklist_Lot9_03-12-2026.docx`.
