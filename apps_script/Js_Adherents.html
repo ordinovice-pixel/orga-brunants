@@ -55,6 +55,23 @@ enregistrerRubrique('chantier-1', {
     document.getElementById('hist-adherent').addEventListener('change', adhRendreHistorique);
     document.getElementById('hist-periode').addEventListener('change', adhRendreHistorique);
 
+    // lot 9d : règlement de la cotisation (nouvelle fiche) et renouvellement groupé
+    document.getElementById('adh-reg-coche').addEventListener('change', adhMajReglement);
+    f.querySelector('[data-champ="cotisation"]').addEventListener('input', adhMajReglement);
+    f.querySelector('[data-champ="dateInscription"]').addEventListener('change', function () {
+      var an = anneeDe(this.value);
+      if (an && document.getElementById('adh-reg-annee').querySelector('option[value="' + an + '"]')) document.getElementById('adh-reg-annee').value = String(an);
+    });
+    ['ren-recherche', 'ren-filtre', 'ren-type'].forEach(function (id) {
+      document.getElementById(id).addEventListener(id === 'ren-recherche' ? 'input' : 'change', adhRendreRenouvellement);
+    });
+    document.getElementById('ren-annee').addEventListener('change', function () { ADH.ren.ids = []; adhRendreRenouvellement(); });
+    document.getElementById('ren-tbody').addEventListener('click', adhClicRenouvellement);
+    document.getElementById('ren-tout').onclick = adhRenCocherAffiches;
+    document.getElementById('ren-annuler').onclick = function () { ADH.ren.ids = []; adhRendreRenouvellement(); };
+    document.getElementById('ren-enregistrer').onclick = adhRenEnregistrer;
+    document.getElementById('ren-rappel').onclick = adhRenRappel;
+
     document.getElementById('adh-enregistrer').onclick = adhEnregistrer;
     document.getElementById('adh-annuler').onclick = function () { adhNouvelleFiche(); };
     document.getElementById('adh-nouveau').onclick = function () {
@@ -194,6 +211,8 @@ enregistrerRubrique('chantier-1', {
     APP.listes.archives.rafraichir();
     document.getElementById('adh-badge-archives').textContent = T('Adherents').filter(CALC.estArchive).length + ' fiche(s) archivée(s)';
     adhRendreHistorique();
+    adhPreparerListesCotisation();
+    adhRendreRenouvellement();
   }
 });
 
@@ -302,6 +321,11 @@ function adhRendreIndicateurs() {
   texteEl('adh-kpi-nonpart-idf-detail', pct(nIdf, non.length) + ' % des non-participants');
   texteEl('adh-kpi-nonpart-prov', nProv);
   texteEl('adh-kpi-nonpart-prov-detail', pct(nProv, non.length) + ' % des non-participants');
+
+  // lot 9d : cotisations de l'année réglées (recettes 8.2 rattachées aux adhérents)
+  var co = cotisationsAnnee(N);
+  texteEl('adh-kpi-cotis', co.reglees + ' / ' + (co.reglees + co.aRegler));
+  texteEl('adh-kpi-cotis-detail', fmtEuro(co.encaisse) + ' encaissés · ' + co.aRegler + ' à régler' + (co.exoneres ? ' · ' + co.exoneres + ' exonéré(s)' : ''));
 }
 
 /* ---------------------------------------------------------------------
@@ -346,6 +370,7 @@ function adhNouvelleFiche() {
   ADH.recherches.conjoint && ADH.recherches.conjoint.afficher();
   adhMajRegion();
   adhCasesFin();
+  adhInitReglement(true);
   texteEl('adh-form-titre', 'Formulaire de saisie d\'un nouvel adhérent');
   texteEl('adh-form-badge', 'Nouvelle fiche');
   texteEl('adh-enregistrer', 'Enregistrer l\'adhérent');
@@ -358,6 +383,7 @@ function adhModifier(a) {
   ADH.recherches.conjoint.afficher();
   adhMajRegion();
   adhCasesFin();
+  adhInitReglement(false);
   texteEl('adh-form-titre', 'Modifier ' + a.id + ' — ' + a.nom + ' ' + a.prenom);
   texteEl('adh-form-badge', CALC.situation(a) === 'Actif' ? 'Modification' : 'Fiche archivée');
   texteEl('adh-enregistrer', 'Enregistrer les modifications');
@@ -392,7 +418,10 @@ function adhEnregistrer() {
   if (erreurs.length) return;
   var avant = o.id ? parId('Adherents', o.id) : null;
   var versArchives = (o.desinscrit || o.deces) && !(avant && CALC.estArchive(avant));
-  appelServeur('enregistrer', ['Adherents', o])
+  var reg = adhReglementSaisi(o);
+  if (reg && reg.erreur) { afficherErreurs(f, [{ message: reg.erreur }]); return; }
+  (reg ? appelServeur('enregistrerAdherentEtCotisation', [o, reg], { attente: 'Enregistrement de la fiche et de la cotisation…' })
+       : appelServeur('enregistrer', ['Adherents', o]))
     .then(function (rep) {
       adhNouvelleFiche();
       APP.listes.adherents.surligner(rep.id);
@@ -402,6 +431,176 @@ function adhEnregistrer() {
     .catch(function (err) {
       afficherErreurs(f, err.message.split('\n').map(function (m) { return { message: m }; }));
     });
+}
+
+/* ---------------------------------------------------------------------
+   Lot 9d : cotisations (règlement à la création, renouvellement groupé, rappel)
+   Une cotisation réglée = une recette 8.2 rattachée à l'adhérent, avec « Année de cotisation »
+   (ou, saisie à la main sans cette année, une recette 8.2 rattachée et datée de l'année).
+   ------------------------------------------------------------------- */
+function estRecetteCotisation(x, N) {
+  if (!x.adherentId || !(Number(x.montant) > 0)) return false;
+  var an = Number(x.anneeCotisation) || (/^8\.2(\D|$)/.test(String(x.sousCategorie || '').trim()) ? anneeDe(x.date) : 0);
+  return an === N;
+}
+/** État des cotisations de l'année N pour les adhérents comptés dans l'effectif. */
+function cotisationsAnnee(N) {
+  return memo('cotisations-' + N, function () {
+    var rec = {};
+    T('Recettes').forEach(function (x) { if (estRecetteCotisation(x, N) && !rec[x.adherentId]) rec[x.adherentId] = x; });
+    var lignes = T('Adherents').filter(function (a) { return ANNEE.effectif(a, N); }).map(function (a) {
+      var r = rec[a.id] || null;
+      return { a: a, recette: r, exonere: !r && !(Number(a.cotisation) > 0) };
+    });
+    var res = { lignes: lignes, reglees: 0, aRegler: 0, exoneres: 0, encaisse: 0 };
+    lignes.forEach(function (l) {
+      if (l.recette) { res.reglees++; res.encaisse += Number(l.recette.montant); }
+      else if (l.exonere) res.exoneres++;
+      else res.aRegler++;
+    });
+    return res;
+  });
+}
+
+function adhPreparerListesCotisation() {
+  var modes = APP.d.schema.listes.MODE_PAIEMENT || [];
+  ['adh-reg-mode', 'ren-mode'].forEach(function (id) {
+    var sel = document.getElementById(id);
+    if (!sel.options.length) { remplirSelect(sel, modes); sel.value = 'Virement'; }
+  });
+  var an = anneeDe(APP.d.aujourdhui);
+  ['adh-reg-annee', 'ren-annee'].forEach(function (id) {
+    var sel = document.getElementById(id);
+    if (sel.options.length) return;
+    remplirSelect(sel, [an - 1, an, an + 1].map(function (x) { return { valeur: String(x), texte: String(x) }; }));
+    sel.value = String(id === 'ren-annee' ? APP.annee : an);
+    if (!sel.value) sel.value = String(an);
+  });
+  if (!document.getElementById('ren-date').value) document.getElementById('ren-date').value = APP.d.aujourdhui;
+  if (!document.getElementById('adh-reg-date').value) document.getElementById('adh-reg-date').value = APP.d.aujourdhui;
+  adhMajReglement();
+}
+
+/** Bloc « Cotisation réglée » : visible pour une nouvelle fiche seulement, case cochée, Virement, date du jour. */
+function adhInitReglement(nouvelle) {
+  var bloc = document.getElementById('adh-bloc-reglement');
+  bloc.classList.toggle('hidden', !nouvelle);
+  if (!nouvelle || !APP.d) return;
+  document.getElementById('adh-reg-coche').checked = true;
+  document.getElementById('adh-reg-date').value = APP.d.aujourdhui;
+  var mode = document.getElementById('adh-reg-mode');
+  if (mode.options.length) mode.value = 'Virement';
+  var annee = document.getElementById('adh-reg-annee');
+  if (annee.options.length) annee.value = String(anneeDe(APP.d.aujourdhui));
+  adhMajReglement();
+}
+function adhMajReglement() {
+  var coche = document.getElementById('adh-reg-coche').checked;
+  document.getElementById('adh-reg-champs').classList.toggle('hidden', !coche);
+  var m = Number(adhForm().querySelector('[data-champ="cotisation"]').value || 0);
+  texteEl('adh-reg-aide', !coche ? 'Aucune recette créée : le règlement se saisira plus tard, dans « Renouvellement des adhésions ».'
+    : (m > 0 ? 'À l\'enregistrement, une recette de ' + fmtEuro(m) + ' (la cotisation ci-dessus) est créée en 8.2 Adhésion, rattachée à l\'adhérent.'
+             : 'Cotisation à 0 € : décochez la case, il n\'y a rien à encaisser.'));
+}
+/** Le règlement à envoyer avec une nouvelle fiche (null : pas de recette). */
+function adhReglementSaisi(o) {
+  if (o.id || document.getElementById('adh-bloc-reglement').classList.contains('hidden') || !document.getElementById('adh-reg-coche').checked) return null;
+  var date = document.getElementById('adh-reg-date').value;
+  if (!(Number(o.cotisation) > 0)) return { erreur: 'Cotisation à 0 € : décochez « Cotisation réglée » (aucune recette à créer).' };
+  if (!date) return { erreur: 'Cotisation réglée : saisissez la date du règlement.' };
+  if (date > APP.d.aujourdhui) return { erreur: 'La date du règlement ne peut pas être dans le futur.' };
+  return { annee: document.getElementById('adh-reg-annee').value, date: date, mode: document.getElementById('adh-reg-mode').value };
+}
+
+/* Renouvellement groupé */
+ADH.ren = { ids: [] };
+function adhRenAnnee() { return Number(document.getElementById('ren-annee').value) || APP.annee; }
+function adhRenLignesAffichees() {
+  var N = adhRenAnnee();
+  var rech = sansAccents(document.getElementById('ren-recherche').value).trim();
+  var filtre = document.getElementById('ren-filtre').value, type = document.getElementById('ren-type').value;
+  return cotisationsAnnee(N).lignes.filter(function (l) {
+    if (type && l.a.type !== type) return false;
+    if (filtre === 'aregler' && (l.recette || l.exonere)) return false;
+    if (filtre === 'reglee' && !l.recette) return false;
+    return !rech || sansAccents(l.a.nom + ' ' + l.a.prenom + ' ' + l.a.id).indexOf(rech) >= 0;
+  }).sort(function (x, y) { return (x.a.nom + ' ' + x.a.prenom).localeCompare(y.a.nom + ' ' + y.a.prenom, 'fr'); });
+}
+function adhRendreRenouvellement() {
+  if (!APP.d || !document.getElementById('ren-annee').options.length) return;
+  var N = adhRenAnnee();
+  var co = cotisationsAnnee(N);
+  var parId_ = {};
+  co.lignes.forEach(function (l) { parId_[l.a.id] = l; });
+  ADH.ren.ids = ADH.ren.ids.filter(function (id) { return parId_[id] && !parId_[id].recette && !parId_[id].exonere; });
+  texteEl('ren-badge', 'Cotisations ' + N + ' : ' + co.reglees + ' réglée(s) / ' + (co.reglees + co.aRegler) + ' · ' + fmtEuro(co.encaisse));
+  var lignes = adhRenLignesAffichees();
+  document.getElementById('ren-tbody').innerHTML = lignes.length ? lignes.map(function (l) {
+    var a = l.a, coche = ADH.ren.ids.indexOf(a.id) >= 0;
+    var c = actConjoint(a), lc = c ? parId_[c.id] : null;
+    var boutonConjoint = lc && !lc.recette && !lc.exonere && ADH.ren.ids.indexOf(c.id) < 0
+      ? ' <button type="button" class="lien-bouton" data-ren-conjoint="' + echapper(c.id) + '">+ conjoint : ' + echapper(c.prenom) + '</button>' : '';
+    var etat = l.recette ? '<span class="badge badge-green">&#9989; Réglée</span><small>' + fmtDate(l.recette.date) + ' · ' + echapper(l.recette.modePaiement || '—') + ' · ' + echapper(l.recette.id) + '</small>'
+      : (l.exonere ? '<span class="badge badge-gray">Exonéré (0 €)</span>' : '<span class="badge badge-orange">&#9203; À régler</span>');
+    var cellule = l.recette || l.exonere ? '—'
+      : '<input type="checkbox" class="case-liste" data-ren="' + echapper(a.id) + '"' + (coche ? ' checked' : '') + ' aria-label="Cotisation réglée : ' + echapper(a.nom + ' ' + a.prenom) + '">';
+    return '<tr' + (coche ? ' class="ren-cochee"' : '') + '><td class="center">' + cellule + '</td><td><strong>' + echapper(a.nom) + '</strong> ' + echapper(a.prenom) +
+      ' <small class="texte-discret">' + echapper(a.id) + '</small>' + boutonConjoint + '</td><td>' + echapper(a.type) + '</td><td class="number">' +
+      fmtEuro(Number(a.cotisation || 0)) + '</td><td>' + etat + '</td></tr>';
+  }).join('') : '<tr><td colspan="5" class="center texte-discret">Personne dans cette sélection.</td></tr>';
+  adhRenMajBarre();
+}
+function adhRenMajBarre() {
+  var ids = ADH.ren.ids, total = 0;
+  ids.forEach(function (id) { var a = parId('Adherents', id); if (a) total += Number(a.cotisation || 0); });
+  document.getElementById('ren-barre').classList.toggle('hidden', !ids.length);
+  document.getElementById('ren-barre-texte').innerHTML = '<strong>' + ids.length + ' adhérent(s) coché(s)</strong> · cotisation ' + adhRenAnnee() + ' · total <strong>' + fmtEuro(total) + '</strong>';
+  texteEl('ren-enregistrer', 'Enregistrer les ' + ids.length + ' renouvellement(s)');
+}
+function adhClicRenouvellement(ev) {
+  var conj = ev.target.closest('[data-ren-conjoint]');
+  var id = conj ? conj.getAttribute('data-ren-conjoint') : (ev.target.matches('[data-ren]') ? ev.target.getAttribute('data-ren') : null);
+  if (!id) return;
+  var i = ADH.ren.ids.indexOf(id);
+  if (conj || i < 0) { if (i < 0) ADH.ren.ids.push(id); } else ADH.ren.ids.splice(i, 1);
+  adhRendreRenouvellement();
+}
+function adhRenCocherAffiches() {
+  adhRenLignesAffichees().forEach(function (l) { if (!l.recette && !l.exonere && ADH.ren.ids.indexOf(l.a.id) < 0) ADH.ren.ids.push(l.a.id); });
+  adhRendreRenouvellement();
+}
+function adhRenEnregistrer() {
+  var ids = ADH.ren.ids.slice(), N = adhRenAnnee();
+  var date = document.getElementById('ren-date').value, mode = document.getElementById('ren-mode').value;
+  if (!ids.length) return;
+  if (!date) { notifier('Saisissez la date du règlement.', 'erreur'); return; }
+  if (date > APP.d.aujourdhui) { notifier('La date du règlement ne peut pas être dans le futur.', 'erreur'); return; }
+  appelServeur('renouvelerAdhesions', [ids, N, date, mode], { attente: 'Renouvellement de ' + ids.length + ' adhésion(s) et création des recettes…' })
+    .then(function () { ADH.ren.ids = []; adhRendreRenouvellement(); })
+    .catch(function () {});
+}
+function adhRenRappel() {
+  var N = adhRenAnnee();
+  var aRelancer = cotisationsAnnee(N).lignes.filter(function (l) { return !l.recette && !l.exonere; });
+  var avecMail = aRelancer.filter(function (l) { return l.a.email && !l.a.neRienEnvoyer; });
+  if (!avecMail.length) { notifier('Aucun adhérent à relancer avec une adresse e-mail pour ' + N + ' (' + aRelancer.length + ' cotisation(s) non réglée(s)).', 'info'); return; }
+  var texte = 'Bonjour,\n\nSauf erreur de notre part, votre cotisation ' + N + ' aux Brunants n\'est pas encore réglée.\n' +
+    'Vous pouvez la régler par virement ou par chèque auprès de la trésorière.\n' +
+    'Si vous l\'avez réglée récemment, merci de ne pas tenir compte de ce message.\n\nAmicalement,\nLe bureau des Brunants';
+  fenetreFormulaire({
+    titre: 'Rappel de cotisation ' + N,
+    intro: avecMail.length + ' adhérent(s) avec e-mail recevront ce message en copie cachée' +
+      (aRelancer.length > avecMail.length ? ' ; ' + (aRelancer.length - avecMail.length) + ' autre(s), sans e-mail, sont à contacter autrement' : '') +
+      (APP.d.parametres.MODE_ENTRAINEMENT ? '. Mode entraînement : un seul message, vers l\'adresse de test.' : '.'),
+    champsHtml: '<div class="form-group"><label class="form-label">Objet</label><input class="form-input" type="text" data-champ="sujet"></div>' +
+      '<div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" rows="9" data-champ="texte"></textarea></div>',
+    valeurs: { sujet: 'Cotisation ' + N + ' aux Brunants', texte: texte },
+    bouton: 'Envoyer le rappel',
+    valider: function (o) { return String(o.texte || '').trim() ? [] : [{ cle: 'texte', message: 'Le message est vide.' }]; }
+  }).then(function (o) {
+    if (!o) return;
+    appelServeur('envoyerRappelCotisations', [N, o.sujet, o.texte], { attente: 'Envoi du rappel…' }).catch(function () {});
+  });
 }
 
 /* ---------------------------------------------------------------------
@@ -555,4 +754,4 @@ function adhACompleter(a) {
   return r.length ? r : ['Fiche complète'];
 }
 </script>
-<!-- Fin du fichier Js_Adherents.html · empreinte 8f0f3d2d -->
+<!-- Fin du fichier Js_Adherents.html · empreinte 7bbeab58 -->

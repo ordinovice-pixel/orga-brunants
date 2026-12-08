@@ -1431,4 +1431,150 @@ function telLisible_(t) {
   if (/^\+33\d{9}$/.test(c)) return '+33 ' + c.slice(3, 4) + ' ' + c.slice(4).replace(/(\d{2})(?=\d)/g, '$1 ');
   return brut;
 }
-var EMPREINTE_AUTOMATISATIONS_GS = 'fe99a77c';   // Fin du fichier Automatisations.gs : rien après cette ligne.
+/* =====================================================================
+ *  COTISATIONS (lot 9d, 08/12/2026)
+ *  - règlement saisi en même temps que la création d'une fiche adhérent ;
+ *  - renouvellement groupé des adhésions d'une année ;
+ *  - rappel par mail aux adhérents dont la cotisation n'est pas réglée.
+ *  Une cotisation réglée = une recette 8.2 Adhésion rattachée à l'adhérent, avec
+ *  « Année de cotisation » (ou, pour une recette saisie à la main sans cette année,
+ *  une recette 8.2 rattachée à l'adhérent et datée de l'année).
+ * ===================================================================== */
+
+/** La ligne de catégorie « 8.2 Adhésion » (recettes) du classeur. */
+function categorieCotisation_(cats) {
+  var types = typesCompatibles_('Recettes');
+  var c = cats.filter(function (x) { return /^8\.2(\D|$)/.test(String(x.sousCategorie || '').trim()) && types.indexOf(x.type) >= 0; })[0];
+  if (!c) throw new Error('Sous-catégorie « 8.2 Adhésion » introuvable dans les catégories des recettes (Administration > Catégories) : la recette de cotisation ne peut pas être créée.');
+  return c;
+}
+
+/** { ADH-0001: 'REC-2027-0003', … } : adhérents dont la cotisation de l'année est réglée. */
+function cotisationsReglees_(recettes, annee) {
+  var r = {};
+  recettes.forEach(function (x) {
+    if (!x.adherentId || !(Number(x.montant) > 0)) return;
+    var an = Number(x.anneeCotisation) || (/^8\.2(\D|$)/.test(String(x.sousCategorie || '').trim()) ? Number(String(x.date || '').slice(0, 4)) : 0);
+    if (an === Number(annee) && !r[x.adherentId]) r[x.adherentId] = x.id;
+  });
+  return r;
+}
+
+function anneeCotisationValide_(annee) {
+  annee = Number(annee);
+  if (!(annee >= 2000 && annee <= 2100) || Math.round(annee) !== annee) throw new Error('Année de cotisation invalide.');
+  return annee;
+}
+
+/** La recette de cotisation à écrire (objet brut, non encore contrôlé). */
+function objetRecetteCotisation_(ctx, adh, annee, montant, date, mode) {
+  var dateRec = date, commentaire = '';
+  if (ctx.params.COTISATION_ANNEE_COTISEE && Number(date.slice(0, 4)) < annee) {
+    dateRec = annee + '-01-01';
+    commentaire = 'Encaissée le ' + isoVersFr_(date) + ' (cotisation ' + annee + ' payée d\'avance).';
+  }
+  return {
+    date: dateRec, libelle: 'Cotisation ' + annee + ' — ' + String(adh.nom || '').toUpperCase() + ' ' + (adh.prenom || ''),
+    montant: Math.round(Number(montant) * 100) / 100, categorie: adh.cat.categorie, sousCategorie: adh.cat.sousCategorie,
+    adherentId: adh.id, anneeCotisation: annee, budgete: 'Budgété', origine: 'Saisie manuelle',
+    modePaiement: LISTES.MODE_PAIEMENT.indexOf(mode) >= 0 ? mode : '', commentaire: commentaire
+  };
+}
+
+/**
+ * Nouvelle fiche adhérent + règlement de sa cotisation, en une seule opération.
+ * reglement = { annee, date, mode } ; le montant est celui de la cotisation de la fiche.
+ */
+function enregistrerAdherentEtCotisation(obj, reglement) {
+  obj = obj || {}; reglement = reglement || {};
+  if (obj.id) throw new Error('Le règlement se saisit avec une nouvelle fiche ; pour une fiche existante, utilisez « Renouvellement des adhésions ».');
+  var res = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    var annee = anneeCotisationValide_(reglement.annee);
+    var date = texteVersIso_(reglement.date || '') || aujourdhuiIso_(ctx);
+    if (date > aujourdhuiIso_(ctx)) throw new Error('La date du règlement ne peut pas être dans le futur.');
+    var montant = obj.cotisation === '' || obj.cotisation === undefined || obj.cotisation === null
+      ? Number(ctx.params.COTISATION_DEFAUT || 0) : texteVersNombre_(obj.cotisation);
+    if (!(montant > 0)) throw new Error('Cotisation à 0 € : décochez « Cotisation réglée », aucune recette n\'est à créer.');
+    var cat = categorieCotisation_(lireTable_(ss, 'Categories', [], ctx));
+    var adh = ecrireEnregistrement_(ss, ctx, 'Adherents', obj, 'Saisie');
+    var rec = ecrireEnregistrement_(ss, ctx, 'Recettes',
+      objetRecetteCotisation_(ctx, { id: adh.id, nom: adh.obj.nom, prenom: adh.obj.prenom, cat: cat }, annee, montant, date, reglement.mode), 'Cotisation', 'Création');
+    return { id: adh.id, message: adh.message + ' Cotisation ' + annee + ' réglée : recette ' + rec.id + ' (' + montant + ' €' +
+      (reglement.mode ? ', ' + reglement.mode : '') + ') créée en 8.2 Adhésion.' };
+  });
+  return reponse_(res.message, res.id);
+}
+
+/**
+ * Renouvellement groupé : une recette 8.2 par adhérent coché, montant = cotisation de sa fiche.
+ * Les adhérents déjà à jour, archivés ou à 0 € sont signalés et ignorés.
+ */
+function renouvelerAdhesions(adherentIds, annee, date, mode) {
+  var ids = (adherentIds || []).filter(function (x, i, t) { return x && t.indexOf(x) === i; });
+  if (!ids.length) throw new Error('Cochez au moins un adhérent.');
+  var res = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    var an = anneeCotisationValide_(annee);
+    var jour = texteVersIso_(date || '') || aujourdhuiIso_(ctx);
+    if (jour > aujourdhuiIso_(ctx)) throw new Error('La date du règlement ne peut pas être dans le futur.');
+    // écriture groupée (une seule écriture dans l'onglet) : rapide même pour 200 adhérents
+    var existants = lireExistants_(ss, 'Recettes', ctx);
+    var cat = categorieCotisation_(existants.Categories || []);
+    var adherents = {};
+    (existants.Adherents || []).forEach(function (a) { adherents[a.id] = a; });
+    var reglees = cotisationsReglees_(existants.Recettes || [], an);
+    var objets = [], ignores = [], total = 0;
+    ids.forEach(function (id) {
+      var a = adherents[id];
+      if (!a) { ignores.push(id + ' (fiche introuvable)'); return; }
+      var nom = a.nom + ' ' + a.prenom;
+      if (a.deces || a.desinscrit) { ignores.push(nom + ' (fiche aux archives)'); return; }
+      if (reglees[id]) { ignores.push(nom + ' (déjà réglée : ' + reglees[id] + ')'); return; }
+      var m = Number(a.cotisation || 0);
+      if (!(m > 0)) { ignores.push(nom + ' (cotisation à 0 €)'); return; }
+      var norm = normaliserEntree_('Recettes', objetRecetteCotisation_(ctx, { id: a.id, nom: a.nom, prenom: a.prenom, cat: cat }, an, m, jour, mode), ctx);
+      var err = norm.erreurs.concat(reglesMetier_('Recettes', norm.obj, existants, ctx, 'Cotisation'), validerObjet_('Recettes', norm.obj, existants));
+      if (err.length) throw new Error(nom + ' : ' + err.join(' '));
+      calculerChamps_('Recettes', norm.obj, ctx);
+      objets.push({ obj: norm.obj });
+      reglees[id] = 'en cours';
+      total += m;
+    });
+    var crees = ecrireImport_(ss, ctx, 'Recettes', objets);
+    if (!crees.length) throw new Error('Aucune adhésion renouvelée : ' + ignores.join(' ; ') + '.');
+    journaliser_(ss, 'Renouvellement', 'Recettes', crees[0], crees.length + ' adhésion(s) ' + an + ' renouvelée(s), ' + Math.round(total * 100) / 100 + ' €');
+    return { id: crees[0], message: crees.length + ' adhésion(s) ' + an + ' renouvelée(s) (total ' + Math.round(total * 100) / 100 + ' €) : recette(s) ' +
+      crees.join(', ') + ' créée(s) en 8.2 Adhésion.' + (ignores.length ? ' Ignoré(s) : ' + ignores.join(' ; ') + '.' : '') };
+  });
+  return reponse_(res.message, res.id);
+}
+
+/** Rappel par mail aux adhérents actifs, avec e-mail, dont la cotisation de l'année n'est pas réglée. */
+function envoyerRappelCotisations(annee, sujet, texte) {
+  var msg = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    var an = anneeCotisationValide_(annee);
+    sujet = String(sujet || '').trim() || ('Cotisation ' + an + ' aux Brunants');
+    texte = String(texte || '').trim();
+    if (!texte) throw new Error('Le texte du rappel est vide.');
+    var auj = aujourdhuiIso_(ctx);
+    var reglees = cotisationsReglees_(lireTable_(ss, 'Recettes', [], ctx), an);
+    var cibles = lireTable_(ss, 'Adherents', [], ctx).filter(function (a) {
+      return !a.desinscrit && !a.deces && (!a.dateFin || a.dateFin >= auj) && Number(a.cotisation || 0) > 0 && !reglees[a.id];
+    });
+    var avecMail = cibles.filter(function (a) { return a.email && !a.neRienEnvoyer; });
+    if (!avecMail.length) throw new Error('Aucun adhérent à relancer avec une adresse e-mail (' + cibles.length + ' cotisation(s) non réglée(s)).');
+    var corps = '<div style="font-family:Calibri,Arial,sans-serif;font-size:15px">' +
+      texte.split(/\n/).map(function (l) { return echapperHtml_(l); }).join('<br>') + '</div>';
+    var r = envoyerMail_(avecMail.map(function (a) { return a.email; }), sujet, corps, ss);
+    journaliser_(ss, 'Rappel', 'Adherents', '', 'Rappel cotisation ' + an + ' — ' + r.message);
+    return 'Rappel de cotisation ' + an + ' : ' + r.message + (cibles.length > avecMail.length ? ' ' + (cibles.length - avecMail.length) +
+      ' personne(s) sans e-mail (ou « Ne plus rien envoyer ») à contacter autrement.' : '');
+  });
+  return reponse_(msg);
+}
+var EMPREINTE_AUTOMATISATIONS_GS = '066010c9';   // Fin du fichier Automatisations.gs : rien après cette ligne.

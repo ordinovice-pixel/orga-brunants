@@ -118,6 +118,9 @@ with sync_playwright() as p:
     page.route('**/cdnjs.cloudflare.com/**', lambda r: r.abort())
     page.goto(PAGE)
     fin(page)
+    # lot 9d : ce test date d'avant le règlement de la cotisation à la création ; on garde des fiches sans recette
+    page.evaluate("""() => { const o = adhInitReglement; adhInitReglement = function (n) { o(n); const c = document.getElementById('adh-reg-coche');
+        if (c) { c.checked = false; adhMajReglement(); } }; adhInitReglement(true); }""")
     page.click('.nav-item[data-section="chantier-1"]')
     page.wait_for_timeout(200)
     auj = page.evaluate('APP.d.aujourdhui')

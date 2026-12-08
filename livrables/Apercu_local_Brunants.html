@@ -681,6 +681,17 @@ tr.ligne-manquante td { background: #FDEDEC; }
 .historique-financier { margin-top: 12px; }
 .historique-financier table { margin-top: 6px; max-width: 640px; }
 @media (max-width: 700px) { .pj-ligne { flex-wrap: wrap; } }
+/* Lot 9d : cotisations */
+.kpi-card.cotis { border-top-color: var(--secondary); }
+.bloc-reglement { margin: 4px 0 14px; padding: 12px 14px 6px; background: var(--light-green, #E9F7EF); border-left: 3px solid var(--green); border-radius: 4px; }
+.bloc-reglement .form-row-3 { margin-top: 10px; }
+.ren-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; }
+.ren-outils .form-label { margin: 0; }
+.ren-outils .form-input, .ren-outils .form-select { width: auto; min-width: 150px; padding: 6px 8px; }
+.ren-table { max-height: 520px; overflow-y: auto; }
+.ren-table td small { display: block; }
+.ren-cochee td { background: #FDEBD0; }
+.badge-orange { background: #FDEBD0; color: #9A5B06; }
 </style>
 
 <script>
@@ -1168,7 +1179,7 @@ var SERVEUR = (function () {
  * =====================================================================
  */
 
-var VERSION_OUTIL = 'Lot 9c — coût budgété automatique, paiements groupés, suivi des sommes (décembre 2026)';
+var VERSION_OUTIL = 'Lot 9d — règlement de la cotisation à l\'inscription, renouvellement groupé des adhésions (décembre 2026)';
 
 /* ---------------------------------------------------------------------
  * Listes de valeurs autorisées (listes déroulantes)
@@ -1342,6 +1353,8 @@ var SCHEMA = {
       c_('sousCategorie', 'Sous-catégorie', 'texte'),
       c_('activiteId', 'ID activité', 'ref', { table: 'Activites' }),
       c_('adherentId', 'ID adhérent', 'ref', { table: 'Adherents' }),
+      // lot 9d : cotisation de quelle année (renouvellement, règlement à la création d'une fiche) ; tenu par l'outil
+      c_('anneeCotisation', 'Année de cotisation', 'nombre', { min: 2000, max: 2100, entier: true, serveur: true }),
       c_('budgete', 'Budgété / Hors budget', 'liste', { valeurs: LISTES.BUDGETE, defaut: 'Budgété' }),
       c_('origine', 'Origine', 'liste', { valeurs: LISTES.ORIGINE_REC, defaut: 'Saisie manuelle' }),
       c_('echeanceId', "ID de l'échéance source", 'texte'),
@@ -1467,7 +1480,11 @@ var PARAMETRES_DEF = [
   { cle: 'LIEN_AGENDA', libelle: 'Lien vers les agendas Google', type: 'texte', defaut: '',
     description: "Adresse ouverte par le bouton « Ouvrir les agendas Google » de la rubrique Calendrier (compte Google des Brunants)." },
   { cle: 'JOURS_POINT_PAIEMENTS', libelle: "Point des paiements à l'organisateur : jours avant l'activité", type: 'nombre', defaut: 10,
-    description: "L'organisateur reçoit automatiquement la liste des payés et des impayés ce nombre de jours avant l'activité (si « Envoyer à l'organisateur » est coché). 0 = jamais d'envoi automatique." }
+    description: "L'organisateur reçoit automatiquement la liste des payés et des impayés ce nombre de jours avant l'activité (si « Envoyer à l'organisateur » est coché). 0 = jamais d'envoi automatique." },
+  { cle: 'COTISATION_ANNEE_COTISEE', libelle: "Cotisation payée d'avance : recette dans le budget de l'année cotisée", type: 'oui_non', defaut: false,
+    description: "Non (par défaut) : la recette est datée du jour du paiement (une cotisation 2027 payée en décembre 2026 compte dans le budget 2026). Oui : elle est datée du 1er janvier de l'année cotisée (budget 2027), la date réelle restant en commentaire." },
+  { cle: 'COTISATION_DATE_LIMITE', libelle: 'Date limite des cotisations (JJ/MM)', type: 'texte', defaut: '31/03',
+    description: "Passé cette date, le tableau de bord signale les cotisations de l'année non réglées." }
 ];
 
 var TITRES_PARAMETRES = ['Clé', 'Paramètre', 'Valeur', 'Description'];
@@ -2226,6 +2243,10 @@ function enregistrerParametres(valeurs) {
       if (isNaN(n) || n < 0) { erreurs.push('« ' + def.libelle + ' » doit être un nombre positif.'); return; }
       if (cle === 'NB_SAUVEGARDES' && (n < 1 || Math.round(n) !== n)) erreurs.push('« ' + def.libelle + ' » doit être un nombre entier d\'au moins 1.');
       v = n;
+    } else if (cle === 'COTISATION_DATE_LIMITE') {
+      var m = /^\s*(\d{1,2})\/(\d{1,2})\s*$/.exec(v);
+      if (!m || Number(m[1]) < 1 || Number(m[1]) > 31 || Number(m[2]) < 1 || Number(m[2]) > 12) erreurs.push('« ' + def.libelle + ' » : jour et mois au format JJ/MM (ex. 31/03).');
+      else v = ('0' + Number(m[1])).slice(-2) + '/' + ('0' + Number(m[2])).slice(-2);
     } else if (cle === 'DEPARTEMENTS_IDF') {
       if (!/^\s*\d{2}(\s*[,;]\s*\d{2})*\s*$/.test(v)) erreurs.push('« ' + def.libelle + ' » : numéros à 2 chiffres séparés par des virgules (ex. 75, 77, 78).');
     }
@@ -2639,7 +2660,7 @@ function sousCategoriePour_(categories, table, categorie, sous) {
     return c.categorie === categorie && normaliserEntete_(c.sousCategorie) === normaliserEntete_(sous) && types.indexOf(c.type) >= 0;
   }) ? sous : '';
 }
-var EMPREINTE_DONNEES_GS = '66daf2ec';   // Fin du fichier Donnees.gs : rien après cette ligne.
+var EMPREINTE_DONNEES_GS = '6ada559b';   // Fin du fichier Donnees.gs : rien après cette ligne.
 
 /**
  * =====================================================================
@@ -2691,14 +2712,14 @@ function doGet(e) {
  * ===================================================================== */
 // <empreintes> — tenu à jour par outils/empreintes.py : ne pas modifier à la main
 var EMPREINTES_FICHIERS_ = {
-  'Automatisations.gs': 'fe99a77c',
-  'Donnees.gs': '66daf2ec',
+  'Automatisations.gs': '066010c9',
+  'Donnees.gs': '6ada559b',
   'DonneesFictives.gs': 'cfc5fbaf',
   'Import.gs': 'af306b04',
-  'Index.html': 'd328dc26',
+  'Index.html': '84ac552b',
   'Js_AG.html': '39c6980a',
   'Js_Activites.html': '5aaa567b',
-  'Js_Adherents.html': '8f0f3d2d',
+  'Js_Adherents.html': '7bbeab58',
   'Js_Administration.html': 'ef485173',
   'Js_Budget.html': '979df631',
   'Js_Calendrier.html': 'df1d12b7',
@@ -2707,9 +2728,9 @@ var EMPREINTES_FICHIERS_ = {
   'Js_NAS.html': 'c037944a',
   'Js_Prestataires.html': '42cd18f3',
   'Js_Procedures.html': 'fdff93f8',
-  'Js_TableauDeBord.html': '73d52fb3',
+  'Js_TableauDeBord.html': 'dd072aa2',
   'Logo.html': '2cc2bba9',
-  'Styles.html': '0f5e83ff'
+  'Styles.html': '1e45c6fc'
 };
 // </empreintes>
 
@@ -3467,7 +3488,7 @@ function assurerPrestataireAutre_(ss, ctx, rapport) {
   }]);
   rapport.push('Prestataires : entrée permanente « Autre » (' + ID_PRESTATAIRE_AUTRE + ') ajoutée.');
 }
-var EMPREINTE_CODE_GS = 'ffbe6ae8';   // Fin du fichier Code.gs : rien après cette ligne.
+var EMPREINTE_CODE_GS = '6306d761';   // Fin du fichier Code.gs : rien après cette ligne.
 
 /**
  * =====================================================================
@@ -5623,7 +5644,153 @@ function telLisible_(t) {
   if (/^\+33\d{9}$/.test(c)) return '+33 ' + c.slice(3, 4) + ' ' + c.slice(4).replace(/(\d{2})(?=\d)/g, '$1 ');
   return brut;
 }
-var EMPREINTE_AUTOMATISATIONS_GS = 'fe99a77c';   // Fin du fichier Automatisations.gs : rien après cette ligne.
+/* =====================================================================
+ *  COTISATIONS (lot 9d, 08/12/2026)
+ *  - règlement saisi en même temps que la création d'une fiche adhérent ;
+ *  - renouvellement groupé des adhésions d'une année ;
+ *  - rappel par mail aux adhérents dont la cotisation n'est pas réglée.
+ *  Une cotisation réglée = une recette 8.2 Adhésion rattachée à l'adhérent, avec
+ *  « Année de cotisation » (ou, pour une recette saisie à la main sans cette année,
+ *  une recette 8.2 rattachée à l'adhérent et datée de l'année).
+ * ===================================================================== */
+
+/** La ligne de catégorie « 8.2 Adhésion » (recettes) du classeur. */
+function categorieCotisation_(cats) {
+  var types = typesCompatibles_('Recettes');
+  var c = cats.filter(function (x) { return /^8\.2(\D|$)/.test(String(x.sousCategorie || '').trim()) && types.indexOf(x.type) >= 0; })[0];
+  if (!c) throw new Error('Sous-catégorie « 8.2 Adhésion » introuvable dans les catégories des recettes (Administration > Catégories) : la recette de cotisation ne peut pas être créée.');
+  return c;
+}
+
+/** { ADH-0001: 'REC-2027-0003', … } : adhérents dont la cotisation de l'année est réglée. */
+function cotisationsReglees_(recettes, annee) {
+  var r = {};
+  recettes.forEach(function (x) {
+    if (!x.adherentId || !(Number(x.montant) > 0)) return;
+    var an = Number(x.anneeCotisation) || (/^8\.2(\D|$)/.test(String(x.sousCategorie || '').trim()) ? Number(String(x.date || '').slice(0, 4)) : 0);
+    if (an === Number(annee) && !r[x.adherentId]) r[x.adherentId] = x.id;
+  });
+  return r;
+}
+
+function anneeCotisationValide_(annee) {
+  annee = Number(annee);
+  if (!(annee >= 2000 && annee <= 2100) || Math.round(annee) !== annee) throw new Error('Année de cotisation invalide.');
+  return annee;
+}
+
+/** La recette de cotisation à écrire (objet brut, non encore contrôlé). */
+function objetRecetteCotisation_(ctx, adh, annee, montant, date, mode) {
+  var dateRec = date, commentaire = '';
+  if (ctx.params.COTISATION_ANNEE_COTISEE && Number(date.slice(0, 4)) < annee) {
+    dateRec = annee + '-01-01';
+    commentaire = 'Encaissée le ' + isoVersFr_(date) + ' (cotisation ' + annee + ' payée d\'avance).';
+  }
+  return {
+    date: dateRec, libelle: 'Cotisation ' + annee + ' — ' + String(adh.nom || '').toUpperCase() + ' ' + (adh.prenom || ''),
+    montant: Math.round(Number(montant) * 100) / 100, categorie: adh.cat.categorie, sousCategorie: adh.cat.sousCategorie,
+    adherentId: adh.id, anneeCotisation: annee, budgete: 'Budgété', origine: 'Saisie manuelle',
+    modePaiement: LISTES.MODE_PAIEMENT.indexOf(mode) >= 0 ? mode : '', commentaire: commentaire
+  };
+}
+
+/**
+ * Nouvelle fiche adhérent + règlement de sa cotisation, en une seule opération.
+ * reglement = { annee, date, mode } ; le montant est celui de la cotisation de la fiche.
+ */
+function enregistrerAdherentEtCotisation(obj, reglement) {
+  obj = obj || {}; reglement = reglement || {};
+  if (obj.id) throw new Error('Le règlement se saisit avec une nouvelle fiche ; pour une fiche existante, utilisez « Renouvellement des adhésions ».');
+  var res = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    var annee = anneeCotisationValide_(reglement.annee);
+    var date = texteVersIso_(reglement.date || '') || aujourdhuiIso_(ctx);
+    if (date > aujourdhuiIso_(ctx)) throw new Error('La date du règlement ne peut pas être dans le futur.');
+    var montant = obj.cotisation === '' || obj.cotisation === undefined || obj.cotisation === null
+      ? Number(ctx.params.COTISATION_DEFAUT || 0) : texteVersNombre_(obj.cotisation);
+    if (!(montant > 0)) throw new Error('Cotisation à 0 € : décochez « Cotisation réglée », aucune recette n\'est à créer.');
+    var cat = categorieCotisation_(lireTable_(ss, 'Categories', [], ctx));
+    var adh = ecrireEnregistrement_(ss, ctx, 'Adherents', obj, 'Saisie');
+    var rec = ecrireEnregistrement_(ss, ctx, 'Recettes',
+      objetRecetteCotisation_(ctx, { id: adh.id, nom: adh.obj.nom, prenom: adh.obj.prenom, cat: cat }, annee, montant, date, reglement.mode), 'Cotisation', 'Création');
+    return { id: adh.id, message: adh.message + ' Cotisation ' + annee + ' réglée : recette ' + rec.id + ' (' + montant + ' €' +
+      (reglement.mode ? ', ' + reglement.mode : '') + ') créée en 8.2 Adhésion.' };
+  });
+  return reponse_(res.message, res.id);
+}
+
+/**
+ * Renouvellement groupé : une recette 8.2 par adhérent coché, montant = cotisation de sa fiche.
+ * Les adhérents déjà à jour, archivés ou à 0 € sont signalés et ignorés.
+ */
+function renouvelerAdhesions(adherentIds, annee, date, mode) {
+  var ids = (adherentIds || []).filter(function (x, i, t) { return x && t.indexOf(x) === i; });
+  if (!ids.length) throw new Error('Cochez au moins un adhérent.');
+  var res = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    var an = anneeCotisationValide_(annee);
+    var jour = texteVersIso_(date || '') || aujourdhuiIso_(ctx);
+    if (jour > aujourdhuiIso_(ctx)) throw new Error('La date du règlement ne peut pas être dans le futur.');
+    // écriture groupée (une seule écriture dans l'onglet) : rapide même pour 200 adhérents
+    var existants = lireExistants_(ss, 'Recettes', ctx);
+    var cat = categorieCotisation_(existants.Categories || []);
+    var adherents = {};
+    (existants.Adherents || []).forEach(function (a) { adherents[a.id] = a; });
+    var reglees = cotisationsReglees_(existants.Recettes || [], an);
+    var objets = [], ignores = [], total = 0;
+    ids.forEach(function (id) {
+      var a = adherents[id];
+      if (!a) { ignores.push(id + ' (fiche introuvable)'); return; }
+      var nom = a.nom + ' ' + a.prenom;
+      if (a.deces || a.desinscrit) { ignores.push(nom + ' (fiche aux archives)'); return; }
+      if (reglees[id]) { ignores.push(nom + ' (déjà réglée : ' + reglees[id] + ')'); return; }
+      var m = Number(a.cotisation || 0);
+      if (!(m > 0)) { ignores.push(nom + ' (cotisation à 0 €)'); return; }
+      var norm = normaliserEntree_('Recettes', objetRecetteCotisation_(ctx, { id: a.id, nom: a.nom, prenom: a.prenom, cat: cat }, an, m, jour, mode), ctx);
+      var err = norm.erreurs.concat(reglesMetier_('Recettes', norm.obj, existants, ctx, 'Cotisation'), validerObjet_('Recettes', norm.obj, existants));
+      if (err.length) throw new Error(nom + ' : ' + err.join(' '));
+      calculerChamps_('Recettes', norm.obj, ctx);
+      objets.push({ obj: norm.obj });
+      reglees[id] = 'en cours';
+      total += m;
+    });
+    var crees = ecrireImport_(ss, ctx, 'Recettes', objets);
+    if (!crees.length) throw new Error('Aucune adhésion renouvelée : ' + ignores.join(' ; ') + '.');
+    journaliser_(ss, 'Renouvellement', 'Recettes', crees[0], crees.length + ' adhésion(s) ' + an + ' renouvelée(s), ' + Math.round(total * 100) / 100 + ' €');
+    return { id: crees[0], message: crees.length + ' adhésion(s) ' + an + ' renouvelée(s) (total ' + Math.round(total * 100) / 100 + ' €) : recette(s) ' +
+      crees.join(', ') + ' créée(s) en 8.2 Adhésion.' + (ignores.length ? ' Ignoré(s) : ' + ignores.join(' ; ') + '.' : '') };
+  });
+  return reponse_(res.message, res.id);
+}
+
+/** Rappel par mail aux adhérents actifs, avec e-mail, dont la cotisation de l'année n'est pas réglée. */
+function envoyerRappelCotisations(annee, sujet, texte) {
+  var msg = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    var an = anneeCotisationValide_(annee);
+    sujet = String(sujet || '').trim() || ('Cotisation ' + an + ' aux Brunants');
+    texte = String(texte || '').trim();
+    if (!texte) throw new Error('Le texte du rappel est vide.');
+    var auj = aujourdhuiIso_(ctx);
+    var reglees = cotisationsReglees_(lireTable_(ss, 'Recettes', [], ctx), an);
+    var cibles = lireTable_(ss, 'Adherents', [], ctx).filter(function (a) {
+      return !a.desinscrit && !a.deces && (!a.dateFin || a.dateFin >= auj) && Number(a.cotisation || 0) > 0 && !reglees[a.id];
+    });
+    var avecMail = cibles.filter(function (a) { return a.email && !a.neRienEnvoyer; });
+    if (!avecMail.length) throw new Error('Aucun adhérent à relancer avec une adresse e-mail (' + cibles.length + ' cotisation(s) non réglée(s)).');
+    var corps = '<div style="font-family:Calibri,Arial,sans-serif;font-size:15px">' +
+      texte.split(/\n/).map(function (l) { return echapperHtml_(l); }).join('<br>') + '</div>';
+    var r = envoyerMail_(avecMail.map(function (a) { return a.email; }), sujet, corps, ss);
+    journaliser_(ss, 'Rappel', 'Adherents', '', 'Rappel cotisation ' + an + ' — ' + r.message);
+    return 'Rappel de cotisation ' + an + ' : ' + r.message + (cibles.length > avecMail.length ? ' ' + (cibles.length - avecMail.length) +
+      ' personne(s) sans e-mail (ou « Ne plus rien envoyer ») à contacter autrement.' : '');
+  });
+  return reponse_(msg);
+}
+var EMPREINTE_AUTOMATISATIONS_GS = '066010c9';   // Fin du fichier Automatisations.gs : rien après cette ligne.
 
 /**
  * =====================================================================
@@ -6307,7 +6474,7 @@ function ecrireRapportAssistant_(test, table, entrees, stats, details, ctx) {
 var EMPREINTE_IMPORT_GS = 'af306b04';   // Fin du fichier Import.gs : rien après cette ligne.
 
   setup();
-  return { actifALaDate_: actifALaDate_, activitesFictives_: activitesFictives_, adherentsFictifs_: adherentsFictifs_, adherentsReels_: adherentsReels_, ajouterEnBloc_: ajouterEnBloc_, ajouterJours_: ajouterJours_, analyserImport_: analyserImport_, annonceReussie_: annonceReussie_, annoncerSiPrevu_: annoncerSiPrevu_, annulerPaiement: annulerPaiement, annulerRemboursement: annulerRemboursement, appliquerDatesEcheances_: appliquerDatesEcheances_, arrondi2_: arrondi2_, assurerLignes_: assurerLignes_, assurerPrestataireAutre_: assurerPrestataireAutre_, attribuerIdsParDate_: attribuerIdsParDate_, aujourdhuiIso_: aujourdhuiIso_, avecVerrou_: avecVerrou_, avertissement_: avertissement_, baseId_: baseId_, budgetsDeDepart_: budgetsDeDepart_, c_: c_, calculerChamps_: calculerChamps_, carteColonnes_: carteColonnes_, categoriesDeDepart_: categoriesDeDepart_, champsImport: champsImport, changementsActivite_: changementsActivite_, chargerDonneesDeDepart_: chargerDonneesDeDepart_, chargerTout: chargerTout, cheminDossier_: cheminDossier_, classeur_: classeur_, cloturerActivite: cloturerActivite, completerCategoriesBureau_: completerCategoriesBureau_, contexteEcheance_: contexteEcheance_, contexte_: contexte_, controleInstallation_: controleInstallation_, controlesLecture_: controlesLecture_, convertirLecture_: convertirLecture_, corpsAnnonce_: corpsAnnonce_, corpsPointPaiements_: corpsPointPaiements_, correspondancePrestataires_: correspondancePrestataires_, creerCopieTest_: creerCopieTest_, dateIso_: dateIso_, datesEcheancesActivite_: datesEcheancesActivite_, datesLimitesPaiement_: datesLimitesPaiement_, decalerIso_: decalerIso_, depensesFictives_: depensesFictives_, deposerPieceJointe: deposerPieceJointe, desinscrire: desinscrire, desinscrireActivite: desinscrireActivite, deuxChiffres_: deuxChiffres_, doGet: doGet, domainePrestataire_: domainePrestataire_, dossierActivite_: dossierActivite_, dossierFiches_: dossierFiches_, dossierMemorise_: dossierMemorise_, dossierSauvegardes_: dossierSauvegardes_, echapperHtml_: echapperHtml_, echeancesFictives_: echeancesFictives_, ecrireEnregistrement_: ecrireEnregistrement_, ecrireImport_: ecrireImport_, ecrireLignesDeDepart_: ecrireLignesDeDepart_, ecrireRapportAssistant_: ecrireRapportAssistant_, ecrireRapportImport_: ecrireRapportImport_, effectuerSauvegarde_: effectuerSauvegarde_, emailUtilisateur_: emailUtilisateur_, empreinte_: empreinte_, enregistrer: enregistrer, enregistrerActivite: enregistrerActivite, enregistrerBudgets: enregistrerBudgets, enregistrerLocation: enregistrerLocation, enregistrerParametres: enregistrerParametres, envoisProgrammes: envoisProgrammes, envoyerAnnonce_: envoyerAnnonce_, envoyerMailTest: envoyerMailTest, envoyerMail_: envoyerMail_, envoyerPointPaiements: envoyerPointPaiements, envoyerPointPaiements_: envoyerPointPaiements_, envoyerTestAnnonce: envoyerTestAnnonce, estCopieTest_: estCopieTest_, estDansDossier_: estDansDossier_, estVide_: estVide_, filtrerOnglet_: filtrerOnglet_, formaterId_: formaterId_, genererFicheInscription: genererFicheInscription, genererId_: genererId_, hasard_: hasard_, heureNormalisee_: heureNormalisee_, horodatageFr_: horodatageFr_, idDossierDrive_: idDossierDrive_, idDrive_: idDrive_, importerDonnees: importerDonnees, include: include, infosImport: infosImport, inscriptionsFictives_: inscriptionsFictives_, inscrireActivite: inscrireActivite, inscrireActivites: inscrireActivites, inscrireUn_: inscrireUn_, installerDeclencheurs_: installerDeclencheurs_, isoFictif_: isoFictif_, isoVersDate_: isoVersDate_, isoVersFr_: isoVersFr_, jeuDeDepart_: jeuDeDepart_, journaliser_: journaliser_, ligneParId_: ligneParId_, lignesOnglet_: lignesOnglet_, lireEnregistrement_: lireEnregistrement_, lireExistants_: lireExistants_, lireFichierImport_: lireFichierImport_, lireJournal_: lireJournal_, lireParametres_: lireParametres_, lireTable_: lireTable_, listerSauvegardes: listerSauvegardes, maintenantIso_: maintenantIso_, majChampsActivite_: majChampsActivite_, marquerAnnoncesAnterieures_: marquerAnnoncesAnterieures_, menuInfoCopieTest: menuInfoCopieTest, menuOuvrirOutil: menuOuvrirOutil, menuSauvegarder: menuSauvegarder, menuSetup: menuSetup, messageLigneAutomatique_: messageLigneAutomatique_, messageSommesDues_: messageSommesDues_, mettreEnFormeJournal_: mettreEnFormeJournal_, mettreEnFormeTable_: mettreEnFormeTable_, migrerBudgetsFictifsLot1_: migrerBudgetsFictifsLot1_, miseAJourLot9_: miseAJourLot9_, mobilHomeFictif_: mobilHomeFictif_, modifierEcheance: modifierEcheance, momentAnnonce_: momentAnnonce_, momentRelance_: momentRelance_, nomComplet_: nomComplet_, nomDossierActivite_: nomDossierActivite_, normaliserEntete_: normaliserEntete_, normaliserEntree_: normaliserEntree_, normaliserLigneImport_: normaliserLigneImport_, normaliserPourEmpreinte_: normaliserPourEmpreinte_, normaliserPrestataireImport_: normaliserPrestataireImport_, notifierActivite: notifierActivite, numeroMax_: numeroMax_, objetsDepuisLignes_: objetsDepuisLignes_, onOpen: onOpen, ongletSansDonnees_: ongletSansDonnees_, ouvrirSauvegarde_: ouvrirSauvegarde_, payerEcheance: payerEcheance, payerEcheances: payerEcheances, payerUne_: payerUne_, pieceJointeBlob_: pieceJointeBlob_, planifierEcheances_: planifierEcheances_, premierParent_: premierParent_, preparerEntetes_: preparerEntetes_, preparerParametres_: preparerParametres_, prestatairesFictifs_: prestatairesFictifs_, prestatairesReels_: prestatairesReels_, purgerSauvegardes_: purgerSauvegardes_, rangerPieceJointe_: rangerPieceJointe_, recalculerAides_: recalculerAides_, recalculerInscrits_: recalculerInscrits_, recapitulatifActivite_: recapitulatifActivite_, recettesFictives_: recettesFictives_, referencesPrestataires_: referencesPrestataires_, regionDepuisCp_: regionDepuisCp_, reglesMetier_: reglesMetier_, reglesMouvement_: reglesMouvement_, reinitialiserDonnees: reinitialiserDonnees, reinscrire: reinscrire, relierAuxNouveauxPrestataires_: relierAuxNouveauxPrestataires_, rembourserEcheance: rembourserEcheance, reponse_: reponse_, reporterActivite: reporterActivite, reporterRenommageCategorie_: reporterRenommageCategorie_, restaurerSauvegarde: restaurerSauvegarde, resumeEnregistrement_: resumeEnregistrement_, resumeLigneImport_: resumeLigneImport_, retirerMarqueFin_: retirerMarqueFin_, sansAccentsMail_: sansAccentsMail_, sansAccents_: sansAccents_, sauvegardeMensuelle: sauvegardeMensuelle, sauvegarderMaintenant: sauvegarderMaintenant, sauvegardesDisponibles_: sauvegardesDisponibles_, schemaPourInterface_: schemaPourInterface_, setup: setup, sommesDues_: sommesDues_, sousCategoriePour_: sousCategoriePour_, sousDossier_: sousDossier_, statsImport_: statsImport_, styliserEntetes_: styliserEntetes_, supprimer: supprimer, supprimerFeuillesParDefaut_: supprimerFeuillesParDefaut_, supprimerLocation: supprimerLocation, supprimerParIds_: supprimerParIds_, telFictif_: telFictif_, telLisible_: telLisible_, testerImportAdherents: testerImportAdherents, texteVersIso_: texteVersIso_, texteVersNombre_: texteVersNombre_, trouverFichierImport_: trouverFichierImport_, typesCompatibles_: typesCompatibles_, usagesEnregistrement_: usagesEnregistrement_, validerObjet_: validerObjet_, verifierFichiers: verifierFichiers, verifierImport: verifierImport, verifierReferences_: verifierReferences_, verifierSauvegarde: verifierSauvegarde, versCellule_: versCellule_, viderPourRemplacement_: viderPourRemplacement_ };
+  return { actifALaDate_: actifALaDate_, activitesFictives_: activitesFictives_, adherentsFictifs_: adherentsFictifs_, adherentsReels_: adherentsReels_, ajouterEnBloc_: ajouterEnBloc_, ajouterJours_: ajouterJours_, analyserImport_: analyserImport_, anneeCotisationValide_: anneeCotisationValide_, annonceReussie_: annonceReussie_, annoncerSiPrevu_: annoncerSiPrevu_, annulerPaiement: annulerPaiement, annulerRemboursement: annulerRemboursement, appliquerDatesEcheances_: appliquerDatesEcheances_, arrondi2_: arrondi2_, assurerLignes_: assurerLignes_, assurerPrestataireAutre_: assurerPrestataireAutre_, attribuerIdsParDate_: attribuerIdsParDate_, aujourdhuiIso_: aujourdhuiIso_, avecVerrou_: avecVerrou_, avertissement_: avertissement_, baseId_: baseId_, budgetsDeDepart_: budgetsDeDepart_, c_: c_, calculerChamps_: calculerChamps_, carteColonnes_: carteColonnes_, categorieCotisation_: categorieCotisation_, categoriesDeDepart_: categoriesDeDepart_, champsImport: champsImport, changementsActivite_: changementsActivite_, chargerDonneesDeDepart_: chargerDonneesDeDepart_, chargerTout: chargerTout, cheminDossier_: cheminDossier_, classeur_: classeur_, cloturerActivite: cloturerActivite, completerCategoriesBureau_: completerCategoriesBureau_, contexteEcheance_: contexteEcheance_, contexte_: contexte_, controleInstallation_: controleInstallation_, controlesLecture_: controlesLecture_, convertirLecture_: convertirLecture_, corpsAnnonce_: corpsAnnonce_, corpsPointPaiements_: corpsPointPaiements_, correspondancePrestataires_: correspondancePrestataires_, cotisationsReglees_: cotisationsReglees_, creerCopieTest_: creerCopieTest_, dateIso_: dateIso_, datesEcheancesActivite_: datesEcheancesActivite_, datesLimitesPaiement_: datesLimitesPaiement_, decalerIso_: decalerIso_, depensesFictives_: depensesFictives_, deposerPieceJointe: deposerPieceJointe, desinscrire: desinscrire, desinscrireActivite: desinscrireActivite, deuxChiffres_: deuxChiffres_, doGet: doGet, domainePrestataire_: domainePrestataire_, dossierActivite_: dossierActivite_, dossierFiches_: dossierFiches_, dossierMemorise_: dossierMemorise_, dossierSauvegardes_: dossierSauvegardes_, echapperHtml_: echapperHtml_, echeancesFictives_: echeancesFictives_, ecrireEnregistrement_: ecrireEnregistrement_, ecrireImport_: ecrireImport_, ecrireLignesDeDepart_: ecrireLignesDeDepart_, ecrireRapportAssistant_: ecrireRapportAssistant_, ecrireRapportImport_: ecrireRapportImport_, effectuerSauvegarde_: effectuerSauvegarde_, emailUtilisateur_: emailUtilisateur_, empreinte_: empreinte_, enregistrer: enregistrer, enregistrerActivite: enregistrerActivite, enregistrerAdherentEtCotisation: enregistrerAdherentEtCotisation, enregistrerBudgets: enregistrerBudgets, enregistrerLocation: enregistrerLocation, enregistrerParametres: enregistrerParametres, envoisProgrammes: envoisProgrammes, envoyerAnnonce_: envoyerAnnonce_, envoyerMailTest: envoyerMailTest, envoyerMail_: envoyerMail_, envoyerPointPaiements: envoyerPointPaiements, envoyerPointPaiements_: envoyerPointPaiements_, envoyerRappelCotisations: envoyerRappelCotisations, envoyerTestAnnonce: envoyerTestAnnonce, estCopieTest_: estCopieTest_, estDansDossier_: estDansDossier_, estVide_: estVide_, filtrerOnglet_: filtrerOnglet_, formaterId_: formaterId_, genererFicheInscription: genererFicheInscription, genererId_: genererId_, hasard_: hasard_, heureNormalisee_: heureNormalisee_, horodatageFr_: horodatageFr_, idDossierDrive_: idDossierDrive_, idDrive_: idDrive_, importerDonnees: importerDonnees, include: include, infosImport: infosImport, inscriptionsFictives_: inscriptionsFictives_, inscrireActivite: inscrireActivite, inscrireActivites: inscrireActivites, inscrireUn_: inscrireUn_, installerDeclencheurs_: installerDeclencheurs_, isoFictif_: isoFictif_, isoVersDate_: isoVersDate_, isoVersFr_: isoVersFr_, jeuDeDepart_: jeuDeDepart_, journaliser_: journaliser_, ligneParId_: ligneParId_, lignesOnglet_: lignesOnglet_, lireEnregistrement_: lireEnregistrement_, lireExistants_: lireExistants_, lireFichierImport_: lireFichierImport_, lireJournal_: lireJournal_, lireParametres_: lireParametres_, lireTable_: lireTable_, listerSauvegardes: listerSauvegardes, maintenantIso_: maintenantIso_, majChampsActivite_: majChampsActivite_, marquerAnnoncesAnterieures_: marquerAnnoncesAnterieures_, menuInfoCopieTest: menuInfoCopieTest, menuOuvrirOutil: menuOuvrirOutil, menuSauvegarder: menuSauvegarder, menuSetup: menuSetup, messageLigneAutomatique_: messageLigneAutomatique_, messageSommesDues_: messageSommesDues_, mettreEnFormeJournal_: mettreEnFormeJournal_, mettreEnFormeTable_: mettreEnFormeTable_, migrerBudgetsFictifsLot1_: migrerBudgetsFictifsLot1_, miseAJourLot9_: miseAJourLot9_, mobilHomeFictif_: mobilHomeFictif_, modifierEcheance: modifierEcheance, momentAnnonce_: momentAnnonce_, momentRelance_: momentRelance_, nomComplet_: nomComplet_, nomDossierActivite_: nomDossierActivite_, normaliserEntete_: normaliserEntete_, normaliserEntree_: normaliserEntree_, normaliserLigneImport_: normaliserLigneImport_, normaliserPourEmpreinte_: normaliserPourEmpreinte_, normaliserPrestataireImport_: normaliserPrestataireImport_, notifierActivite: notifierActivite, numeroMax_: numeroMax_, objetRecetteCotisation_: objetRecetteCotisation_, objetsDepuisLignes_: objetsDepuisLignes_, onOpen: onOpen, ongletSansDonnees_: ongletSansDonnees_, ouvrirSauvegarde_: ouvrirSauvegarde_, payerEcheance: payerEcheance, payerEcheances: payerEcheances, payerUne_: payerUne_, pieceJointeBlob_: pieceJointeBlob_, planifierEcheances_: planifierEcheances_, premierParent_: premierParent_, preparerEntetes_: preparerEntetes_, preparerParametres_: preparerParametres_, prestatairesFictifs_: prestatairesFictifs_, prestatairesReels_: prestatairesReels_, purgerSauvegardes_: purgerSauvegardes_, rangerPieceJointe_: rangerPieceJointe_, recalculerAides_: recalculerAides_, recalculerInscrits_: recalculerInscrits_, recapitulatifActivite_: recapitulatifActivite_, recettesFictives_: recettesFictives_, referencesPrestataires_: referencesPrestataires_, regionDepuisCp_: regionDepuisCp_, reglesMetier_: reglesMetier_, reglesMouvement_: reglesMouvement_, reinitialiserDonnees: reinitialiserDonnees, reinscrire: reinscrire, relierAuxNouveauxPrestataires_: relierAuxNouveauxPrestataires_, rembourserEcheance: rembourserEcheance, renouvelerAdhesions: renouvelerAdhesions, reponse_: reponse_, reporterActivite: reporterActivite, reporterRenommageCategorie_: reporterRenommageCategorie_, restaurerSauvegarde: restaurerSauvegarde, resumeEnregistrement_: resumeEnregistrement_, resumeLigneImport_: resumeLigneImport_, retirerMarqueFin_: retirerMarqueFin_, sansAccentsMail_: sansAccentsMail_, sansAccents_: sansAccents_, sauvegardeMensuelle: sauvegardeMensuelle, sauvegarderMaintenant: sauvegarderMaintenant, sauvegardesDisponibles_: sauvegardesDisponibles_, schemaPourInterface_: schemaPourInterface_, setup: setup, sommesDues_: sommesDues_, sousCategoriePour_: sousCategoriePour_, sousDossier_: sousDossier_, statsImport_: statsImport_, styliserEntetes_: styliserEntetes_, supprimer: supprimer, supprimerFeuillesParDefaut_: supprimerFeuillesParDefaut_, supprimerLocation: supprimerLocation, supprimerParIds_: supprimerParIds_, telFictif_: telFictif_, telLisible_: telLisible_, testerImportAdherents: testerImportAdherents, texteVersIso_: texteVersIso_, texteVersNombre_: texteVersNombre_, trouverFichierImport_: trouverFichierImport_, typesCompatibles_: typesCompatibles_, usagesEnregistrement_: usagesEnregistrement_, validerObjet_: validerObjet_, verifierFichiers: verifierFichiers, verifierImport: verifierImport, verifierReferences_: verifierReferences_, verifierSauvegarde: verifierSauvegarde, versCellule_: versCellule_, viderPourRemplacement_: viderPourRemplacement_ };
 })();
 
 /* google.script.run simulé : JSON uniquement, Date interdite, fonctions « _ » privées */
@@ -6573,6 +6740,11 @@ document.addEventListener('DOMContentLoaded', function () {
           <div class="kpi-value" id="adh-kpi-deces">—</div>
           <div class="kpi-trend neutre" id="adh-kpi-deces-detail"></div>
         </div>
+        <div class="kpi-card cotis">
+          <div class="kpi-label" data-titre-annee="Cotisations réglées">Cotisations réglées</div>
+          <div class="kpi-value" id="adh-kpi-cotis">—</div>
+          <div class="kpi-trend neutre" id="adh-kpi-cotis-detail"></div>
+        </div>
       </div>
 
       <div class="panel">
@@ -6758,6 +6930,26 @@ document.addEventListener('DOMContentLoaded', function () {
               </div>
             </div>
 
+            <!-- lot 9d : règlement de la cotisation saisi avec la nouvelle fiche -->
+            <div class="bloc-reglement" id="adh-bloc-reglement">
+              <label class="case"><input type="checkbox" id="adh-reg-coche" checked> &#128182; <strong>Cotisation réglée</strong> : créer la recette en même temps que la fiche</label>
+              <div class="form-row-3" id="adh-reg-champs">
+                <div class="form-group">
+                  <label class="form-label" for="adh-reg-date">Date du règlement</label>
+                  <input class="form-input" type="date" id="adh-reg-date">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="adh-reg-mode">Mode de paiement</label>
+                  <select class="form-select" id="adh-reg-mode"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="adh-reg-annee">Cotisation de l'année</label>
+                  <select class="form-select" id="adh-reg-annee"></select>
+                </div>
+              </div>
+              <div class="form-hint" id="adh-reg-aide"></div>
+            </div>
+
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">Année entrée JMB</label>
@@ -6852,6 +7044,47 @@ document.addEventListener('DOMContentLoaded', function () {
           <div id="liste-archives"></div>
           <div class="help-text" style="margin: 12px 16px;">
             <strong>RGPD :</strong> les anciens adhérents peuvent à tout moment demander le retrait de leurs données. Le consentement pour recevoir des informations est renouvelé tacitement chaque année sauf opposition (case « Ne plus rien envoyer »).
+          </div>
+        </div>
+      </div>
+
+      <!-- lot 9d : renouvellement groupé des adhésions -->
+      <div class="panel" id="panneau-renouvellement">
+        <div class="panel-header">
+          <div class="panel-title">&#128260; Renouvellement des adhésions</div>
+          <span class="badge badge-blue" id="ren-badge"></span>
+        </div>
+        <div class="panel-body no-padding">
+          <div class="liste-aide">
+            Cochez les adhérents qui ont réglé leur cotisation, puis enregistrez-les en une fois : une recette <strong>8.2 Adhésion</strong> par personne, du montant de la cotisation de sa fiche. Les personnes déjà à jour pour l'année choisie sont marquées &#9989;.
+            <div class="ren-outils">
+              <label class="form-label" for="ren-annee">Cotisation de l'année</label>
+              <select class="form-select" id="ren-annee"></select>
+              <input class="form-input" type="search" id="ren-recherche" placeholder="Rechercher un nom…" aria-label="Rechercher un adhérent">
+              <select class="form-select" id="ren-filtre" aria-label="État de la cotisation">
+                <option value="aregler">À régler</option><option value="reglee">Réglées</option><option value="">Tous</option>
+              </select>
+              <select class="form-select" id="ren-type" aria-label="Type d'adhérent">
+                <option value="">Tous les types</option><option value="Titulaire">Titulaires</option><option value="Sympathisant">Sympathisants</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" id="ren-tout">&#9745; Cocher les personnes affichées</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="ren-rappel">&#9993;&#65039; Rappel par mail aux non réglés</button>
+            </div>
+          </div>
+          <div class="barre-paiements hidden" id="ren-barre" role="region" aria-label="Renouvellements cochés, à enregistrer">
+            <div class="barre-paiements-texte" id="ren-barre-texte"></div>
+            <label class="form-label" for="ren-date">Date du règlement</label>
+            <input class="form-input" type="date" id="ren-date">
+            <label class="form-label" for="ren-mode">Mode</label>
+            <select class="form-select" id="ren-mode"></select>
+            <button type="button" class="btn btn-primary btn-sm" id="ren-enregistrer">Enregistrer</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="ren-annuler">Tout décocher</button>
+          </div>
+          <div class="table-wrapper ren-table">
+            <table class="data-table">
+              <thead><tr><th class="center">Réglé</th><th>Adhérent</th><th>Type</th><th class="number">Cotisation</th><th>État</th></tr></thead>
+              <tbody id="ren-tbody"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -9932,6 +10165,17 @@ function tdbAlertes() {
       liste: exc.sort(function (x, y) { return (Number(y.cotisation) - Number(x.cotisation)) || x.nom.localeCompare(y.nom); }) });
   }
 
+  // 4 bis (lot 9d). Cotisations de l'année non réglées après la date limite (paramètre COTISATION_DATE_LIMITE, JJ/MM)
+  var lim = String(APP.d.parametres.COTISATION_DATE_LIMITE || '').split('/');
+  if (lim.length === 2 && typeof cotisationsAnnee === 'function') {
+    var limite = N + '-' + ('0' + lim[1]).slice(-2) + '-' + ('0' + lim[0]).slice(-2);
+    var co = cotisationsAnnee(N);
+    if (APP.d.aujourdhui > limite && co.aRegler) {
+      alertes.push({ niveau: 'warning', titre: '⏳ ' + co.aRegler + ' cotisation(s) ' + N + ' non réglée(s) après le ' + fmtDate(limite),
+        detail: co.reglees + ' / ' + (co.reglees + co.aRegler) + ' réglées · ' + fmtEuro(co.encaisse, 0) + ' encaissés', action: 'cotisations', bouton: 'Voir' });
+    }
+  }
+
   // 5. Lignes du classeur à corriger
   var av = APP.d.avertissements || [];
   if (av.length) {
@@ -9985,6 +10229,15 @@ function tdbClicAlerte(ev) {
   if (a.action === 'sauvegarder') { sauvegarderMaintenant(); return; }
   if (a.action === 'administration') { allerA('administration'); return; }
   if (a.action === 'budget') { allerA('chantier-2'); return; }
+  if (a.action === 'cotisations') {
+    allerA('chantier-1');
+    var sel = document.getElementById('ren-annee');
+    if (sel.querySelector('option[value="' + APP.annee + '"]')) sel.value = String(APP.annee);
+    document.getElementById('ren-filtre').value = 'aregler';
+    ADH.ren.ids = []; adhRendreRenouvellement();
+    document.getElementById('panneau-renouvellement').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
   allerA('chantier-3');
   var act = parId('Activites', a.cible);
   if (act && anneeDe(act.dateDebut) !== APP.annee) {
@@ -10095,6 +10348,23 @@ enregistrerRubrique('chantier-1', {
       document.getElementById('hist-saisie'), document.getElementById('hist-adherent'));
     document.getElementById('hist-adherent').addEventListener('change', adhRendreHistorique);
     document.getElementById('hist-periode').addEventListener('change', adhRendreHistorique);
+
+    // lot 9d : règlement de la cotisation (nouvelle fiche) et renouvellement groupé
+    document.getElementById('adh-reg-coche').addEventListener('change', adhMajReglement);
+    f.querySelector('[data-champ="cotisation"]').addEventListener('input', adhMajReglement);
+    f.querySelector('[data-champ="dateInscription"]').addEventListener('change', function () {
+      var an = anneeDe(this.value);
+      if (an && document.getElementById('adh-reg-annee').querySelector('option[value="' + an + '"]')) document.getElementById('adh-reg-annee').value = String(an);
+    });
+    ['ren-recherche', 'ren-filtre', 'ren-type'].forEach(function (id) {
+      document.getElementById(id).addEventListener(id === 'ren-recherche' ? 'input' : 'change', adhRendreRenouvellement);
+    });
+    document.getElementById('ren-annee').addEventListener('change', function () { ADH.ren.ids = []; adhRendreRenouvellement(); });
+    document.getElementById('ren-tbody').addEventListener('click', adhClicRenouvellement);
+    document.getElementById('ren-tout').onclick = adhRenCocherAffiches;
+    document.getElementById('ren-annuler').onclick = function () { ADH.ren.ids = []; adhRendreRenouvellement(); };
+    document.getElementById('ren-enregistrer').onclick = adhRenEnregistrer;
+    document.getElementById('ren-rappel').onclick = adhRenRappel;
 
     document.getElementById('adh-enregistrer').onclick = adhEnregistrer;
     document.getElementById('adh-annuler').onclick = function () { adhNouvelleFiche(); };
@@ -10235,6 +10505,8 @@ enregistrerRubrique('chantier-1', {
     APP.listes.archives.rafraichir();
     document.getElementById('adh-badge-archives').textContent = T('Adherents').filter(CALC.estArchive).length + ' fiche(s) archivée(s)';
     adhRendreHistorique();
+    adhPreparerListesCotisation();
+    adhRendreRenouvellement();
   }
 });
 
@@ -10343,6 +10615,11 @@ function adhRendreIndicateurs() {
   texteEl('adh-kpi-nonpart-idf-detail', pct(nIdf, non.length) + ' % des non-participants');
   texteEl('adh-kpi-nonpart-prov', nProv);
   texteEl('adh-kpi-nonpart-prov-detail', pct(nProv, non.length) + ' % des non-participants');
+
+  // lot 9d : cotisations de l'année réglées (recettes 8.2 rattachées aux adhérents)
+  var co = cotisationsAnnee(N);
+  texteEl('adh-kpi-cotis', co.reglees + ' / ' + (co.reglees + co.aRegler));
+  texteEl('adh-kpi-cotis-detail', fmtEuro(co.encaisse) + ' encaissés · ' + co.aRegler + ' à régler' + (co.exoneres ? ' · ' + co.exoneres + ' exonéré(s)' : ''));
 }
 
 /* ---------------------------------------------------------------------
@@ -10387,6 +10664,7 @@ function adhNouvelleFiche() {
   ADH.recherches.conjoint && ADH.recherches.conjoint.afficher();
   adhMajRegion();
   adhCasesFin();
+  adhInitReglement(true);
   texteEl('adh-form-titre', 'Formulaire de saisie d\'un nouvel adhérent');
   texteEl('adh-form-badge', 'Nouvelle fiche');
   texteEl('adh-enregistrer', 'Enregistrer l\'adhérent');
@@ -10399,6 +10677,7 @@ function adhModifier(a) {
   ADH.recherches.conjoint.afficher();
   adhMajRegion();
   adhCasesFin();
+  adhInitReglement(false);
   texteEl('adh-form-titre', 'Modifier ' + a.id + ' — ' + a.nom + ' ' + a.prenom);
   texteEl('adh-form-badge', CALC.situation(a) === 'Actif' ? 'Modification' : 'Fiche archivée');
   texteEl('adh-enregistrer', 'Enregistrer les modifications');
@@ -10433,7 +10712,10 @@ function adhEnregistrer() {
   if (erreurs.length) return;
   var avant = o.id ? parId('Adherents', o.id) : null;
   var versArchives = (o.desinscrit || o.deces) && !(avant && CALC.estArchive(avant));
-  appelServeur('enregistrer', ['Adherents', o])
+  var reg = adhReglementSaisi(o);
+  if (reg && reg.erreur) { afficherErreurs(f, [{ message: reg.erreur }]); return; }
+  (reg ? appelServeur('enregistrerAdherentEtCotisation', [o, reg], { attente: 'Enregistrement de la fiche et de la cotisation…' })
+       : appelServeur('enregistrer', ['Adherents', o]))
     .then(function (rep) {
       adhNouvelleFiche();
       APP.listes.adherents.surligner(rep.id);
@@ -10443,6 +10725,176 @@ function adhEnregistrer() {
     .catch(function (err) {
       afficherErreurs(f, err.message.split('\n').map(function (m) { return { message: m }; }));
     });
+}
+
+/* ---------------------------------------------------------------------
+   Lot 9d : cotisations (règlement à la création, renouvellement groupé, rappel)
+   Une cotisation réglée = une recette 8.2 rattachée à l'adhérent, avec « Année de cotisation »
+   (ou, saisie à la main sans cette année, une recette 8.2 rattachée et datée de l'année).
+   ------------------------------------------------------------------- */
+function estRecetteCotisation(x, N) {
+  if (!x.adherentId || !(Number(x.montant) > 0)) return false;
+  var an = Number(x.anneeCotisation) || (/^8\.2(\D|$)/.test(String(x.sousCategorie || '').trim()) ? anneeDe(x.date) : 0);
+  return an === N;
+}
+/** État des cotisations de l'année N pour les adhérents comptés dans l'effectif. */
+function cotisationsAnnee(N) {
+  return memo('cotisations-' + N, function () {
+    var rec = {};
+    T('Recettes').forEach(function (x) { if (estRecetteCotisation(x, N) && !rec[x.adherentId]) rec[x.adherentId] = x; });
+    var lignes = T('Adherents').filter(function (a) { return ANNEE.effectif(a, N); }).map(function (a) {
+      var r = rec[a.id] || null;
+      return { a: a, recette: r, exonere: !r && !(Number(a.cotisation) > 0) };
+    });
+    var res = { lignes: lignes, reglees: 0, aRegler: 0, exoneres: 0, encaisse: 0 };
+    lignes.forEach(function (l) {
+      if (l.recette) { res.reglees++; res.encaisse += Number(l.recette.montant); }
+      else if (l.exonere) res.exoneres++;
+      else res.aRegler++;
+    });
+    return res;
+  });
+}
+
+function adhPreparerListesCotisation() {
+  var modes = APP.d.schema.listes.MODE_PAIEMENT || [];
+  ['adh-reg-mode', 'ren-mode'].forEach(function (id) {
+    var sel = document.getElementById(id);
+    if (!sel.options.length) { remplirSelect(sel, modes); sel.value = 'Virement'; }
+  });
+  var an = anneeDe(APP.d.aujourdhui);
+  ['adh-reg-annee', 'ren-annee'].forEach(function (id) {
+    var sel = document.getElementById(id);
+    if (sel.options.length) return;
+    remplirSelect(sel, [an - 1, an, an + 1].map(function (x) { return { valeur: String(x), texte: String(x) }; }));
+    sel.value = String(id === 'ren-annee' ? APP.annee : an);
+    if (!sel.value) sel.value = String(an);
+  });
+  if (!document.getElementById('ren-date').value) document.getElementById('ren-date').value = APP.d.aujourdhui;
+  if (!document.getElementById('adh-reg-date').value) document.getElementById('adh-reg-date').value = APP.d.aujourdhui;
+  adhMajReglement();
+}
+
+/** Bloc « Cotisation réglée » : visible pour une nouvelle fiche seulement, case cochée, Virement, date du jour. */
+function adhInitReglement(nouvelle) {
+  var bloc = document.getElementById('adh-bloc-reglement');
+  bloc.classList.toggle('hidden', !nouvelle);
+  if (!nouvelle || !APP.d) return;
+  document.getElementById('adh-reg-coche').checked = true;
+  document.getElementById('adh-reg-date').value = APP.d.aujourdhui;
+  var mode = document.getElementById('adh-reg-mode');
+  if (mode.options.length) mode.value = 'Virement';
+  var annee = document.getElementById('adh-reg-annee');
+  if (annee.options.length) annee.value = String(anneeDe(APP.d.aujourdhui));
+  adhMajReglement();
+}
+function adhMajReglement() {
+  var coche = document.getElementById('adh-reg-coche').checked;
+  document.getElementById('adh-reg-champs').classList.toggle('hidden', !coche);
+  var m = Number(adhForm().querySelector('[data-champ="cotisation"]').value || 0);
+  texteEl('adh-reg-aide', !coche ? 'Aucune recette créée : le règlement se saisira plus tard, dans « Renouvellement des adhésions ».'
+    : (m > 0 ? 'À l\'enregistrement, une recette de ' + fmtEuro(m) + ' (la cotisation ci-dessus) est créée en 8.2 Adhésion, rattachée à l\'adhérent.'
+             : 'Cotisation à 0 € : décochez la case, il n\'y a rien à encaisser.'));
+}
+/** Le règlement à envoyer avec une nouvelle fiche (null : pas de recette). */
+function adhReglementSaisi(o) {
+  if (o.id || document.getElementById('adh-bloc-reglement').classList.contains('hidden') || !document.getElementById('adh-reg-coche').checked) return null;
+  var date = document.getElementById('adh-reg-date').value;
+  if (!(Number(o.cotisation) > 0)) return { erreur: 'Cotisation à 0 € : décochez « Cotisation réglée » (aucune recette à créer).' };
+  if (!date) return { erreur: 'Cotisation réglée : saisissez la date du règlement.' };
+  if (date > APP.d.aujourdhui) return { erreur: 'La date du règlement ne peut pas être dans le futur.' };
+  return { annee: document.getElementById('adh-reg-annee').value, date: date, mode: document.getElementById('adh-reg-mode').value };
+}
+
+/* Renouvellement groupé */
+ADH.ren = { ids: [] };
+function adhRenAnnee() { return Number(document.getElementById('ren-annee').value) || APP.annee; }
+function adhRenLignesAffichees() {
+  var N = adhRenAnnee();
+  var rech = sansAccents(document.getElementById('ren-recherche').value).trim();
+  var filtre = document.getElementById('ren-filtre').value, type = document.getElementById('ren-type').value;
+  return cotisationsAnnee(N).lignes.filter(function (l) {
+    if (type && l.a.type !== type) return false;
+    if (filtre === 'aregler' && (l.recette || l.exonere)) return false;
+    if (filtre === 'reglee' && !l.recette) return false;
+    return !rech || sansAccents(l.a.nom + ' ' + l.a.prenom + ' ' + l.a.id).indexOf(rech) >= 0;
+  }).sort(function (x, y) { return (x.a.nom + ' ' + x.a.prenom).localeCompare(y.a.nom + ' ' + y.a.prenom, 'fr'); });
+}
+function adhRendreRenouvellement() {
+  if (!APP.d || !document.getElementById('ren-annee').options.length) return;
+  var N = adhRenAnnee();
+  var co = cotisationsAnnee(N);
+  var parId_ = {};
+  co.lignes.forEach(function (l) { parId_[l.a.id] = l; });
+  ADH.ren.ids = ADH.ren.ids.filter(function (id) { return parId_[id] && !parId_[id].recette && !parId_[id].exonere; });
+  texteEl('ren-badge', 'Cotisations ' + N + ' : ' + co.reglees + ' réglée(s) / ' + (co.reglees + co.aRegler) + ' · ' + fmtEuro(co.encaisse));
+  var lignes = adhRenLignesAffichees();
+  document.getElementById('ren-tbody').innerHTML = lignes.length ? lignes.map(function (l) {
+    var a = l.a, coche = ADH.ren.ids.indexOf(a.id) >= 0;
+    var c = actConjoint(a), lc = c ? parId_[c.id] : null;
+    var boutonConjoint = lc && !lc.recette && !lc.exonere && ADH.ren.ids.indexOf(c.id) < 0
+      ? ' <button type="button" class="lien-bouton" data-ren-conjoint="' + echapper(c.id) + '">+ conjoint : ' + echapper(c.prenom) + '</button>' : '';
+    var etat = l.recette ? '<span class="badge badge-green">&#9989; Réglée</span><small>' + fmtDate(l.recette.date) + ' · ' + echapper(l.recette.modePaiement || '—') + ' · ' + echapper(l.recette.id) + '</small>'
+      : (l.exonere ? '<span class="badge badge-gray">Exonéré (0 €)</span>' : '<span class="badge badge-orange">&#9203; À régler</span>');
+    var cellule = l.recette || l.exonere ? '—'
+      : '<input type="checkbox" class="case-liste" data-ren="' + echapper(a.id) + '"' + (coche ? ' checked' : '') + ' aria-label="Cotisation réglée : ' + echapper(a.nom + ' ' + a.prenom) + '">';
+    return '<tr' + (coche ? ' class="ren-cochee"' : '') + '><td class="center">' + cellule + '</td><td><strong>' + echapper(a.nom) + '</strong> ' + echapper(a.prenom) +
+      ' <small class="texte-discret">' + echapper(a.id) + '</small>' + boutonConjoint + '</td><td>' + echapper(a.type) + '</td><td class="number">' +
+      fmtEuro(Number(a.cotisation || 0)) + '</td><td>' + etat + '</td></tr>';
+  }).join('') : '<tr><td colspan="5" class="center texte-discret">Personne dans cette sélection.</td></tr>';
+  adhRenMajBarre();
+}
+function adhRenMajBarre() {
+  var ids = ADH.ren.ids, total = 0;
+  ids.forEach(function (id) { var a = parId('Adherents', id); if (a) total += Number(a.cotisation || 0); });
+  document.getElementById('ren-barre').classList.toggle('hidden', !ids.length);
+  document.getElementById('ren-barre-texte').innerHTML = '<strong>' + ids.length + ' adhérent(s) coché(s)</strong> · cotisation ' + adhRenAnnee() + ' · total <strong>' + fmtEuro(total) + '</strong>';
+  texteEl('ren-enregistrer', 'Enregistrer les ' + ids.length + ' renouvellement(s)');
+}
+function adhClicRenouvellement(ev) {
+  var conj = ev.target.closest('[data-ren-conjoint]');
+  var id = conj ? conj.getAttribute('data-ren-conjoint') : (ev.target.matches('[data-ren]') ? ev.target.getAttribute('data-ren') : null);
+  if (!id) return;
+  var i = ADH.ren.ids.indexOf(id);
+  if (conj || i < 0) { if (i < 0) ADH.ren.ids.push(id); } else ADH.ren.ids.splice(i, 1);
+  adhRendreRenouvellement();
+}
+function adhRenCocherAffiches() {
+  adhRenLignesAffichees().forEach(function (l) { if (!l.recette && !l.exonere && ADH.ren.ids.indexOf(l.a.id) < 0) ADH.ren.ids.push(l.a.id); });
+  adhRendreRenouvellement();
+}
+function adhRenEnregistrer() {
+  var ids = ADH.ren.ids.slice(), N = adhRenAnnee();
+  var date = document.getElementById('ren-date').value, mode = document.getElementById('ren-mode').value;
+  if (!ids.length) return;
+  if (!date) { notifier('Saisissez la date du règlement.', 'erreur'); return; }
+  if (date > APP.d.aujourdhui) { notifier('La date du règlement ne peut pas être dans le futur.', 'erreur'); return; }
+  appelServeur('renouvelerAdhesions', [ids, N, date, mode], { attente: 'Renouvellement de ' + ids.length + ' adhésion(s) et création des recettes…' })
+    .then(function () { ADH.ren.ids = []; adhRendreRenouvellement(); })
+    .catch(function () {});
+}
+function adhRenRappel() {
+  var N = adhRenAnnee();
+  var aRelancer = cotisationsAnnee(N).lignes.filter(function (l) { return !l.recette && !l.exonere; });
+  var avecMail = aRelancer.filter(function (l) { return l.a.email && !l.a.neRienEnvoyer; });
+  if (!avecMail.length) { notifier('Aucun adhérent à relancer avec une adresse e-mail pour ' + N + ' (' + aRelancer.length + ' cotisation(s) non réglée(s)).', 'info'); return; }
+  var texte = 'Bonjour,\n\nSauf erreur de notre part, votre cotisation ' + N + ' aux Brunants n\'est pas encore réglée.\n' +
+    'Vous pouvez la régler par virement ou par chèque auprès de la trésorière.\n' +
+    'Si vous l\'avez réglée récemment, merci de ne pas tenir compte de ce message.\n\nAmicalement,\nLe bureau des Brunants';
+  fenetreFormulaire({
+    titre: 'Rappel de cotisation ' + N,
+    intro: avecMail.length + ' adhérent(s) avec e-mail recevront ce message en copie cachée' +
+      (aRelancer.length > avecMail.length ? ' ; ' + (aRelancer.length - avecMail.length) + ' autre(s), sans e-mail, sont à contacter autrement' : '') +
+      (APP.d.parametres.MODE_ENTRAINEMENT ? '. Mode entraînement : un seul message, vers l\'adresse de test.' : '.'),
+    champsHtml: '<div class="form-group"><label class="form-label">Objet</label><input class="form-input" type="text" data-champ="sujet"></div>' +
+      '<div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" rows="9" data-champ="texte"></textarea></div>',
+    valeurs: { sujet: 'Cotisation ' + N + ' aux Brunants', texte: texte },
+    bouton: 'Envoyer le rappel',
+    valider: function (o) { return String(o.texte || '').trim() ? [] : [{ cle: 'texte', message: 'Le message est vide.' }]; }
+  }).then(function (o) {
+    if (!o) return;
+    appelServeur('envoyerRappelCotisations', [N, o.sujet, o.texte], { attente: 'Envoi du rappel…' }).catch(function () {});
+  });
 }
 
 /* ---------------------------------------------------------------------

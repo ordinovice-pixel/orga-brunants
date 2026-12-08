@@ -151,6 +151,17 @@ function tdbAlertes() {
       liste: exc.sort(function (x, y) { return (Number(y.cotisation) - Number(x.cotisation)) || x.nom.localeCompare(y.nom); }) });
   }
 
+  // 4 bis (lot 9d). Cotisations de l'année non réglées après la date limite (paramètre COTISATION_DATE_LIMITE, JJ/MM)
+  var lim = String(APP.d.parametres.COTISATION_DATE_LIMITE || '').split('/');
+  if (lim.length === 2 && typeof cotisationsAnnee === 'function') {
+    var limite = N + '-' + ('0' + lim[1]).slice(-2) + '-' + ('0' + lim[0]).slice(-2);
+    var co = cotisationsAnnee(N);
+    if (APP.d.aujourdhui > limite && co.aRegler) {
+      alertes.push({ niveau: 'warning', titre: '⏳ ' + co.aRegler + ' cotisation(s) ' + N + ' non réglée(s) après le ' + fmtDate(limite),
+        detail: co.reglees + ' / ' + (co.reglees + co.aRegler) + ' réglées · ' + fmtEuro(co.encaisse, 0) + ' encaissés', action: 'cotisations', bouton: 'Voir' });
+    }
+  }
+
   // 5. Lignes du classeur à corriger
   var av = APP.d.avertissements || [];
   if (av.length) {
@@ -204,6 +215,15 @@ function tdbClicAlerte(ev) {
   if (a.action === 'sauvegarder') { sauvegarderMaintenant(); return; }
   if (a.action === 'administration') { allerA('administration'); return; }
   if (a.action === 'budget') { allerA('chantier-2'); return; }
+  if (a.action === 'cotisations') {
+    allerA('chantier-1');
+    var sel = document.getElementById('ren-annee');
+    if (sel.querySelector('option[value="' + APP.annee + '"]')) sel.value = String(APP.annee);
+    document.getElementById('ren-filtre').value = 'aregler';
+    ADH.ren.ids = []; adhRendreRenouvellement();
+    document.getElementById('panneau-renouvellement').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
   allerA('chantier-3');
   var act = parId('Activites', a.cible);
   if (act && anneeDe(act.dateDebut) !== APP.annee) {
@@ -258,4 +278,4 @@ function tdbRendreParticipation() {
 }
 
 </script>
-<!-- Fin du fichier Js_TableauDeBord.html · empreinte 73d52fb3 -->
+<!-- Fin du fichier Js_TableauDeBord.html · empreinte dd072aa2 -->

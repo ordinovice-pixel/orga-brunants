@@ -1,6 +1,6 @@
 # 04 — Architecture technique
 
-Mise à jour : 05/12/2026
+Mise à jour : 08/12/2026
 
 ## Vue d'ensemble
 
@@ -31,7 +31,7 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 | `Activites` | ID ACT-AAAA-xxx, catégorie, dates, descriptif (= texte du mail), budget prévu global, coût pour l'adhérent, coût budgété pour l'association (lot 9c : `calculerChamps_` le fixe à budget ÷ places quand les deux sont remplis), participation (automatique), nombre d'échéances (1 à 12), notification ; lot 8 : envoi programmé le / heure, relance programmée le, pièce jointe, annonce envoyée le, relance envoyée le, date initiale (avant report) ; lot 9 : notes internes, envoyer la fiche à l'organisateur, dossier Drive de l'activité, point des paiements envoyé le | Les 3 derniers champs sont tenus par l'outil (`serveur: true`), jamais effacés par un formulaire |
 | `Inscriptions` | Lien activité ↔ adhérent, statut, montant dû | |
 | `Echeances` | Une ligne par échéance ; Payé, date, ID recette générée, remboursé, ID dépense générée | Dates prévues réparties jusqu'à la veille de l'activité |
-| `Recettes` | ID REC-AAAA-xxxx ; budgété / hors budget ; origine (manuelle / automatique) ; mode de paiement, justificatif, commentaire | |
+| `Recettes` | ID REC-AAAA-xxxx ; budgété / hors budget ; origine (manuelle / automatique) ; mode de paiement, justificatif, commentaire ; lot 9d : année de cotisation (tenue par l'outil) | Cotisation réglée = recette 8.2 rattachée à l'adhérent pour l'année (DEC-110) |
 | `Depenses` | ID DEP-AAAA-xxxx ; prestataire ; activité liée ; origine (manuelle / automatique / remboursement) ; mode de paiement, justificatif, commentaire | |
 | `Categories` | Catégorie, sous-catégorie, type, « Ce qu'elle recouvre » | Catégories du bureau (DEC-087). Renommer cascade dans les autres tables |
 | `Budgets` | Année, catégorie, budget prévisionnel | |
@@ -61,6 +61,8 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 | `envoisProgrammes` (lot 9) | + point des paiements à l'organisateur N jours avant (`envoyerPointPaiements_`, DEC-106) |
 | `setup` du lot 9 (une fois) | « Tout par mail » coché sur les fiches avec e-mail, sauvegarde avant ; activités proches marquées pour le point des paiements (`miseAJourLot9_`, propriété `LOT9_MIGRE`) |
 | Import des prestataires (ajouter / remplacer) | Nettoyage du fichier du bureau, domaine deviné ; en mode entraînement, dépenses et locations rattachées aux nouveaux prestataires du même domaine ; propriété `PRESTATAIRES_REELS` → conservés par la réinitialisation et `setup` (DEC-101) |
+| Nouvelle fiche avec « Cotisation réglée » (lot 9d) | `enregistrerAdherentEtCotisation` : fiche + recette 8.2 sous un même verrou |
+| Renouvellement des adhésions (lot 9d) | `renouvelerAdhesions` : une recette 8.2 par personne, écriture groupée (`ecrireImport_`) ; `envoyerRappelCotisations` : rappel en Cci aux non réglés |
 | Assistant d'import (ajouter / remplacer) | Sauvegarde avant écriture ; « Remplacer » vide aussi les tables dépendantes ; import d'adhérents → outil marqué « adhérents réels » (DEC-084, 089) |
 | Restauration | Sauvegarde de l'état actuel, puis recopie de toutes les tables (DEC-085) |
 | Toute écriture | Ligne dans `Journal` |

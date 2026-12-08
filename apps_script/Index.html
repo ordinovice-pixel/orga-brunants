@@ -220,6 +220,11 @@
           <div class="kpi-value" id="adh-kpi-deces">—</div>
           <div class="kpi-trend neutre" id="adh-kpi-deces-detail"></div>
         </div>
+        <div class="kpi-card cotis">
+          <div class="kpi-label" data-titre-annee="Cotisations réglées">Cotisations réglées</div>
+          <div class="kpi-value" id="adh-kpi-cotis">—</div>
+          <div class="kpi-trend neutre" id="adh-kpi-cotis-detail"></div>
+        </div>
       </div>
 
       <div class="panel">
@@ -405,6 +410,26 @@
               </div>
             </div>
 
+            <!-- lot 9d : règlement de la cotisation saisi avec la nouvelle fiche -->
+            <div class="bloc-reglement" id="adh-bloc-reglement">
+              <label class="case"><input type="checkbox" id="adh-reg-coche" checked> &#128182; <strong>Cotisation réglée</strong> : créer la recette en même temps que la fiche</label>
+              <div class="form-row-3" id="adh-reg-champs">
+                <div class="form-group">
+                  <label class="form-label" for="adh-reg-date">Date du règlement</label>
+                  <input class="form-input" type="date" id="adh-reg-date">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="adh-reg-mode">Mode de paiement</label>
+                  <select class="form-select" id="adh-reg-mode"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="adh-reg-annee">Cotisation de l'année</label>
+                  <select class="form-select" id="adh-reg-annee"></select>
+                </div>
+              </div>
+              <div class="form-hint" id="adh-reg-aide"></div>
+            </div>
+
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">Année entrée JMB</label>
@@ -499,6 +524,47 @@
           <div id="liste-archives"></div>
           <div class="help-text" style="margin: 12px 16px;">
             <strong>RGPD :</strong> les anciens adhérents peuvent à tout moment demander le retrait de leurs données. Le consentement pour recevoir des informations est renouvelé tacitement chaque année sauf opposition (case « Ne plus rien envoyer »).
+          </div>
+        </div>
+      </div>
+
+      <!-- lot 9d : renouvellement groupé des adhésions -->
+      <div class="panel" id="panneau-renouvellement">
+        <div class="panel-header">
+          <div class="panel-title">&#128260; Renouvellement des adhésions</div>
+          <span class="badge badge-blue" id="ren-badge"></span>
+        </div>
+        <div class="panel-body no-padding">
+          <div class="liste-aide">
+            Cochez les adhérents qui ont réglé leur cotisation, puis enregistrez-les en une fois : une recette <strong>8.2 Adhésion</strong> par personne, du montant de la cotisation de sa fiche. Les personnes déjà à jour pour l'année choisie sont marquées &#9989;.
+            <div class="ren-outils">
+              <label class="form-label" for="ren-annee">Cotisation de l'année</label>
+              <select class="form-select" id="ren-annee"></select>
+              <input class="form-input" type="search" id="ren-recherche" placeholder="Rechercher un nom…" aria-label="Rechercher un adhérent">
+              <select class="form-select" id="ren-filtre" aria-label="État de la cotisation">
+                <option value="aregler">À régler</option><option value="reglee">Réglées</option><option value="">Tous</option>
+              </select>
+              <select class="form-select" id="ren-type" aria-label="Type d'adhérent">
+                <option value="">Tous les types</option><option value="Titulaire">Titulaires</option><option value="Sympathisant">Sympathisants</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" id="ren-tout">&#9745; Cocher les personnes affichées</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="ren-rappel">&#9993;&#65039; Rappel par mail aux non réglés</button>
+            </div>
+          </div>
+          <div class="barre-paiements hidden" id="ren-barre" role="region" aria-label="Renouvellements cochés, à enregistrer">
+            <div class="barre-paiements-texte" id="ren-barre-texte"></div>
+            <label class="form-label" for="ren-date">Date du règlement</label>
+            <input class="form-input" type="date" id="ren-date">
+            <label class="form-label" for="ren-mode">Mode</label>
+            <select class="form-select" id="ren-mode"></select>
+            <button type="button" class="btn btn-primary btn-sm" id="ren-enregistrer">Enregistrer</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="ren-annuler">Tout décocher</button>
+          </div>
+          <div class="table-wrapper ren-table">
+            <table class="data-table">
+              <thead><tr><th class="center">Réglé</th><th>Adhérent</th><th>Type</th><th class="number">Cotisation</th><th>État</th></tr></thead>
+              <tbody id="ren-tbody"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -2152,4 +2218,4 @@
 <?!= include('Js_Import'); ?>
 </body>
 </html>
-<!-- Fin du fichier Index.html · empreinte d328dc26 -->
+<!-- Fin du fichier Index.html · empreinte 84ac552b -->

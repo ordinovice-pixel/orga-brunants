@@ -1,6 +1,6 @@
 # 03 — Registre des décisions
 
-Mise à jour : 05/12/2026
+Mise à jour : 08/12/2026
 
 Format : **DEC-xxx** · date · décision · source (qui a demandé ou validé). Une décision annulée n'est pas effacée : elle est barrée et renvoie vers celle qui la remplace.
 
@@ -82,6 +82,14 @@ Format : **DEC-xxx** · date · décision · source (qui a demandé ou validé).
   - messages vert 10 s, bleu 25 s, rouge 45 s (retenus au survol) ;
   - pendant un enregistrement : barre + secondes écoulées, second clic ignoré.
   · Réunion 24/11
+- **DEC-110** · 08/12/2026 · **Lot 9d, cotisations** :
+  - nouvelle fiche : bloc « Cotisation réglée » (case cochée par défaut, date, **mode de paiement en liste, Virement par défaut**, année de cotisation) → la fiche et une recette **8.2 Adhésion** rattachée à l'adhérent sont créées ensemble (tout ou rien) ; montant = cotisation de la fiche ; pas de bloc en modification ;
+  - « cotisation réglée » = recette de montant positif, rattachée à l'adhérent, avec la nouvelle colonne `anneeCotisation` = l'année (à défaut : sous-catégorie 8.2 datée de l'année) ; cotisation de fiche à 0 € = exonéré ;
+  - panneau **Renouvellement des adhésions** (rubrique Adhérents) : année N−1 / N / N+1, filtres, cases, « + conjoint », « Cocher les personnes affichées », barre date / mode / total, une recette par personne en une écriture groupée ; déjà à jour, archivé ou à 0 € ignoré et signalé ;
+  - indicateur « Cotisations réglées » (réglées / attendues, encaissé) ; **rappel par mail** aux non réglés (texte modifiable, Cci) ; alerte du tableau de bord passé la date limite (paramètre, 31/03) ;
+  - budget d'une cotisation payée d'avance : par défaut l'année du paiement ; paramètre « recette dans le budget de l'année cotisée » (datée du 1er janvier) — **à trancher avec Maryse** ;
+  - filtre de la liste et désinscription groupée des non-renouvelés : proposés, non retenus.
+  · Jeff (« Panneau à cocher », « Indicateur », « Mail de rappel », « On décide demain avec Maryse », 08/12)
 - **DEC-109** · 05/12/2026 · **Lot 9c, coûts et suivi d'une activité** :
   - « Coût réel pour l'association, par personne » renommé **« Coût budgété pour l'association, par personne (€) »** (colonne renommée au `setup`) ; « Coût pour l'adhérent » porte la mention « montant à saisir » ;
   - **coût budgété = budget prévu global ÷ places max**, arrondi au centime, calculé et verrouillé quand les deux sont remplis (à la saisie, à l'écriture et à la lecture : une activité existante se recalcule) ; **saisie à la main sinon** ; participation = coût budgété − coût adhérent, comme avant ;

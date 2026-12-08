@@ -1,6 +1,6 @@
 # 05 — Carte des fichiers
 
-Mise à jour : 05/12/2026
+Mise à jour : 08/12/2026
 
 But : savoir **quel fichier fait quoi** sans parcourir les dossiers. À compléter à chaque création de fichier.
 
@@ -15,7 +15,7 @@ Dépôt privé **https://github.com/ordinovice-pixel/orga-brunants** (compte per
 | `memory-bank/` | Cette memory bank (copie identique aux documents du projet claude.ai) |
 | `docs/` | Cahier des charges opérationnel, compte rendu du 11/08, `Description_des_tables.md` (générée depuis le schéma), `Presentation_vitrine.md` (cas client **anonymisé**, DEC-090), `captures/` (24 captures de l'outil + 6 du guide, adhérents aux noms inventés, galerie `captures/LISEZMOI.md`) |
 | `apps_script/` | **Code de l'outil, version lot 8** (21 fichiers) + `LISEZMOI.md` (rôle de chaque fichier) |
-| `outils/` | Simulateur, tests serveur et interface, générateurs, versions de référence `reference_lot3` … `reference_lot9c`, `empreintes.py` (marques de fin, DEC-100) + `LISEZMOI.md` |
+| `outils/` | Simulateur, tests serveur et interface, générateurs, versions de référence `reference_lot3` … `reference_lot9d`, `empreintes.py` (marques de fin, DEC-100) + `LISEZMOI.md` |
 | `livrables/` | LISEZMOI des lots 1 à 8 (le lot 8 avec checklist et changements pour le bureau), assistant d'installation, assistant de mise à jour du lot 8, aperçu local, modèle d'import, `guide/` (guide illustré) |
 
 Depuis le 02/11/2026, **le dépôt est la version de référence du code** (même contenu que `Outil_Brunants_Lot8.zip`). Pour reprendre le développement : cloner le dépôt.
@@ -70,7 +70,7 @@ Depuis le 02/11/2026, **le dépôt est la version de référence du code** (mêm
 | `LISEZMOI_LotN.md` | Étapes de mise à jour, contenu du lot, **tests manuels avec valeurs attendues**, choix à valider | Jeff |
 | `Apercu_local_Brunants.html` | Aperçu hors ligne (rien n'est enregistré) | Démonstration sans Google |
 
-Historique des ZIP : `Outil_Brunants_Lot1.zip` → `…Lot2.zip` (6 fichiers modifiés) → `…Lot3.zip` (9) → `…Lot4.zip` (11) → `…Lot4b/4c` → `…Lot5` → `…Lot6` → `…Lot6b` → `…Lot6c` → `…Lot8.zip` (14 fichiers modifiés). Le dépôt GitHub garde tout ; garder aussi le dernier ZIP sur le poste de Jeff et sur le NAS. → `…Lot9.zip` (20 fichiers : marques de fin) → correctif 9b (`Code.gs`) → lot 9c (`Assistant_mise_a_jour_Lot9c.html`, 5 fichiers, `LISEZMOI_Lot9c.md` ; tests `test_serveur_lot9c.js` et `test_interface_lot9c.py`)
+Historique des ZIP : `Outil_Brunants_Lot1.zip` → `…Lot2.zip` (6 fichiers modifiés) → `…Lot3.zip` (9) → `…Lot4.zip` (11) → `…Lot4b/4c` → `…Lot5` → `…Lot6` → `…Lot6b` → `…Lot6c` → `…Lot8.zip` (14 fichiers modifiés). Le dépôt GitHub garde tout ; garder aussi le dernier ZIP sur le poste de Jeff et sur le NAS. → `…Lot9.zip` (20 fichiers : marques de fin) → correctif 9b (`Code.gs`) → lot 9c (`Assistant_mise_a_jour_Lot9c.html`, 5 fichiers, `LISEZMOI_Lot9c.md` ; tests `test_serveur_lot9c.js` et `test_interface_lot9c.py`) → lot 9d (`Assistant_mise_a_jour_Lot9d.html`, 7 fichiers, `LISEZMOI_Lot9d.md` ; tests `test_serveur_lot9d.js` et `test_interface_lot9d.py`)
 
 ## 4. Sur le Drive des Brunants
 

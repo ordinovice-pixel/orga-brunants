@@ -29,6 +29,11 @@
 
   /* ---------- Synonymes : un mot tapé cherche aussi ses équivalents ---------- */
   var SYN = {
+    // 08/12 (lot 9d)
+    renouveler: ['renouvellement', 'cotisation'],
+    renouvellement: ['renouveler', 'cotisation reglee'],
+    reglement: ['cotisation reglee', 'reglee'],
+    adhesions: ['renouvellement', 'adhesion'],
     // 05/12
     budgete: ['cout budgete', 'budget prevu global'],
     groupe: ['cocher les paiements de plusieurs inscrits', 'saisie groupee'],

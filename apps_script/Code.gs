@@ -48,14 +48,14 @@ function doGet(e) {
  * ===================================================================== */
 // <empreintes> — tenu à jour par outils/empreintes.py : ne pas modifier à la main
 var EMPREINTES_FICHIERS_ = {
-  'Automatisations.gs': 'fe99a77c',
-  'Donnees.gs': '66daf2ec',
+  'Automatisations.gs': '066010c9',
+  'Donnees.gs': '6ada559b',
   'DonneesFictives.gs': 'cfc5fbaf',
   'Import.gs': 'af306b04',
-  'Index.html': 'd328dc26',
+  'Index.html': '84ac552b',
   'Js_AG.html': '39c6980a',
   'Js_Activites.html': '5aaa567b',
-  'Js_Adherents.html': '8f0f3d2d',
+  'Js_Adherents.html': '7bbeab58',
   'Js_Administration.html': 'ef485173',
   'Js_Budget.html': '979df631',
   'Js_Calendrier.html': 'df1d12b7',
@@ -64,9 +64,9 @@ var EMPREINTES_FICHIERS_ = {
   'Js_NAS.html': 'c037944a',
   'Js_Prestataires.html': '42cd18f3',
   'Js_Procedures.html': 'fdff93f8',
-  'Js_TableauDeBord.html': '73d52fb3',
+  'Js_TableauDeBord.html': 'dd072aa2',
   'Logo.html': '2cc2bba9',
-  'Styles.html': '0f5e83ff'
+  'Styles.html': '1e45c6fc'
 };
 // </empreintes>
 
@@ -824,4 +824,4 @@ function assurerPrestataireAutre_(ss, ctx, rapport) {
   }]);
   rapport.push('Prestataires : entrée permanente « Autre » (' + ID_PRESTATAIRE_AUTRE + ') ajoutée.');
 }
-var EMPREINTE_CODE_GS = 'ffbe6ae8';   // Fin du fichier Code.gs : rien après cette ligne.
+var EMPREINTE_CODE_GS = '6306d761';   // Fin du fichier Code.gs : rien après cette ligne.

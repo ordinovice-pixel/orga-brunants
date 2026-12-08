@@ -41,6 +41,14 @@
           <dt>À quoi ça sert</dt><dd>Hommage en AG, faire-part, mise à jour des envois.</dd>
         </dl>
       </article>
+      <article class="fiche" id="adh-cotis" data-mots="cotisations reglees payees a regler encaisse exonere indicateur">
+        <h4>Cotisations réglées</h4>
+        <dl class="grille">
+          <dt>Ce que ça montre</dt><dd>« réglées / attendues » pour l'année choisie, le montant encaissé, le nombre restant à régler et les exonérés (cotisation à 0 €).</dd>
+          <dt>Comment c'est calculé</dt><dd>Parmi les adhérents de l'effectif, ceux qui ont une recette <strong>8.2 Adhésion</strong> rattachée à leur fiche pour cette année (créée avec la fiche, par le <a href="#adh-renouvellement">renouvellement</a>, ou saisie à la main dans Budget &amp; Compta avec l'adhérent).</dd>
+          <dt>À quoi ça sert</dt><dd>Savoir où en sont les renouvellements, et qui relancer.</dd>
+        </dl>
+      </article>
     </div>
 
     <figure class="capture"><img src="captures/adh-repartitions.webp" alt="Répartitions et tranches d'âge"></figure>
@@ -100,6 +108,7 @@
             <li><strong>Adresse, code postal, ville</strong> : la région se calcule toute seule.</li>
             <li><strong>Mobile, téléphone fixe, deux e-mails.</strong></li>
             <li><strong>Cotisation</strong> : 15 € proposés par défaut, modifiable pour un adhérent qui donne davantage (il apparaîtra dans les <a href="#bud-excedents">cotisations supérieures</a>).</li>
+            <li><strong>Cotisation réglée</strong> (nouvelle fiche seulement) : case cochée par défaut, avec la date du règlement, le <strong>mode de paiement</strong> (liste, <em>Virement</em> proposé) et l'année de cotisation. À l'enregistrement, l'outil crée la fiche <strong>et</strong> la recette en 8.2 Adhésion. Décochez-la si la personne paiera plus tard : le règlement se saisira dans le <a href="#adh-renouvellement">renouvellement des adhésions</a>.</li>
             <li><strong>Rattachement conjoint(e)</strong> : tapez le nom du conjoint et choisissez-le. Le lien « + conjoint : … » s'affiche ensuite sous le nom, dans les deux fiches.</li>
             <li><strong>Année entrée JMB, date sortie JMB.</strong></li>
             <li><strong>Communications</strong> : Abonné à Facebook · <strong>Recevoir toutes les communications par mail</strong> (cochée par défaut ; elle se coche aussi toute seule quand on ajoute une adresse e-mail à une fiche qui n'en avait pas — on peut la décocher) · Souhaite recevoir le Maillon papier (coché par défaut) · Ne plus rien envoyer (la personne ne reçoit plus aucune notification).</li>
@@ -108,7 +117,7 @@
         <dt>Champs vides</dt><dd>Les cases vides montrent des croix (<span class="exemple">xxxxxx</span>) à la place d'exemples de noms ou d'adresses : rien n'est pré-rempli, il n'y a pas d'exemple à effacer par erreur.</dd>
         <dt>Contrôles</dt><dd>Code postal à 5 chiffres, e-mails et téléphones valides ; pas de date de naissance ou de décès dans le futur ; date d'inscription après la naissance ; date de fin après l'inscription ; sortie JMB après l'entrée JMB ; pas de <strong>doublon</strong> (même nom, prénom et date de naissance qu'une autre fiche).</dd>
       </dl>
-      <div class="encadre auto"><strong>Ce que l'outil fait tout seul</strong>Il écrit le nom en MAJUSCULES, calcule la région, attribue le numéro ADH-…, et fait passer la fiche dans les archives si « Désinscrit » ou « Décès » est coché.</div>
+      <div class="encadre auto"><strong>Ce que l'outil fait tout seul</strong>Il écrit le nom en MAJUSCULES, calcule la région, attribue le numéro ADH-…, et fait passer la fiche dans les archives si « Désinscrit » ou « Décès » est coché. Avec « Cotisation réglée » cochée, il crée aussi la recette « Cotisation 2026 — NOM Prénom » (montant de la cotisation, 8.2 Adhésion, rattachée à la fiche) : on ne la ressaisit pas dans Budget &amp; Compta.</div>
     </article>
 
     <article class="fiche" id="adh-fin" data-mots="depart desinscription desinscrire quitter fin adhesion motif demenagement non renouvellement sante deces archives">
@@ -176,6 +185,19 @@
       <div class="encadre attention">Pour une fiche marquée « décédé », la réinscription n'est à utiliser que pour corriger une erreur de saisie.</div>
     </article>
 
+    <article class="fiche" id="adh-renouvellement" data-mots="renouvellement renouveler adhesion cotisation nouvelle annee cocher plusieurs regle a regler rappel relance mail">
+      <h4>Renouvellement des adhésions</h4>
+      <figure class="capture"><img src="captures/adh-renouvellement.webp" alt="Panneau de renouvellement des adhésions avec des cases cochées"></figure>
+      <dl class="grille">
+        <dt>Ce qu'il affiche</dt><dd>Les adhérents de l'effectif, avec l'état de leur cotisation pour l'année choisie : « ✅ Réglée » (date, mode, n° de recette), « ⏳ À régler » ou « Exonéré (0 €) ».</dd>
+        <dt>Critères</dt><dd>Cotisation de l'année (année précédente, en cours ou suivante), recherche par nom, état (À régler / Réglées / Tous), type (titulaires, sympathisants).</dd>
+        <dt>Ce qu'on peut faire</dt><dd>Cocher les personnes qui ont payé — <span class="bouton">+ conjoint</span> coche aussi le conjoint, <span class="bouton">☑ Cocher les personnes affichées</span> coche toute la sélection — puis, dans la barre orange, choisir la date et le mode (<em>Virement</em> par défaut) et cliquer sur <span class="bouton plein">Enregistrer les N renouvellement(s)</span>. Voir le <a href="#tuto-renouveler">tuto</a>.</dd>
+        <dt>Rappel par mail</dt><dd><span class="bouton">✉️ Rappel par mail aux non réglés</span> ouvre un message modifiable, envoyé en copie cachée aux personnes « À régler » qui ont un e-mail (en mode entraînement : à l'adresse de test seulement). Les personnes sans e-mail sont comptées à part, pour un appel ou un courrier.</dd>
+      </dl>
+      <div class="encadre auto"><strong>Ce que l'outil fait tout seul</strong>Une recette <strong>8.2 Adhésion</strong> par personne, du montant de la cotisation de sa fiche, rattachée à l'adhérent, en une seule écriture. Une personne déjà à jour, aux archives ou à 0 € est signalée et ignorée : pas de double saisie.</div>
+      <div class="encadre info">La recette est datée du jour du paiement : une cotisation 2027 payée en décembre 2026 compte dans le budget 2026. Un paramètre permet de la dater du 1er janvier de l'année cotisée (choix à faire avec la trésorière).</div>
+    </article>
+
     <article class="fiche" id="adh-historique" data-mots="historique adherent activites suivies participation association cumul toutes les annees">
       <h4>Historique d'un adhérent</h4>
       <figure class="capture"><img src="captures/adh-historique.webp" alt="Historique des activités d'un adhérent"></figure>
@@ -201,7 +223,8 @@
         <li>Tapez le nom <strong>EXERCICE</strong> et le prénom <strong>Paul</strong>.</li>
         <li>Laissez la date d'inscription (aujourd'hui) et le type <strong>Titulaire</strong>.</li>
         <li>Saisissez l'adresse « 1 rue du Test », le code postal <strong>91160</strong> et la ville : la région « Île-de-France » s'affiche.</li>
-        <li>La cotisation de 15 € est proposée. Cliquez sur <span class="bouton plein">Enregistrer l'adhérent</span>.</li>
+        <li>La cotisation de 15 € est proposée. Dessous, « <strong>Cotisation réglée</strong> » est cochée, mode <em>Virement</em> : la recette sera créée avec la fiche. Pour une fiche d'essai comme celle-ci, <strong>décochez-la</strong> (une fiche qui a une recette ne peut plus être supprimée).</li>
+        <li>Cliquez sur <span class="bouton plein">Enregistrer l'adhérent</span>.</li>
       </ol>
       <figure class="capture"><img src="captures/tuto-adherent-fiche.webp" alt="Fiche adhérent remplie avec les étapes numérotées"><figcaption>Les numéros correspondent aux étapes 2 à 6 (1 = sexe, 2 = nom, 3 = date d'inscription, 4 = région calculée, 5 = cotisation, 6 = enregistrer).</figcaption></figure>
       <div class="resultat"><strong>Résultat :</strong> le message « Adhérent ADH-… créé » s'affiche, la ligne apparaît surlignée dans la liste. Au tableau de bord, l'effectif et les nouveaux arrivants augmentent de 1.</div>
@@ -249,6 +272,19 @@
       </ol>
       <figure class="capture moyenne"><img src="captures/tuto-deces.webp" alt="Case Décès cochée dans la fiche"></figure>
       <div class="resultat"><strong>Résultat :</strong> la fiche passe dans les archives, et le décès est compté dans l'indicateur « Décès » de l'année.</div>
+    </div>
+
+    <div class="tuto" id="tuto-renouveler" data-mots="renouveler adhesions nouvelle annee cotisations plusieurs membres rapidement cocher">
+      <h4>Renouveler les adhésions de la nouvelle année <span class="duree">5 min</span></h4>
+      <p class="objectif">Exemple : enregistrer les cotisations 2027 reçues par virement cette semaine.</p>
+      <ol class="etapes">
+        <li>Rubrique <strong>Adhérents</strong>, panneau <strong>Renouvellement des adhésions</strong> : choisissez <strong>2027</strong> dans « Cotisation de l'année ». Le filtre « À régler » est déjà choisi.</li>
+        <li>Cochez la case de chaque personne qui a payé (tapez son nom dans la recherche pour la trouver vite). Pour un couple, cliquez sur <span class="bouton">+ conjoint</span>.</li>
+        <li>Dans la barre orange : vérifiez le nombre de personnes et le total, la date et le mode (<em>Virement</em>).</li>
+        <li>Cliquez sur <span class="bouton plein">Enregistrer les N renouvellement(s)</span>.</li>
+      </ol>
+      <div class="resultat"><strong>Résultat :</strong> les personnes passent en « ✅ Réglée », une recette par personne apparaît dans Budget &amp; Compta (8.2 Adhésion), et l'indicateur « Cotisations réglées » augmente.</div>
+      <div class="encadre astuce">Tous les sympathisants ont payé ? Filtre « Sympathisants », puis <span class="bouton">☑ Cocher les personnes affichées</span> : un seul clic pour toute la liste.</div>
     </div>
 
     <div class="tuto" id="tuto-maillon" data-mots="maillon papier envoi etiquettes courrier liste export excel publipostage">

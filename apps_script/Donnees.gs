@@ -19,7 +19,7 @@
  * =====================================================================
  */
 
-var VERSION_OUTIL = 'Lot 9c — coût budgété automatique, paiements groupés, suivi des sommes (décembre 2026)';
+var VERSION_OUTIL = 'Lot 9d — règlement de la cotisation à l\'inscription, renouvellement groupé des adhésions (décembre 2026)';
 
 /* ---------------------------------------------------------------------
  * Listes de valeurs autorisées (listes déroulantes)
@@ -193,6 +193,8 @@ var SCHEMA = {
       c_('sousCategorie', 'Sous-catégorie', 'texte'),
       c_('activiteId', 'ID activité', 'ref', { table: 'Activites' }),
       c_('adherentId', 'ID adhérent', 'ref', { table: 'Adherents' }),
+      // lot 9d : cotisation de quelle année (renouvellement, règlement à la création d'une fiche) ; tenu par l'outil
+      c_('anneeCotisation', 'Année de cotisation', 'nombre', { min: 2000, max: 2100, entier: true, serveur: true }),
       c_('budgete', 'Budgété / Hors budget', 'liste', { valeurs: LISTES.BUDGETE, defaut: 'Budgété' }),
       c_('origine', 'Origine', 'liste', { valeurs: LISTES.ORIGINE_REC, defaut: 'Saisie manuelle' }),
       c_('echeanceId', "ID de l'échéance source", 'texte'),
@@ -318,7 +320,11 @@ var PARAMETRES_DEF = [
   { cle: 'LIEN_AGENDA', libelle: 'Lien vers les agendas Google', type: 'texte', defaut: '',
     description: "Adresse ouverte par le bouton « Ouvrir les agendas Google » de la rubrique Calendrier (compte Google des Brunants)." },
   { cle: 'JOURS_POINT_PAIEMENTS', libelle: "Point des paiements à l'organisateur : jours avant l'activité", type: 'nombre', defaut: 10,
-    description: "L'organisateur reçoit automatiquement la liste des payés et des impayés ce nombre de jours avant l'activité (si « Envoyer à l'organisateur » est coché). 0 = jamais d'envoi automatique." }
+    description: "L'organisateur reçoit automatiquement la liste des payés et des impayés ce nombre de jours avant l'activité (si « Envoyer à l'organisateur » est coché). 0 = jamais d'envoi automatique." },
+  { cle: 'COTISATION_ANNEE_COTISEE', libelle: "Cotisation payée d'avance : recette dans le budget de l'année cotisée", type: 'oui_non', defaut: false,
+    description: "Non (par défaut) : la recette est datée du jour du paiement (une cotisation 2027 payée en décembre 2026 compte dans le budget 2026). Oui : elle est datée du 1er janvier de l'année cotisée (budget 2027), la date réelle restant en commentaire." },
+  { cle: 'COTISATION_DATE_LIMITE', libelle: 'Date limite des cotisations (JJ/MM)', type: 'texte', defaut: '31/03',
+    description: "Passé cette date, le tableau de bord signale les cotisations de l'année non réglées." }
 ];
 
 var TITRES_PARAMETRES = ['Clé', 'Paramètre', 'Valeur', 'Description'];
@@ -1077,6 +1083,10 @@ function enregistrerParametres(valeurs) {
       if (isNaN(n) || n < 0) { erreurs.push('« ' + def.libelle + ' » doit être un nombre positif.'); return; }
       if (cle === 'NB_SAUVEGARDES' && (n < 1 || Math.round(n) !== n)) erreurs.push('« ' + def.libelle + ' » doit être un nombre entier d\'au moins 1.');
       v = n;
+    } else if (cle === 'COTISATION_DATE_LIMITE') {
+      var m = /^\s*(\d{1,2})\/(\d{1,2})\s*$/.exec(v);
+      if (!m || Number(m[1]) < 1 || Number(m[1]) > 31 || Number(m[2]) < 1 || Number(m[2]) > 12) erreurs.push('« ' + def.libelle + ' » : jour et mois au format JJ/MM (ex. 31/03).');
+      else v = ('0' + Number(m[1])).slice(-2) + '/' + ('0' + Number(m[2])).slice(-2);
     } else if (cle === 'DEPARTEMENTS_IDF') {
       if (!/^\s*\d{2}(\s*[,;]\s*\d{2})*\s*$/.test(v)) erreurs.push('« ' + def.libelle + ' » : numéros à 2 chiffres séparés par des virgules (ex. 75, 77, 78).');
     }
@@ -1490,4 +1500,4 @@ function sousCategoriePour_(categories, table, categorie, sous) {
     return c.categorie === categorie && normaliserEntete_(c.sousCategorie) === normaliserEntete_(sous) && types.indexOf(c.type) >= 0;
   }) ? sous : '';
 }
-var EMPREINTE_DONNEES_GS = '66daf2ec';   // Fin du fichier Donnees.gs : rien après cette ligne.
+var EMPREINTE_DONNEES_GS = '6ada559b';   // Fin du fichier Donnees.gs : rien après cette ligne.

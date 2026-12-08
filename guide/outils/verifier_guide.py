@@ -9,7 +9,8 @@ REQ = [('rembourser', 'tuto-rembourser'), ('decede', 'tuto-deces'), ('cotisation
        ('payer', 'tuto-payer'), ('quitter', 'tuto-desinscrire'), ('à compléter', 'adh-acompleter'), ('maillon', 'tuto-maillon'),
        ('facture prestataire', 'pre-factures'), ('retard', 'tdb-alertes'), ('budget prévisionnel', 'bud-budgets'), ('conjoint', 'adh-fiche'),
        ('participation association', 'glo-participation'), ('changer année', 'bases-annee'), ('mobilhome aide', 'act-mh'),
-       ('coût budgété', 'glo-cout-reel'), ('cocher plusieurs paiements', 'act-suivi')]
+       ('coût budgété', 'glo-cout-reel'), ('cocher plusieurs paiements', 'act-suivi'),
+       ('renouveler les adhesions', 'adh-renouvellement')]
 erreurs = []
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--lang=fr-FR'])

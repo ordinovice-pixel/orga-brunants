@@ -270,6 +270,13 @@ with sync_playwright() as p:
         return a.nom + ' ' + a.prenom; }""")
     choisir_adherent('#hist-saisie', nom_hist)
     shot('adh-historique', '#panneau-historique')
+    # lot 9d : renouvellement des adhésions, quelques cases cochées
+    page.evaluate("""() => { const s = document.getElementById('ren-annee'); s.value = String(APP.annee + 1); ADH.ren.ids = [];
+        adhRenLignesAffichees().filter(l => !l.recette && !l.exonere).slice(1, 4).forEach(l => ADH.ren.ids.push(l.a.id));
+        adhRendreRenouvellement(); }""")
+    page.wait_for_timeout(200)
+    shot('adh-renouvellement', '#panneau-renouvellement', max_h=600)
+    page.evaluate("ADH.ren.ids = []; document.getElementById('ren-annee').value = String(APP.annee); adhRendreRenouvellement()")
 
     # =====================================================================
     # 4. BUDGET & COMPTA
@@ -379,6 +386,7 @@ with sync_playwright() as p:
     page.fill(f + '[data-champ="adresse"]', '1 rue du Test')
     page.type(f + '[data-champ="codePostal"]', '91160')
     page.fill(f + '[data-champ="ville"]', 'Saulx-les-Chartreux')
+    page.uncheck('#adh-reg-coche'); page.dispatch_event('#adh-reg-coche', 'change')   # lot 9d : fiche d'essai, sans recette
     shot('tuto-adherent-fiche', '#panneau-fiche-adherent', items=[
         {'sel': f + '[data-champ="sexe"]', 'n': '1'},
         {'sel': f + '[data-champ="nom"]', 'n': '2'},
