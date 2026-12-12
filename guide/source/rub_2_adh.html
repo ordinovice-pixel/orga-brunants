@@ -109,6 +109,8 @@
             <li><strong>Mobile, téléphone fixe, deux e-mails.</strong></li>
             <li><strong>Cotisation</strong> : 15 € proposés par défaut, modifiable pour un adhérent qui donne davantage (il apparaîtra dans les <a href="#bud-excedents">cotisations supérieures</a>).</li>
             <li><strong>Cotisation réglée</strong> (nouvelle fiche seulement) : case cochée par défaut, avec la date du règlement, le <strong>mode de paiement</strong> (liste, <em>Virement</em> proposé) et l'année de cotisation. À l'enregistrement, l'outil crée la fiche <strong>et</strong> la recette en 8.2 Adhésion. Décochez-la si la personne paiera plus tard : le règlement se saisira dans le <a href="#adh-renouvellement">renouvellement des adhésions</a>.</li>
+            <li><strong>🎁 Cotisation offerte cette année</strong> (nouvelle fiche seulement, CR du 09/12/2026) : pour une inscription <strong>en fin d'année</strong>. Aucune recette n'est créée ; la fiche garde sa cotisation normale (15 €) et la personne sera « à régler » l'année suivante. C'est l'une ou l'autre : cocher « offerte » décoche « réglée ».
+              <figure class="capture moyenne"><img src="captures/adh-offerte.webp" alt="Bloc règlement avec la case Cotisation offerte cette année cochée"></figure></li>
             <li><strong>Rattachement conjoint(e)</strong> : tapez le nom du conjoint et choisissez-le. Le lien « + conjoint : … » s'affiche ensuite sous le nom, dans les deux fiches.</li>
             <li><strong>Année entrée JMB, date sortie JMB.</strong></li>
             <li><strong>Communications</strong> : Abonné à Facebook · <strong>Recevoir toutes les communications par mail</strong> (cochée par défaut ; elle se coche aussi toute seule quand on ajoute une adresse e-mail à une fiche qui n'en avait pas — on peut la décocher) · Souhaite recevoir le Maillon papier (coché par défaut) · Ne plus rien envoyer (la personne ne reçoit plus aucune notification).</li>
@@ -147,7 +149,7 @@
         <dt>Ce qu'elle affiche</dt><dd>Une ligne par adhérent : N°, Nom (et conjoint), Prénom, Type, Adresse postale, Âge, Téléphone · E-mail (numéros écrits par paires : <strong>06 32 45 54 89</strong>), Cotisation, Participation Association (€), Désinscrit.</dd>
         <dt>Critères</dt><dd>Les mêmes personnes que l'<a href="#adh-effectif">effectif</a> : les adhérents d'aujourd'hui pour l'année en cours, ceux du 31 décembre pour une année passée. Les personnes parties ou décédées sont dans les <a href="#adh-archives">archives</a>. Triée par nom.</dd>
         <dt>Filtres</dt><dd>Type · Région · Sexe · Maillon (papier ou non) · Communications par mail · Participation (participant ou non) · <a href="#adh-acompleter">À compléter</a>.</dd>
-        <dt>Boutons</dt><dd><span class="bouton plein">+ Nouvel adhérent</span> · case <strong>Désinscrit</strong> · clic sur le <strong>montant de Participation</strong> → <a href="#adh-historique">historique</a> · ✎ · 🗑 · Exporter en CSV : <strong>adresse, complément, code postal et ville</strong> dans des colonnes séparées, ainsi que téléphone, fixe et e-mail (pratique pour les étiquettes et le publipostage).</dd>
+        <dt>Boutons</dt><dd><span class="bouton plein">+ Nouvel adhérent</span> · case <strong>Désinscrit</strong> · clic sur le <strong>montant de Participation</strong> → <a href="#adh-historique">historique</a> · ✎ · 🗑 · exports <strong>CSV, Excel, PDF</strong> : <strong>adresse, complément, code postal et ville</strong> dans des colonnes séparées, ainsi que téléphone, fixe et e-mail (pratique pour les étiquettes et le publipostage).</dd>
         <dt>À quoi elle sert</dt><dd>Retrouver un adhérent, préparer un envoi, sortir une liste pour un organisateur.</dd>
       </dl>
     </article>
@@ -189,12 +191,13 @@
       <h4>Renouvellement des adhésions</h4>
       <figure class="capture"><img src="captures/adh-renouvellement.webp" alt="Panneau de renouvellement des adhésions avec des cases cochées"></figure>
       <dl class="grille">
-        <dt>Ce qu'il affiche</dt><dd>Les adhérents de l'effectif, avec l'état de leur cotisation pour l'année choisie : « ✅ Réglée » (date, mode, n° de recette), « ⏳ À régler » ou « Exonéré (0 €) ».</dd>
+        <dt>Ce qu'il affiche</dt><dd>Les adhérents de l'effectif, avec l'état de leur cotisation pour l'année choisie : « ✅ Réglée » (date, mode, n° de recette), « ⏳ À régler », « 🎁 Offerte » (inscription en fin d'année : ni réglée, ni à régler, pas de rappel) ou « Exonéré (0 €) ».</dd>
         <dt>Critères</dt><dd>Cotisation de l'année (année précédente, en cours ou suivante), recherche par nom, état (À régler / Réglées / Tous), type (titulaires, sympathisants).</dd>
         <dt>Ce qu'on peut faire</dt><dd>Cocher les personnes qui ont payé — <span class="bouton">+ conjoint</span> coche aussi le conjoint, <span class="bouton">☑ Cocher les personnes affichées</span> coche toute la sélection — puis, dans la barre orange, choisir la date et le mode (<em>Virement</em> par défaut) et cliquer sur <span class="bouton plein">Enregistrer les N renouvellement(s)</span>. Voir le <a href="#tuto-renouveler">tuto</a>.</dd>
         <dt>Rappel par mail</dt><dd><span class="bouton">✉️ Rappel par mail aux non réglés</span> ouvre un message modifiable, envoyé en copie cachée aux personnes « À régler » qui ont un e-mail (en mode entraînement : à l'adresse de test seulement). Les personnes sans e-mail sont comptées à part, pour un appel ou un courrier.</dd>
       </dl>
-      <div class="encadre auto"><strong>Ce que l'outil fait tout seul</strong>Une recette <strong>8.2 Adhésion</strong> par personne, du montant de la cotisation de sa fiche, rattachée à l'adhérent, en une seule écriture. Une personne déjà à jour, aux archives ou à 0 € est signalée et ignorée : pas de double saisie.</div>
+      <div class="encadre auto"><strong>Ce que l'outil fait tout seul</strong>Une recette <strong>8.2 Adhésion</strong> par personne, du montant de la cotisation de sa fiche, rattachée à l'adhérent, en une seule écriture. Une personne déjà à jour, aux archives, à 0 € ou dont la cotisation est offerte cette année est signalée et ignorée : pas de double saisie.</div>
+      <div class="encadre info"><strong>Cotisation de l'année suivante payée en décembre</strong>(CR du 09/12/2026) Notez le paiement dans le commentaire de la fiche en décembre, puis cochez la personne dans le renouvellement de la nouvelle année en janvier.</div>
       <div class="encadre info">La recette est datée du jour du paiement : une cotisation 2027 payée en décembre 2026 compte dans le budget 2026. Un paramètre permet de la dater du 1er janvier de l'année cotisée (choix à faire avec la trésorière).</div>
     </article>
 
@@ -292,7 +295,7 @@
       <ol class="etapes">
         <li>Choisissez l'année en cours en haut de page.</li>
         <li>Dans la liste des adhérents, filtre <strong>Maillon → Maillon papier</strong>.</li>
-        <li>Cliquez sur <span class="bouton">📥 Exporter en CSV</span> et ouvrez le fichier dans Excel : adresse, code postal et ville sont dans des colonnes séparées (étiquettes, publipostage…). Les personnes parties n'y sont pas.</li>
+        <li>Cliquez sur <span class="bouton">📊 Excel</span> (ou <span class="bouton">📥 CSV</span>) et ouvrez le fichier dans Excel : adresse, code postal et ville sont dans des colonnes séparées (étiquettes, publipostage…). Les personnes parties n'y sont pas.</li>
       </ol>
       <div class="encadre astuce">Même principe pour une liste d'e-mails : filtre <em>Communications par mail → Tout par mail</em>, puis export.</div>
     </div>

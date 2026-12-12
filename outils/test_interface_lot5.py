@@ -72,7 +72,7 @@ def tableau_de_bord(t, n, auj, cotisation_defaut):
     nouveaux = sum(1 for a in t['Adherents'] if a['dateInscription'][:4] == str(n))
     dep = [d for d in t['Depenses'] if d['date'][:4] == str(n)]
     rec = [r for r in t['Recettes'] if r['date'][:4] == str(n)]
-    bud = [b for b in t['Budgets'] if int(b['annee']) == n]
+    bud = [b for b in t['Budgets'] if int(b['annee']) == n and b.get('sens') != 'Recettes']   # lot 10 : recettes prévues à part
     cats = {}
     for b in bud:
         cats.setdefault(b['categorie'], [0.0, 0.0, 0.0])[0] += num(b['montant'])

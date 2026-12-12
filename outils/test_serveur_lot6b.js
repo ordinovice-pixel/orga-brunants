@@ -36,11 +36,11 @@ const t = d.tables;
 console.log('\n1. Catégories du bureau');
 const cats = t.Categories;
 const majeures = [...new Set(cats.map(c => c.categorie))];
-verif(cats.length === 28 && majeures.length === 8, '8 catégories, 28 sous-catégories (7.8 ajoutée au lot 8)');
+verif(cats.length === 29 && majeures.length === 8, '8 catégories, 29 sous-catégories (7.8 ajoutée au lot 8, 8.4 au lot 10)');
 verif(majeures.join(' | ') === '1. Séjours et villégiatures | 2. Sorties et spectacles | 3. Convivialité et fêtes | 4. Loisirs et animations | 5. Culture, créativité et bien-être | 6. Informatique et apprentissages | 7. Fonctionnement association | 8. Subvention et Adhésions',
   'noms et ordre des catégories conformes au document');
 const nums = cats.map(c => c.sousCategorie.split(' ')[0]);
-verif(nums.join(',') === '1.1,1.2,1.3,2.1,2.2,2.3,3.1,3.2,3.3,4.1,4.2,4.3,5.1,5.2,6.1,6.2,6.3,7.1,7.2,7.3,7.4,7.5,7.6,7.7,7.8,8.1,8.2,8.3', 'sous-catégories numérotées 1.1 à 8.3 (« Randonnées » renumérotée 2.3)');
+verif(nums.join(',') === '1.1,1.2,1.3,2.1,2.2,2.3,3.1,3.2,3.3,4.1,4.2,4.3,5.1,5.2,6.1,6.2,6.3,7.1,7.2,7.3,7.4,7.5,7.6,7.7,7.8,8.1,8.2,8.3,8.4', 'sous-catégories numérotées 1.1 à 8.4 (« Randonnées » renumérotée 2.3)');
 verif(cats.every(c => c.descriptif && c.descriptif.length > 10), 'chaque sous-catégorie a son descriptif « Ce qu\'elle recouvre »');
 verif(cats.filter(c => c.categorie === C8).every(c => c.type === 'Recette') && cats.filter(c => c.categorie !== C8).every(c => c.type === 'Les deux'), 'types : 1 à 7 « Les deux » (dépenses et recettes liées), 8 « Recette »');
 verif(cats.find(c => c.sousCategorie === '7.3 Communication et information').descriptif.indexOf('Le Maillon') === 0, 'descriptif repris du document (7.3 : « Le Maillon : imprimerie… »)');
@@ -50,7 +50,8 @@ const connues = new Set(cats.map(c => c.categorie + '|' + c.sousCategorie));
 const orphelines = ['Activites', 'Recettes', 'Depenses'].map(n => t[n].filter(x => !connues.has(x.categorie + '|' + x.sousCategorie)).length);
 verif(orphelines.join('/') === '0/0/0', 'toutes les activités, recettes et dépenses ont une catégorie et une sous-catégorie du bureau');
 verif(d.avertissements.length === 0, 'aucun avertissement');
-verif(t.Budgets.length === 14 && !t.Budgets.some(b => b.categorie === C8) && new Set(t.Budgets.map(b => b.categorie)).size === 7, '14 budgets : 7 catégories de dépenses × 2025-2026 (pas de budget pour la catégorie 8)');
+const tB = t.Budgets.filter(b => b.sens !== 'Recettes');   // lot 10 : recettes prévues à part
+verif(tB.length === 14 && !tB.some(b => b.categorie === C8) && new Set(tB.map(b => b.categorie)).size === 7, '14 budgets : 7 catégories de dépenses × 2025-2026 (pas de budget pour la catégorie 8)');
 const sc = (tab, s) => t[tab].filter(x => x.sousCategorie === s);
 verif(sc('Recettes', '8.2 Adhésion').length > 5 && sc('Recettes', '8.2 Adhésion').every(r => /^Cotisations/.test(r.libelle)), 'cotisations → 8.2 Adhésion');
 verif(sc('Recettes', '8.1 Subvention').length > 0 && sc('Recettes', '8.1 Subvention').every(r => /^Subvention/.test(r.libelle)), 'subventions → 8.1 Subvention');
@@ -91,7 +92,7 @@ console.log('\n4. Mise à jour d\'un classeur du lot 6 (anciennes catégories)')
   const av = JSON.parse(JSON.stringify(c6.chargerTout()));
   verif(av.tables.Categories.length === 42 && av.avertissements.length === 0, 'sans réinitialisation, rien n\'est cassé (anciennes catégories conservées)');
   const ap = JSON.parse(JSON.stringify(c6.reinitialiserDonnees()));
-  verif(ap.donnees.tables.Categories.length === 28 && ap.donnees.avertissements.length === 0 && ap.donnees.tables.Budgets.length === 14, 'après « Réinitialiser » : catégories du bureau, 14 budgets, aucun avertissement');
+  verif(ap.donnees.tables.Categories.length === 29 && ap.donnees.avertissements.length === 0 && ap.donnees.tables.Budgets.filter(b => b.sens !== 'Recettes').length === 14, 'après « Réinitialiser » : catégories du bureau, 14 budgets, aucun avertissement');
   verif(!/anciennes catégories/.test(vm.runInContext('setup()', c6)), 'setup suivant : plus d\'alerte');
 }
 
@@ -103,7 +104,7 @@ console.log('\n5. Mise à jour d\'un classeur du lot 6b (décisions du 22/10)');
   charger(c6, ICI);
   const rapport = vm.runInContext('setup()', c6);
   const ap = JSON.parse(JSON.stringify(c6.chargerTout()));
-  verif(avant.tables.Categories.length === 26 && ap.tables.Categories.length === 28 && ap.tables.Categories.some(c => c.sousCategorie === '8.3 Dons' && c.type === 'Recette') && /8\.3 Dons/.test(rapport), 'setup ajoute « 8.3 Dons » sans réinitialisation');
+  verif(avant.tables.Categories.length === 26 && ap.tables.Categories.length === 29 && ap.tables.Categories.some(c => c.sousCategorie === '8.3 Dons' && c.type === 'Recette') && /8\.3 Dons/.test(rapport), 'setup ajoute « 8.3 Dons » sans réinitialisation');
   verif(/7\.7\)/.test(ap.tables.Categories.find(c => c.sousCategorie === '7.2 Gestion administrative et financière').descriptif) && /descriptif de 7\.2/.test(rapport), 'descriptif de 7.2 mis à jour');
   verif(Number(avant.parametres.NB_SAUVEGARDES) === 12 && Number(ap.parametres.NB_SAUVEGARDES) === 24 && /de 12 à 24/.test(rapport), 'sauvegardes conservées : 12 → 24');
   verif(ap.avertissements.length === 0 && ap.tables.Recettes.length === avant.tables.Recettes.length, 'données conservées, aucun avertissement');

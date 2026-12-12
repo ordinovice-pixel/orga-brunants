@@ -154,7 +154,8 @@
   Fichier.prototype.getLastUpdated = function () { return new Date(this.cree.getTime()); };
   Fichier.prototype.getBlob = function () {
     var self = this;
-    return { getDataAsString: function () { return self.contenu || ''; }, getName: function () { return self.nom; } };
+    return { getDataAsString: function () { return self.contenu || ''; }, getName: function () { return self.nom; },
+             getContentType: function () { return self.mime; }, fichierId: self.id };
   };
   Fichier.prototype.getUrl = function () { return 'https://drive.google.com/file/d/' + this.id + '/view'; };
   Fichier.prototype.getAs = function (mime) {
@@ -436,9 +437,12 @@
             appendTable: function (cellules) {
               var copie = cellules.map(function (l) { return l.slice(); });
               doc.tableaux.push(copie);
+              doc.largeurs = doc.largeurs || [];
+              var largeurs = []; doc.largeurs.push(largeurs);   // lot 10 : largeurs de colonnes de chaque tableau
               var cellule = avecRepli({ editAsText: texte });
               var ligne = avecRepli({ getCell: function () { return cellule; } });
-              return avecRepli({ getRow: function () { return ligne; } });
+              var tableau = avecRepli({ getRow: function () { return ligne; }, setColumnWidth: function (c, w) { largeurs[c] = w; return tableau; } });
+              return tableau;
             }
           });
           return avecRepli({

@@ -74,7 +74,7 @@ with sync_playwright() as p:
     fond = page.evaluate("getComputedStyle(document.body).backgroundColor")
     panneau = page.evaluate("getComputedStyle(document.querySelector('.panel')).backgroundColor")
     verif(fond == 'rgb(236, 238, 239)' and panneau == 'rgb(247, 246, 242)', f'fond général {fond}, panneaux {panneau} (plus de blanc pur)')
-    verif(any(x in page.inner_text('.sidebar') for x in ('Lot 8', 'Lot 9')), 'version affichée : lot 8 (ou suivant)')
+    verif(any(x in page.inner_text('.sidebar') for x in ('Lot 8', 'Lot 9', 'Lot 10')), 'version affichée : lot 8 (ou suivant)')
 
     print('\n2. Fiche activité : libellés et annonce')
     aller('chantier-3')

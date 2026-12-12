@@ -157,9 +157,9 @@ erreur(() => appel('enregistrerLocation', { adherentId: archive.id, campingId: '
 console.log('\n8. Fiche d\'inscription (Google Doc + PDF)');
 r = appel('genererFicheInscription', idAct);
 const docs = G('FauxGAS.documents');
-const doc = Object.values(docs)[0];
+const doc = Object.values(docs).pop();   // lot 10 : la fiche faite avec l'annonce est remplacée par celle-ci
 const tableau = doc.tableaux[1];
-verif(/générée/.test(r.message) && r.urlDoc && r.urlPdf, r.message);
+verif(/générée|mise à jour/.test(r.message) && r.urlDoc && r.urlPdf, r.message);
 verif(doc.paragraphes[0].texte === 'Sortie test 3 fois' && doc.paragraphes[0].titre === 'HEADING1' && doc.images === 1 && !doc.paysage, 'titre = nom de l\'activité, logo, page en portrait (lot 9)');
 const infos = doc.tableaux[0].map(l => l[0]);
 verif(['Descriptif', 'Date(s)', 'Lieu', 'Organisateur', 'Nombre de places', 'Budget prévu global', 'Coût pour l\'adhérent', 'Participation de l\'association par personne', 'Date limite de paiement'].every(x => infos.includes(x)),

@@ -99,7 +99,7 @@ with sync_playwright() as p:
     print('\n4. Administration → Catégories')
     page.click('.nav-item[data-section="administration"]'); page.wait_for_timeout(300)
     liste = '#liste-categories-table'
-    verif(page.inner_text(liste + ' .liste-compteur strong') == '28', '28 lignes')
+    verif(page.inner_text(liste + ' .liste-compteur strong') == '29', '29 lignes (8.4 au lot 10)')
     premiere = page.inner_text(liste + ' tbody tr >> nth=0')
     verif('1.1 Séjours 7j. et +' in premiere and 'Transport, hébergement' in premiere, 'triées dans l\'ordre du document, avec la colonne « Ce qu\'elle recouvre »')
     page.fill(liste + ' .liste-recherche', '2.3 Randonnées'); page.wait_for_timeout(150)

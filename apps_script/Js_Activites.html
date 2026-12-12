@@ -53,6 +53,8 @@ enregistrerRubrique('chantier-3', {
     f.querySelector('[data-champ="dateRelance"]').addEventListener('input', function () { this.removeAttribute('data-auto'); });
     document.getElementById('act-pj-choisir').onclick = function () { document.getElementById('act-pj-fichier').click(); };
     document.getElementById('act-pj-fichier').addEventListener('change', actDeposerPieceJointe);
+    document.getElementById('act-img-choisir').onclick = function () { document.getElementById('act-img-fichier').click(); };
+    document.getElementById('act-img-fichier').addEventListener('change', actDeposerImage);
     document.getElementById('act-nouvelle').onclick = function () { actNouvelle(); actAller('panneau-fiche-activite'); f.querySelector('[data-champ="nom"]').focus(); };
     // lot 9 : aperçu et test du mail
     document.getElementById('act-apercu-mail').onclick = actApercuMail;
@@ -61,7 +63,8 @@ enregistrerRubrique('chantier-3', {
     // ---- Activité sélectionnée
     document.getElementById('act-selection').addEventListener('change', function () { ACT.selection = this.value; actRendreSelection(); });
     document.getElementById('act-modifier-selection').onclick = function () { var a = parId('Activites', ACT.selection); if (a) actModifier(a); };
-    document.getElementById('act-fiche-inscription').onclick = actGenererFiche;
+    document.getElementById('act-fiche-inscription').onclick = function () { actGenererFiche(false); };
+    document.getElementById('act-fiche-envoyer').onclick = function () { actGenererFiche(true); };
     document.getElementById('act-notifier').onclick = actNotifier;
     document.getElementById('act-reporter').onclick = actReporter;
     document.getElementById('act-point-paiements').onclick = actPointPaiements;
@@ -102,6 +105,11 @@ enregistrerRubrique('chantier-3', {
       function (a) { return !CALC.estArchive(a); });
     fm.addEventListener('change', mhInfoAide);
     fm.querySelector('[data-champ="adherentId"]').addEventListener('change', mhInfoAide);
+    document.getElementById('mh-conjoint-case').addEventListener('change', function () {
+      var adh = parId('Adherents', fm.querySelector('[data-champ="adherentId"]').value), c = actConjoint(adh);
+      fm.querySelector('[data-champ="conjointId"]').value = this.checked && c ? c.id : '';
+      mhInfoAide();
+    });
     document.getElementById('mh-enregistrer').onclick = mhEnregistrer;
     document.getElementById('mh-annuler').onclick = mhNouvelle;
     document.getElementById('mh-nouvelle').onclick = function () { mhNouvelle(); actAller('panneau-mobilhome'); };
@@ -132,11 +140,13 @@ enregistrerRubrique('chantier-3', {
       exportNom: 'activites',
       vide: 'Aucune activité pour cette année.'
     });
+    diffCreerListe();   // lot 10 : synthèse de la diffusion des plaquettes
     APP.listes.mobilhome = new Liste({
       conteneur: 'liste-mobilhome',
       colonnes: [
         { cle: 'id', titre: 'N°', classe: 'nowrap' },
-        { cle: 'adherent', titre: 'Adhérent', valeur: function (m) { return nomAdherent(m.adherentId); } },
+        { cle: 'adherent', titre: 'Adhérent', valeur: function (m) { return nomAdherent(m.adherentId) + (m.conjointId ? ' + ' + nomAdherent(m.conjointId) : ''); } },
+        { cle: 'datePaiement', titre: 'Payée le', type: 'date', classe: 'nowrap', valeur: function (m) { var d = mhDatePaiement(m); return d === '9999-12-31' ? '' : d; } },
         { cle: 'typeAdh', titre: 'Type', type: 'liste', valeur: function (m) { var a = parId('Adherents', m.adherentId); return a ? a.type : ''; } },
         { cle: 'camping', titre: 'Camping', type: 'liste', valeur: function (m) { return libellePrestataire(m.campingId) || '(non renseigné)'; } },
         { cle: 'semaine', titre: 'Semaine du', type: 'date', classe: 'nowrap' },
@@ -227,6 +237,9 @@ enregistrerRubrique('chantier-3', {
     ACT.recherches.mobilhome.afficher();
     mhInfoAide();
     APP.listes.activites.rafraichir();
+    APP.listes.diffusion.rafraichir();
+    var majD = diffDerniereMaj();
+    texteEl('diff-maj', majD ? 'Mise à jour du ' + fmtDate(majD) : 'Pas encore mise à jour');
     APP.listes.mobilhome.rafraichir();
     APP.listes.aidesMh.rafraichir();
     var auPlafond = mhAidesParTitulaire().filter(function (x) { return !x.reste; }).length;
@@ -608,7 +621,7 @@ function actRendreSelection() {
   }
   var zone = document.getElementById('act-fiche-resume');
   if (ACT.panierPour !== ACT.selection) { ACT.panierPour = ACT.selection; ACT.panier = []; }
-  ['act-modifier-selection', 'act-fiche-inscription', 'act-notifier', 'act-reporter', 'ins-inscrire', 'act-point-paiements', 'act-cloturer'].forEach(function (b) { document.getElementById(b).disabled = !a; });
+  ['act-modifier-selection', 'act-fiche-inscription', 'act-fiche-envoyer', 'act-notifier', 'act-reporter', 'ins-inscrire', 'act-point-paiements', 'act-cloturer'].forEach(function (b) { document.getElementById(b).disabled = !a; });
   if (a) document.getElementById('act-cloturer').disabled = a.statut === 'Terminé' || a.statut === 'Annulé';
   if (a) document.getElementById('act-point-paiements').disabled = !a.organisateur;
   actRendreHistorique(a);
@@ -903,8 +916,11 @@ function actRendrePanier() {
   document.getElementById('ins-inscrire').textContent = ACT.panier.length > 1 ? 'Inscrire les ' + ACT.panier.length + ' personnes' : 'Inscrire';
 }
 
-function actGenererFiche() {
-  appelServeur('genererFicheInscription', [ACT.selection], { attente: 'Génération de la fiche d\'inscription (Google Doc + PDF)…' })
+/** envoyer = false : la fiche est (re)générée sans mail ; true : « Envoyer l'état à jour à l'organisateur » (lot 10). */
+function actGenererFiche(envoyer) {
+  var a = parId('Activites', ACT.selection);
+  if (envoyer && a && !a.envoyerOrganisateur) { notifier('Case « Envoyer la fiche d\'inscription à l\'organisateur » non cochée dans la fiche de l\'activité.', 'info'); return; }
+  appelServeur('genererFicheInscription', [ACT.selection, !!envoyer], { attente: envoyer ? 'Fiche d\'inscription à jour et envoi à l\'organisateur…' : 'Génération de la fiche d\'inscription (Google Doc + PDF)…' })
     .then(function (rep) {
       var z = document.getElementById('act-fiche-liens');
       z.innerHTML = '&#128196; Fiche générée : <a class="lien" href="' + echapper(rep.urlDoc) + '" target="_blank" rel="noopener">ouvrir le Google Doc</a> · ' +
@@ -1035,7 +1051,8 @@ function actApercuMail() {
     titre: 'Aperçu du mail d\'annonce',
     champsHtml: '<div class="apercu-mail"><div class="apercu-entete"><div><strong>De :</strong> Les Brunants</div>' +
       '<div><strong>À :</strong> compte des Brunants · adhérents en copie cachée (Cci)</div><div><strong>Objet :</strong> ' + echapper(o.nom || '(intitulé de l\'activité)') + '</div></div>' +
-      '<div class="apercu-corps">' + echapper(o.descriptif).replace(/\n/g, '<br>') + '</div>' + pj + '</div>' +
+      '<div class="apercu-corps">' + echapper(o.descriptif).replace(/\n/g, '<br>') +
+      (o.imageMail ? '<div class="apercu-image">&#128444;&#65039; Ici, l\'image de la plaquette s\'affiche dans le mail (' + lienJustificatif(o.imageMail) + ')</div>' : '') + '</div>' + pj + '</div>' +
       '<div class="form-hint">La relance éventuelle a le même texte, avec l\'objet « Rappel : ' + echapper(o.nom || '…') + ' ». Les notes internes n\'y figurent jamais.</div>',
     bouton: 'M\'envoyer un test'
   }).then(function (r) { if (r) actTestMail(); });
@@ -1045,7 +1062,7 @@ function actApercuMail() {
 function actTestMail() {
   var o = lireFormulaire(actForm());
   if (!o.descriptif) { notifier('Rédigez d\'abord le descriptif : c\'est le seul contenu du mail.', 'info'); return; }
-  appelServeur('envoyerTestAnnonce', [{ id: o.id, nom: o.nom, descriptif: o.descriptif, pieceJointe: o.pieceJointe }], { attente: 'Envoi du mail de test à l\'adresse des Brunants…' }).catch(function () {});
+  appelServeur('envoyerTestAnnonce', [{ id: o.id, nom: o.nom, descriptif: o.descriptif, pieceJointe: o.pieceJointe, imageMail: o.imageMail }], { attente: 'Envoi du mail de test à l\'adresse des Brunants…' }).catch(function () {});
 }
 
 /** Point des paiements envoyé à l'organisateur (payés / impayés). */
@@ -1116,6 +1133,24 @@ function actDeposerPieceJointe() {
   lecteur.readAsDataURL(fichier);
 }
 
+/** Image du corps du mail choisie sur le PC (lot 10) : rangée sur le Drive comme la pièce jointe. */
+function actDeposerImage() {
+  var entree = document.getElementById('act-img-fichier'), fichier = entree.files && entree.files[0];
+  if (!fichier) return;
+  if (!/^image\/(jpeg|png)$/.test(fichier.type)) { notifier('Choisissez une image JPG ou PNG.', 'erreur'); entree.value = ''; return; }
+  if (fichier.size > 5 * 1024 * 1024) { notifier('Image trop lourde (' + Math.round(fichier.size / 1048576) + ' Mo) : 5 Mo au plus.', 'erreur'); entree.value = ''; return; }
+  var lecteur = new FileReader();
+  lecteur.onload = function () {
+    var b64 = String(lecteur.result).split(',')[1] || '';
+    var idAct = actForm().querySelector('[data-champ="id"]').value;
+    appelServeur('deposerPieceJointe', [fichier.name, fichier.type, b64, idAct], { attente: 'Envoi de l\'image sur le Drive…' })
+      .then(function (rep) { actForm().querySelector('[data-champ="imageMail"]').value = rep.url; })
+      .catch(function () {})
+      .then(function () { entree.value = ''; });
+  };
+  lecteur.readAsDataURL(fichier);
+}
+
 /** « Reporter à une autre date » : même activité (ID, inscrits, paiements), nouvelle date. */
 function actReporter() {
   var a = parId('Activites', ACT.selection);
@@ -1150,33 +1185,72 @@ function actReporter() {
    ------------------------------------------------------------------- */
 function mhForm() { return document.getElementById('form-mobilhome'); }
 
+/** Date qui ordonne les aides d'une location (date du paiement ; avant le lot 10 : date de la dépense). */
+function mhDatePaiement(m) {
+  if (m.datePaiement) return m.datePaiement;
+  var d = m.depenseId ? parId('Depenses', m.depenseId) : null;
+  return d ? d.date : '9999-12-31';
+}
+
+/**
+ * Même règle que le serveur (CR du 09/12/2026) : aides aux premières semaines PAYÉES, titulaires seulement,
+ * NB_AIDES_MOBILHOME par personne et par an ; un conjoint titulaire qui part aussi a son aide sur son propre quota.
+ * courant = location en cours de saisie (remplace celle de même id). Renvoie { id: { tit, conj } }.
+ */
+function mhSimulerAides(annee, courant) {
+  var p = APP.d.parametres, plafond = Number(p.NB_AIDES_MOBILHOME), montant = Number(p.AIDE_MOBILHOME);
+  var locs = T('MobilHome').filter(function (m) { return Number(m.annee) === annee && (!courant || m.id !== courant.id); })
+    .map(function (m) { return { id: m.id, adherentId: m.adherentId, conjointId: m.conjointId, cout: Number(m.coutLocation || 0), ordre: mhDatePaiement(m) }; });
+  if (courant) locs.push(courant);
+  locs.sort(function (a, b) { return a.ordre.localeCompare(b.ordre) || String(a.id || '~').localeCompare(String(b.id || '~')); });
+  var tit = function (id) { var a = id ? parId('Adherents', id) : null; return !!(a && a.type === 'Titulaire'); };
+  var util = {}, res = {};
+  locs.forEach(function (m) {
+    var t = 0, c = 0;
+    if (tit(m.adherentId) && (util[m.adherentId] || 0) < plafond) { t = Math.min(montant, m.cout); util[m.adherentId] = (util[m.adherentId] || 0) + 1; }
+    if (m.conjointId && m.conjointId !== m.adherentId && tit(m.conjointId) && (util[m.conjointId] || 0) < plafond) {
+      c = Math.min(montant, Math.max(0, m.cout - t));
+      if (c > 0) util[m.conjointId] = (util[m.conjointId] || 0) + 1;
+    }
+    res[m.id || ''] = { tit: t, conj: c };
+  });
+  return res;
+}
+
 /** Aide prévue pour la location en cours de saisie (même règle que le serveur). */
 function mhInfoAide() {
   var f = mhForm(), info = document.getElementById('mh-info-aide');
   if (!APP.d) return;
   var o = lireFormulaire(f);
   var adh = o.adherentId ? parId('Adherents', o.adherentId) : null;
-  var p = APP.d.parametres, plafond = Number(p.NB_AIDES_MOBILHOME), aide = Number(p.AIDE_MOBILHOME);
+  // case « le conjoint part aussi » : seulement si l'adhérent a un conjoint dans le fichier
+  var conj = actConjoint(adh), caseC = document.getElementById('mh-conjoint-case');
+  document.getElementById('mh-conjoint-bloc').classList.toggle('desactive', !conj);
+  caseC.disabled = !conj;
+  if (!conj) { caseC.checked = false; f.querySelector('[data-champ="conjointId"]').value = ''; o.conjointId = ''; }
+  else caseC.checked = o.conjointId === conj.id;
+  texteEl('mh-conjoint-libelle', conj ? conj.prenom + ' ' + conj.nom + ' (' + conj.type.toLowerCase() + ') part aussi' : 'Le conjoint part aussi (aucun conjoint dans la fiche)');
+  var p = APP.d.parametres, plafond = Number(p.NB_AIDES_MOBILHOME);
   if (!adh || !o.semaine) { info.textContent = 'Choisissez un adhérent et une semaine : l\'aide est calculée automatiquement.'; info.className = 'help-text'; return; }
   var annee = anneeDe(o.semaine);
-  if (adh.type !== 'Titulaire') {
-    info.innerHTML = '<strong>Sympathisant :</strong> pas d\'aide (réservée aux titulaires). L\'adhérent paiera le coût complet.';
-    info.className = 'help-text'; return;
-  }
-  var autres = T('MobilHome').filter(function (m) { return m.adherentId === adh.id && Number(m.annee) === annee && m.id !== o.id; });
-  var avant = autres.filter(function (m) { return m.semaine < o.semaine; }).length;
-  var cout = Number(o.coutLocation || 0);
-  if (avant < plafond) {
-    var deplacee = autres.length >= plafond;
-    info.innerHTML = '<strong>Titulaire :</strong> aide de ' + aide + ' € (aide n° ' + (avant + 1) + ' sur ' + plafond + ' en ' + annee + ')' +
-      (cout ? ' → part de l\'adhérent : ' + fmtEuro(Math.max(0, cout - aide)) : '') +
-      (deplacee ? '.<br>Cette semaine est plus tôt dans l\'année : l\'aide d\'une semaine plus tardive sera retirée pour respecter le plafond.' : '.');
-    info.className = 'help-text';
-  } else {
-    info.innerHTML = '<strong>Plafond atteint :</strong> ' + adh.prenom + ' ' + adh.nom + ' a déjà ' + plafond + ' aide(s) en ' + annee + ' (semaines du ' +
-      autres.filter(function (m) { return Number(m.aideAsso) > 0; }).map(function (m) { return fmtDate(m.semaine); }).join(', ') + '). Pas d\'aide pour cette semaine.';
-    info.className = 'help-text alerte';
-  }
+  var ancien = o.id ? parId('MobilHome', o.id) : null;
+  var ordre = o.dateLignes || (ancien ? mhDatePaiement(ancien) : APP.d.aujourdhui);
+  var cout = Number(o.coutLocation || 0) || 1;   // coût pas encore saisi : on regarde seulement s'il y a droit
+  var sim = mhSimulerAides(annee, { id: o.id || '', adherentId: adh.id, conjointId: o.conjointId, cout: cout, ordre: ordre });
+  var r = sim[o.id || ''] || { tit: 0, conj: 0 };
+  var avant = {};
+  T('MobilHome').forEach(function (m) { avant[m.id] = Number(m.aideAsso || 0); });
+  var retirees = Object.keys(sim).filter(function (id) { return id && avant[id] !== undefined && sim[id].tit + sim[id].conj < avant[id]; });
+  var nomC = conj && o.conjointId ? conj.prenom + ' ' + conj.nom : '';
+  var parts = [];
+  if (adh.type !== 'Titulaire') parts.push(adh.prenom + ' ' + adh.nom + ' : sympathisant, pas d\'aide (réservée aux titulaires)');
+  else parts.push(adh.prenom + ' ' + adh.nom + ' : ' + (r.tit > 0 ? 'aide de ' + fmtEuro(r.tit) : 'plafond de ' + plafond + ' aides atteint en ' + annee + ' (premières semaines payées)'));
+  if (nomC) parts.push(nomC + ' : ' + (r.conj > 0 ? 'aide de ' + fmtEuro(r.conj) : (conj.type !== 'Titulaire' ? 'sympathisant, pas d\'aide' : 'plafond atteint en ' + annee)));
+  var total = r.tit + r.conj;
+  info.innerHTML = '<strong>' + (total > 0 ? 'Aide de l\'association : ' + fmtEuro(total) : 'Pas d\'aide') + '</strong> — ' + parts.map(echapper).join(' · ') +
+    (Number(o.coutLocation) > 0 ? ' → part payée : ' + fmtEuro(Math.max(0, Number(o.coutLocation) - total)) : '') + '.' +
+    (retirees.length ? '<br>Cette semaine est payée plus tôt : l\'aide d\'une location payée plus tard sera retirée pour respecter le plafond (' + retirees.join(', ') + ').' : '');
+  info.className = 'help-text' + (total > 0 || adh.type !== 'Titulaire' ? '' : ' alerte');
 }
 
 function mhNouvelle() {
@@ -1191,7 +1265,7 @@ function mhNouvelle() {
 
 function mhModifier(m) {
   var dep = m.depenseId ? parId('Depenses', m.depenseId) : null;
-  remplirFormulaire(mhForm(), Object.assign({}, m, { dateLignes: dep ? dep.date : '' }));
+  remplirFormulaire(mhForm(), Object.assign({}, m, { dateLignes: m.datePaiement || (dep ? dep.date : '') }));
   ACT.recherches.mobilhome.afficher();
   texteEl('mh-form-titre', 'Modifier la location ' + m.id);
   texteEl('mh-form-badge', 'Modification');
@@ -1232,15 +1306,190 @@ function mhSupprimer(m) {
 function mhAidesParTitulaire() {
   var N = APP.annee, plafond = Number(APP.d.parametres.NB_AIDES_MOBILHOME);
   var par = {};
-  T('MobilHome').filter(function (m) { return Number(m.annee) === N; }).forEach(function (m) {
-    var a = parId('Adherents', m.adherentId);
+  // lot 10 : un conjoint titulaire qui part aussi compte sa semaine et son aide (aideConjoint)
+  var ajouter = function (id, aide) {
+    var a = parId('Adherents', id);
     if (!a || a.type !== 'Titulaire') return;
-    par[m.adherentId] = par[m.adherentId] || { id: m.adherentId, adherentId: m.adherentId, nom: a.nom + ' ' + a.prenom, semaines: 0, aides: 0, montant: 0, plafond: plafond };
-    var x = par[m.adherentId];
-    x.semaines++;
-    if (Number(m.aideAsso) > 0) { x.aides++; x.montant += Number(m.aideAsso); }
+    par[id] = par[id] || { id: id, adherentId: id, nom: a.nom + ' ' + a.prenom, semaines: 0, aides: 0, montant: 0, plafond: plafond };
+    par[id].semaines++;
+    if (aide > 0) { par[id].aides++; par[id].montant += aide; }
+  };
+  T('MobilHome').filter(function (m) { return Number(m.annee) === N; }).forEach(function (m) {
+    var conj = Number(m.aideConjoint || 0);
+    ajouter(m.adherentId, Number(m.aideAsso || 0) - conj);
+    if (m.conjointId) ajouter(m.conjointId, conj);
   });
   return Object.keys(par).map(function (k) { par[k].reste = Math.max(0, plafond - par[k].aides); return par[k]; });
 }
+
+/* =====================================================================
+   SYNTHÈSE DE LA DIFFUSION DES PLAQUETTES (lot 10, CR du 09/12/2026)
+   Le tableau de Patrice, tenu par l'outil : les dates d'envoi et de relance
+   SONT celles des envois programmés ; ✎ pour ajuster ce qui a vraiment été fait.
+   ===================================================================== */
+
+/** « 12/09/2026 14:00 — … » → « 2026-09-12 » ('' si la trace ne commence pas par une date). */
+function diffDateTrace(trace) {
+  var m = String(trace || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
+}
+function diffFait(trace) { return !!trace && !/^(Échec|Non envoyée|Sans objet)/.test(String(trace)); }
+
+/** État de l'envoi de la plaquette : { date, fait, texte, detail }. */
+function diffEnvoi(a) {
+  if (a.diffEnvoiAutre) return { date: a.diffEnvoiAutre, fait: true, texte: fmtDate(a.diffEnvoiAutre), detail: 'par un autre moyen' };
+  if (diffFait(a.annonceEnvoyee)) {
+    var d = diffDateTrace(a.annonceEnvoyee);
+    return { date: d, fait: true, texte: d ? fmtDate(d) : 'fait', detail: d ? 'par l\'outil' : String(a.annonceEnvoyee) };
+  }
+  if (/^Échec/.test(String(a.annonceEnvoyee || ''))) return { date: '', fait: false, texte: 'échec', detail: String(a.annonceEnvoyee), echec: true };
+  if (a.notification && a.dateEnvoi) return { date: a.dateEnvoi, fait: false, texte: 'prévu le ' + fmtDate(a.dateEnvoi),
+    detail: a.statut === 'En préparation' ? 'partira quand l\'activité sera ouverte' : 'à ' + (a.heureEnvoi || '09:00') };
+  if (a.notification && a.statut === 'En préparation') return { date: '', fait: false, texte: 'à l\'ouverture', detail: 'partira quand l\'activité sera ouverte' };
+  return { date: '', fait: false, texte: '—', detail: a.notification ? '' : 'pas d\'annonce par mail' };
+}
+/** État de la relance : { date, fait, texte, detail }. */
+function diffRelance(a) {
+  if (a.diffRelanceAutre) return { date: a.diffRelanceAutre, fait: true, texte: fmtDate(a.diffRelanceAutre), detail: 'par un autre moyen' };
+  var t = String(a.relanceEnvoyee || '');
+  if (diffFait(t)) { var d = diffDateTrace(t); return { date: d, fait: true, texte: d ? fmtDate(d) : 'faite', detail: d ? 'par l\'outil' : t }; }
+  if (/^Non envoyée/.test(t)) return { date: '', fait: false, texte: 'pas de relance', detail: t };
+  if (/^Échec/.test(t)) return { date: '', fait: false, texte: 'échec', detail: t, echec: true };
+  if (a.dateRelance) return { date: a.dateRelance, fait: false, texte: 'prévue le ' + fmtDate(a.dateRelance), detail: '' };
+  return { date: '', fait: false, texte: 'pas de relance', detail: '' };
+}
+/** « Terminé » : annulée, complète, passée… (déduit de la fiche ; le motif va dans le commentaire). */
+function diffTermine(a) {
+  var nb = actInscrits(a.id).length, fin = a.dateFin || a.dateDebut;
+  if (a.statut === 'Annulé') return 'Annulé';
+  if (a.statut === 'Terminé' || (fin && fin < APP.d.aujourdhui)) return 'Terminé';
+  if (a.statut === 'Complet' || (a.maxParticipants && nb >= Number(a.maxParticipants))) return 'Complet (' + nb + '/' + (a.maxParticipants || nb) + ')';
+  return '';
+}
+function diffReponse(a) {
+  var r = String(a.reponseAvant || '');
+  return /^\d{4}-\d{2}-\d{2}$/.test(r) ? fmtDate(r) : r;
+}
+/** Semaine ISO « 2026-S37 » d'une date AAAA-MM-JJ. */
+function diffSemaine(iso) {
+  if (!iso) return '';
+  var p = iso.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+  var j = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - j);
+  var debut = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return d.getUTCFullYear() + '-S' + ('0' + Math.ceil(((d - debut) / 86400000 + 1) / 7)).slice(-2);
+}
+/** Plaquettes envoyées (ou prévues) la même semaine : { ACT-…: ['Autre activité', …] } (besoin de Guy, CR du 09/12). */
+function diffMemeSemaine(lignes) {
+  var par = {}, res = {};
+  lignes.forEach(function (a) {
+    if (a.statut === 'Annulé') return;
+    var s = diffSemaine(diffEnvoi(a).date);
+    if (s) (par[s] = par[s] || []).push(a);
+  });
+  Object.keys(par).forEach(function (s) {
+    if (par[s].length < 2) return;
+    par[s].forEach(function (a) { res[a.id] = par[s].filter(function (b) { return b.id !== a.id; }).map(function (b) { return b.nom; }); });
+  });
+  return res;
+}
+function diffLignes() {
+  return actActivitesAnnee(APP.annee).slice().sort(function (a, b) { return String(a.dateDebut).localeCompare(String(b.dateDebut)); });
+}
+function diffDerniereMaj() {
+  var m = '';
+  diffLignes().forEach(function (a) { var p = String(a.diffMaj || '').split('/'); if (p.length === 3) { var iso = p[2] + '-' + p[1] + '-' + p[0]; if (iso > m) m = iso; } });
+  return m;
+}
+
+function diffCreerListe() {
+  var cache = { semaine: null };
+  var semaine = function () { if (!cache.semaine) cache.semaine = diffMemeSemaine(diffLignes()); return cache.semaine; };
+  var ouiNon = function (v) { return v ? '<span class="diff-ok" title="Oui">&#10004;</span>' : '<span class="texte-discret">—</span>'; };
+  APP.listes.diffusion = new Liste({
+    conteneur: 'liste-diffusion',
+    colonnes: [
+      { cle: 'nom', titre: 'Activité', rendu: function (a) { return '<strong>' + echapper(a.nom) + '</strong> <span class="texte-discret">' + echapper(a.id) + '</span>'; } },
+      { cle: 'dateDebut', titre: 'Date de l\'événement', type: 'date', classe: 'nowrap', filtre: false },
+      { cle: 'reponseAvant', titre: 'Réponse avant le', valeur: diffReponse, classe: 'nowrap', filtre: false },
+      { cle: 'envoi', titre: 'Envoi', filtre: false, valeur: function (a) { var e = diffEnvoi(a), w = semaine()[a.id]; return e.texte + (w ? ' (même semaine que ' + w.join(', ') + ')' : ''); },
+        rendu: function (a) {
+          var e = diffEnvoi(a), w = semaine()[a.id];
+          return '<span class="' + (e.fait ? 'diff-fait' : (e.echec ? 'diff-echec' : 'diff-prevu')) + '" title="' + echapper(e.detail) + '">' + (e.fait ? '&#10004; ' : (e.date ? '&#128339; ' : '')) + echapper(e.texte) + '</span>' +
+            (w ? '<br><span class="badge badge-amber" title="Autre(s) plaquette(s) la même semaine : ' + echapper(w.join(', ')) + '">&#9888;&#65039; même semaine</span>' : '');
+        } },
+      { cle: 'relance', titre: 'Relance', filtre: false, valeur: function (a) { return diffRelance(a).texte; },
+        rendu: function (a) { var r = diffRelance(a); return '<span class="' + (r.fait ? 'diff-fait' : (r.echec ? 'diff-echec' : (r.date ? 'diff-prevu' : 'texte-discret'))) + '" title="' + echapper(r.detail) + '">' + (r.fait ? '&#10004; ' : (r.date ? '&#128339; ' : '')) + echapper(r.texte) + '</span>'; } },
+      { cle: 'diffDrive', titre: 'MAJ Drive', type: 'oui_non', classe: 'center', filtre: false, rendu: function (a) { return ouiNon(a.diffDrive); } },
+      { cle: 'diffFacebook', titre: 'Facebook', type: 'oui_non', classe: 'center', filtre: false, rendu: function (a) { return ouiNon(a.diffFacebook); } },
+      { cle: 'termine', titre: 'Terminé', type: 'liste', valeur: diffTermine, filtre: false },
+      { cle: 'diffCommentaire', titre: 'Commentaires', classe: 'diff-commentaire' }
+    ],
+    lignes: function () { cache.semaine = null; return diffLignes(); },
+    filtres: [{ cle: 'termine', titre: 'Terminé', valeur: function (a) { return diffTermine(a) || 'En cours'; } }],
+    triDefaut: { cle: 'dateDebut', sens: 1 },
+    modifier: diffModifier,
+    compact: true, dense: true, parPage: 0,
+    exportNom: 'diffusion_plaquettes',
+    exportSousTitre: function () { var m = diffDerniereMaj(); return 'Mise à jour du ' + fmtDate(m && m > APP.d.aujourdhui ? m : APP.d.aujourdhui); },
+    vide: 'Aucune activité pour cette année.'
+  });
+}
+
+/** ✎ d'une ligne : ce qui a vraiment été fait ou prévu. Les dates programmées pilotent les vrais mails. */
+function diffModifier(a) {
+  var e = diffEnvoi(a), r = diffRelance(a);
+  var annonceFaite = diffFait(a.annonceEnvoyee), relanceFaite = diffFait(a.relanceEnvoyee);
+  var info = function (t) { return '<div class="form-hint">' + t + '</div>'; };
+  var html =
+    '<div class="form-row"><div class="form-group"><label class="form-label">Réponse souhaitée avant le</label>' +
+      '<input class="form-input" type="text" data-champ="reponseAvant" list="diff-liste-reponse" placeholder="JJ/MM/AAAA, « immédiate » ou « sans »">' +
+      '<datalist id="diff-liste-reponse"><option value="immédiate"><option value="sans"></datalist></div><div class="form-group"></div></div>' +
+    '<fieldset class="diff-bloc"><legend>&#9993;&#65039; Envoi de la plaquette</legend><div class="form-row">' +
+      '<div class="form-group"><label class="form-label">Envoi programmé par l\'outil le</label>' +
+        '<input class="form-input" type="date" data-champ="dateEnvoi"' + (annonceFaite ? ' disabled' : '') + '>' +
+        info(annonceFaite ? 'Déjà parti : ' + echapper(a.annonceEnvoyee) : 'Vide = pas d\'envoi programmé. Une date ici déclenche le vrai mail (activité « Ouvert aux inscriptions »).') + '</div>' +
+      '<div class="form-group"><label class="form-label">Ou envoyée par un autre moyen le</label>' +
+        '<input class="form-input" type="date" data-champ="diffEnvoiAutre">' + info('Mail personnel, papier… : l\'outil n\'enverra pas l\'annonce.') + '</div>' +
+    '</div></fieldset>' +
+    '<fieldset class="diff-bloc"><legend>&#128276; Relance</legend><div class="form-row">' +
+      '<div class="form-group"><label class="form-label">Relance programmée par l\'outil le</label>' +
+        '<input class="form-input" type="date" data-champ="dateRelance"' + (relanceFaite ? ' disabled' : '') + '>' +
+        info(relanceFaite ? 'Déjà partie : ' + echapper(a.relanceEnvoyee) : 'Vide = pas de relance. Pas de relance non plus si toutes les places sont prises.') + '</div>' +
+      '<div class="form-group"><label class="form-label">Ou relance faite par un autre moyen le</label>' +
+        '<input class="form-input" type="date" data-champ="diffRelanceAutre"></div>' +
+    '</div></fieldset>' +
+    '<div class="form-row"><div class="form-group"><label class="case"><input type="checkbox" data-champ="diffDrive"> Plaquette mise sur le Drive</label></div>' +
+      '<div class="form-group"><label class="case"><input type="checkbox" data-champ="diffFacebook"> Plaquette publiée sur Facebook</label></div></div>' +
+    '<div class="form-group"><label class="form-label">Commentaires</label>' +
+      '<textarea class="form-textarea" rows="2" data-champ="diffCommentaire" placeholder="ex. Annulé : pas assez de participants · Complet le 8 septembre · Option…"></textarea></div>' +
+    info('Statut actuel : ' + echapper(a.statut) + (diffTermine(a) ? ' · ' + echapper(diffTermine(a)) : '') + '. Envoi : ' + echapper(e.texte) + ' · relance : ' + echapper(r.texte) + '.');
+  var rep0 = /^\d{4}-\d{2}-\d{2}$/.test(String(a.reponseAvant || '')) ? fmtDate(a.reponseAvant) : (a.reponseAvant || '');
+  var valeurs = { reponseAvant: rep0, dateEnvoi: a.dateEnvoi || '', diffEnvoiAutre: a.diffEnvoiAutre || '', dateRelance: a.dateRelance || '',
+    diffRelanceAutre: a.diffRelanceAutre || '', diffDrive: !!a.diffDrive, diffFacebook: !!a.diffFacebook, diffCommentaire: a.diffCommentaire || '' };
+  fenetreFormulaire({
+    titre: 'Diffusion — ' + a.nom + ' (' + fmtDate(a.dateDebut) + ')',
+    champsHtml: html, valeurs: valeurs, bouton: 'Enregistrer',
+    valider: function (o) {
+      var err = [], auj = APP.d.aujourdhui;
+      if (!annonceFaite && o.dateEnvoi && o.dateEnvoi !== (a.dateEnvoi || '') && o.dateEnvoi < auj) err.push({ cle: 'dateEnvoi', message: 'Date d\'envoi passée : renseignez plutôt « envoyée par un autre moyen le ».' });
+      if (o.diffEnvoiAutre && o.diffEnvoiAutre > auj) err.push({ cle: 'diffEnvoiAutre', message: '« Envoyée par un autre moyen le » ne peut pas être dans le futur.' });
+      if (o.diffRelanceAutre && o.diffRelanceAutre > auj) err.push({ cle: 'diffRelanceAutre', message: '« Relance faite par un autre moyen le » ne peut pas être dans le futur.' });
+      var envoi = o.diffEnvoiAutre || (annonceFaite ? diffDateTrace(a.annonceEnvoyee) : o.dateEnvoi);
+      if (!relanceFaite && o.dateRelance && o.dateRelance !== (a.dateRelance || '')) {
+        if (o.dateRelance < auj) err.push({ cle: 'dateRelance', message: 'Date de relance passée : renseignez plutôt « relance faite par un autre moyen le ».' });
+        else if (envoi && o.dateRelance <= envoi) err.push({ cle: 'dateRelance', message: 'La relance doit être après l\'envoi (' + fmtDate(envoi) + ').' });
+        else if (a.dateDebut && o.dateRelance > a.dateDebut) err.push({ cle: 'dateRelance', message: 'La relance doit être avant l\'activité (' + fmtDate(a.dateDebut) + ').' });
+      }
+      return err;
+    }
+  }).then(function (o) {
+    if (!o) return;
+    if (annonceFaite) delete o.dateEnvoi;
+    if (relanceFaite) delete o.dateRelance;
+    appelServeur('majDiffusion', [a.id, o], { attente: 'Mise à jour de la diffusion…' })
+      .then(function () { if (APP.listes.diffusion) APP.listes.diffusion.surligner(a.id); }).catch(function () {});
+  });
+}
 </script>
-<!-- Fin du fichier Js_Activites.html · empreinte 5aaa567b -->
+<!-- Fin du fichier Js_Activites.html · empreinte 9082f05c -->

@@ -44,7 +44,7 @@ let d = appel('chargerTout');
 const EMAIL_TEST = d.parametres.EMAIL_TEST;
 
 console.log('\n1. Installation du lot 9');
-verif(/Lot 9/.test(d.version), 'version : ' + d.version);
+verif(/Lot (9|10)/.test(d.version), 'version : ' + d.version);
 const entetes = (t) => Array.from(G("(function(){ var f = classeur_().getSheetByName('" + t + "'); return f.getRange(1, 1, 1, f.getLastColumn()).getValues()[0]; })()"));
 verif(['Notes internes du bureau (jamais envoyées)', 'Envoyer la fiche d\'inscription à l\'organisateur', 'Dossier de l\'activité (Drive)', 'Point des paiements envoyé à l\'organisateur le']
   .every(t => entetes('Activites').includes(t)), 'onglet Activites : 4 nouvelles colonnes');
@@ -89,7 +89,9 @@ verif(G("DriveApp.getFolderById('" + idDossier + "').getName()") === idA + ' —
   G("DriveApp.getFolderById('" + idDossier + "').getParents().next().getName()") === 'Activites', 'dossier « ' + idA + ' — Chartres en préparation » dans Outil_Brunants/Activites');
 r = appel('enregistrerActivite', Object.assign({}, act(d, idA), { nom: 'Chartres', statut: 'Ouvert aux inscriptions' }));
 d = r.donnees;
-let m = mails();
+// lot 10 : la fiche d'inscription part aussi à l'organisateur avec l'annonce (mail à part)
+const annonces = () => mails().filter(x => !/[Ff]iche d'inscription/.test(x.subject));
+let m = annonces();
 verif(m.length === 1 && m[0].subject === '[ENTRAÎNEMENT] Chartres', 'ouvert sans date : annonce envoyée à l\'enregistrement');
 verif(!/SECRÈTE|négocier/.test(m[0].htmlBody), 'les notes internes ne sont pas dans le mail aux adhérents');
 verif(act(d, idA).notesInternes === base.notesInternes, 'notes internes enregistrées dans la fiche');
@@ -102,7 +104,7 @@ const idP = r.id;
 verif(mails().length === 0 && /Annonce programmée/.test(r.message), 'ouvert avec date : rien ne part tout de suite (' + r.message.split('\n')[1] + ')');
 maj(idP, { dateEnvoi: isoDans(-1) });
 G('envoisProgrammes()');
-verif(mails().length === 1 && /Chartres programmée/.test(mails()[0].subject), 'à la date et à l\'heure programmées : annonce envoyée par le déclencheur');
+verif(annonces().length === 1 && /Chartres programmée/.test(annonces()[0].subject), 'à la date et à l\'heure programmées : annonce envoyée par le déclencheur');
 G('FauxGAS.mails = []');
 d = appel('chargerTout');
 const inscritsP = actifs.slice(1, 4);
@@ -133,7 +135,7 @@ const idPj = r.id;
 const dosPj = act(r.donnees, idPj).dossierDrive.split('/folders/')[1];
 const idFichierPj = pjAvant.url.split('/d/')[1].split('/')[0];
 verif(G("DriveApp.getFileById('" + idFichierPj + "').getParents().next().getId()") === dosPj, 'à la création : la plaquette rejoint le dossier de l\'activité');
-m = mails();
+m = annonces();
 verif(m.length === 1 && m[0].attachments && G('FauxGAS.mails[0].attachments[0].getName()') === 'Plaquette Patrice.pdf', 'la plaquette est jointe au mail d\'annonce');
 const pjApres = appel('deposerPieceJointe', 'Programme.pdf', 'application/pdf', b64, idPj);
 verif(/Activites\//.test(pjApres.message) && G("DriveApp.getFileById('" + pjApres.url.split('/d/')[1].split('/')[0] + "').getParents().next().getId()") === dosPj,
@@ -148,7 +150,7 @@ const echA = r.donnees.tables.Echeances.filter(e => r.donnees.tables.Inscription
 verif(echA.length === 8, '2 échéances créées pour chacun des 4 inscrits');
 G('FauxGAS.mails = []');
 G('FauxGAS.documents = {}');
-r = appel('genererFicheInscription', idA);
+r = appel('genererFicheInscription', idA, true);   // lot 10 : bouton « Envoyer l'état à jour à l'organisateur »
 const doc = Object.values(G('FauxGAS.documents'))[0];
 const liste = doc.tableaux[1], infos = doc.tableaux[0].map(l => l[0]), attente = doc.tableaux[2];
 verif(!doc.paysage, 'format portrait');
@@ -161,21 +163,21 @@ const descr = doc.tableaux[0].find(l => l[0] === 'Descriptif')[1];
 verif(/cathédrale/.test(descr) && !/SECRÈTE/.test(JSON.stringify(doc)), 'descriptif seul : aucune note interne sur la fiche');
 verif(attente && attente[0].join('|') === 'N°|Nom|Prénom|Observation' && attente.length === 6 && doc.paragraphes.some(p => p.texte === 'Liste d\'attente'), 'liste d\'attente : 5 lignes en bas de la fiche');
 m = mails();
-verif(m.length === 1 && /Fiche d'inscription : Chartres/.test(m[0].subject) && m[0].attachments && m[0].attachments.length === 1 && m[0].htmlBody.includes(org.email),
+verif(m.length === 1 && /Fiche d'inscription à jour : Chartres/.test(m[0].subject) && m[0].attachments && m[0].attachments.length === 1 && m[0].htmlBody.includes(org.email),
   'case cochée : fiche envoyée par mail à l\'organisateur avec le PDF (mode entraînement : à l\'adresse de test, l\'adresse réelle est rappelée)');
 verif(m[0].to === EMAIL_TEST && !m[0].bcc, 'mode entraînement : seule l\'adresse de test reçoit la fiche');
 const fichiersDossier = Object.values(G('FauxGAS.fichiers')).filter(f => f.parents[0] === idDossier);
 verif(fichiersDossier.some(f => /\.pdf$/.test(f.getName())) && fichiersDossier.some(f => f.mime === 'application/vnd.google-apps.document'), 'Google Doc et PDF rangés dans le dossier de l\'activité');
 appel('enregistrerActivite', Object.assign({}, appel('chargerTout').tables.Activites.find(a => a.id === idA), { envoyerOrganisateur: false }));
 G('FauxGAS.mails = []');
-r = appel('genererFicheInscription', idA);
+r = appel('genererFicheInscription', idA, true);
 verif(mails().length === 0 && /non cochée/.test(r.message), 'case décochée : la fiche n\'est pas envoyée');
 appel('enregistrerActivite', Object.assign({}, appel('chargerTout').tables.Activites.find(a => a.id === idA), { envoyerOrganisateur: true }));
 const sansMail = d.tables.Adherents.find(a => !a.desinscrit && !a.deces && !a.email);
 if (sansMail) {
   const rs = appel('enregistrerActivite', Object.assign({}, base, { nom: 'Organisateur sans mail', statut: 'En préparation', organisateur: sansMail.id }));
   G('FauxGAS.mails = []');
-  r = appel('genererFicheInscription', rs.id);
+  r = appel('genererFicheInscription', rs.id, true);
   verif(mails().length === 0 && /NON envoyée.*pas d'adresse e-mail/.test(r.message), 'organisateur sans adresse e-mail : message clair, fiche générée quand même');
 }
 
@@ -267,9 +269,9 @@ G('FauxGAS.mails = []');
 r = appel('enregistrerActivite', Object.assign({}, base, { nom: 'Circuit complet', statut: 'En préparation', nbEcheances: 3, prixParPersonne: 90 }));
 const idC = r.id;
 r = appel('enregistrerActivite', Object.assign({}, act(r.donnees, idC), { statut: 'Ouvert aux inscriptions' }));
-verif(mails().length === 1, 'création puis ouverture : annonce envoyée');
-r = appel('genererFicheInscription', idC);
-verif(/générée/.test(r.message), 'fiche d\'inscription générée et envoyée à l\'organisateur');
+verif(annonces().length === 1 && mails().length === 2, 'création puis ouverture : annonce envoyée (lot 10 : et fiche à l\'organisateur)');
+r = appel('genererFicheInscription', idC, true);
+verif(/mise à jour|générée/.test(r.message) && /envoyée à l'organisateur/.test(r.message), 'fiche d\'inscription générée et envoyée à l\'organisateur');
 r = appel('inscrireActivites', idC, actifs.slice(30, 35).map(a => a.id), '');
 d = r.donnees;
 const insC = d.tables.Inscriptions.filter(i => i.activiteId === idC);

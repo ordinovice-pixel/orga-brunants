@@ -57,7 +57,7 @@ const fp = ss.brut('Prestataires');
 fp.d = [fp.d[0], fp.d.find(l => l && l[0] === 'PRE-000')];
 const rapport = G('setup()');
 d = appel('chargerTout');
-verif(!/montants fictifs du lot 1 remplacés/.test(rapport) && d.tables.Budgets.length === 14, 'budgets : migration du lot 1 sans objet avec les catégories du bureau (14 budgets conservés)');
+verif(!/montants fictifs du lot 1 remplacés/.test(rapport) && d.tables.Budgets.filter(b => b.sens !== 'Recettes').length === 14, 'budgets : migration du lot 1 sans objet avec les catégories du bureau (14 budgets conservés)');
 verif(/Prestataires : 13 ligne/.test(rapport) && d.tables.Prestataires.length === 14, 'prestataires chargés alors que « Autre » existait déjà');
 verif(/Recettes : \d+ ligne/.test(rapport) && /Depenses : \d+ ligne/.test(rapport), 'recettes et dépenses chargées');
 // budgets modifiés à la main : pas de remplacement

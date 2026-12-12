@@ -819,7 +819,31 @@ var CALC = {
   somme: function (lignes) { return lignes.reduce(function (s, l) { return s + Number(l.montant || 0); }, 0); },
   recettesAnnee: function (N) { return T('Recettes').filter(function (r) { return ANNEE.mouvement(r, N); }); },
   depensesAnnee: function (N) { return T('Depenses').filter(function (d) { return ANNEE.mouvement(d, N); }); },
-  budgetsAnnee: function (N) { return T('Budgets').filter(function (b) { return Number(b.annee) === N; }); },
+  // lot 10 : les budgets ont un sens (« Dépenses » par défaut, « Recettes » pour les recettes prévues)
+  budgetsAnnee: function (N) { return T('Budgets').filter(function (b) { return Number(b.annee) === N && b.sens !== 'Recettes'; }); },
+  budgetsRecettesAnnee: function (N) { return T('Budgets').filter(function (b) { return Number(b.annee) === N && b.sens === 'Recettes'; }); },
+
+  /**
+   * Recettes prévues et réalisées de l'année N, par catégorie (CR du 09/12/2026) :
+   * prévu, réalisé, écart (réalisé − prévu), %. Second solde = recettes réalisées − recettes prévues.
+   */
+  suiviRecettes: function (N) {
+    return memo('suiviRecettes' + N, function () {
+      var recs = CALC.recettesAnnee(N), budgets = CALC.budgetsRecettesAnnee(N);
+      var cats = categoriesPour('Recette').slice();
+      recs.concat(budgets).forEach(function (x) { if (x.categorie && cats.indexOf(x.categorie) < 0) cats.push(x.categorie); });
+      var lignes = cats.map(function (c) {
+        var prevu = CALC.somme(budgets.filter(function (b) { return b.categorie === c; }));
+        var realise = CALC.somme(recs.filter(function (r) { return r.categorie === c; }));
+        return { categorie: c, prevu: prevu, realise: realise, ecart: realise - prevu, pct: prevu ? 100 * realise / prevu : null };
+      }).filter(function (l) { return l.prevu || l.realise || categoriesPour('Recette').indexOf(l.categorie) >= 0; });
+      var tot = { categorie: 'Total', prevu: 0, realise: 0 };
+      lignes.forEach(function (l) { tot.prevu += l.prevu; tot.realise += l.realise; });
+      tot.ecart = tot.realise - tot.prevu;
+      tot.pct = tot.prevu ? 100 * tot.realise / tot.prevu : null;
+      return { lignes: lignes, total: tot };
+    });
+  },
 
   /**
    * Suivi budgétaire de l'année N, par catégorie :
@@ -963,6 +987,96 @@ function telecharger(nomFichier, contenu, type) {
   setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
 }
 
+/* ---------------------------------------------------------------------
+   Exports Excel et PDF / impression (lot 10, CR du 09/12/2026)
+   t = { titre, sousTitre, nom (fichier sans extension), colonnes: [{ titre, type }], lignes: [[valeur…]] }
+   valeurs : nombres pour montant / nombre, AAAA-MM-JJ pour les dates, texte sinon.
+   ------------------------------------------------------------------- */
+var URL_SHEETJS_EXPORT = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+function chargerSheetJS() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise(function (ok, ko) {
+    var sc = document.createElement('script');
+    sc.src = URL_SHEETJS_EXPORT;
+    sc.onload = function () { ok(); };
+    sc.onerror = function () { ko(new Error('la bibliothèque Excel (SheetJS) n\'a pas pu être chargée. Utilisez l\'export CSV, qui s\'ouvre aussi dans Excel.')); };
+    document.head.appendChild(sc);
+  });
+}
+function exporterExcel(t) {
+  return chargerSheetJS().then(function () {
+    var aoa = [[t.titre], [t.sousTitre || ('Mise à jour du ' + fmtDate(APP.d.aujourdhui))], [], t.colonnes.map(function (c) { return c.titre; })];
+    t.lignes.forEach(function (l) {
+      aoa.push(l.map(function (v, i) {
+        var ty = t.colonnes[i].type;
+        if (v === null || v === undefined || v === '') return '';
+        if ((ty === 'montant' || ty === 'nombre') && !isNaN(Number(v))) return Number(v);
+        if (ty === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(String(v))) { var p = String(v).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)); }
+        if (ty === 'oui_non' || typeof v === 'boolean') return v === true ? 'Oui' : (v === false ? 'Non' : String(v));
+        return String(v);
+      }));
+    });
+    var ws = XLSX.utils.aoa_to_sheet(aoa, { cellDates: true, dateNF: 'dd/mm/yyyy' });
+    // formats : dates JJ/MM/AAAA, montants en euros
+    for (var r = 4; r < aoa.length; r++) {
+      t.colonnes.forEach(function (c, i) {
+        var cell = ws[XLSX.utils.encode_cell({ r: r, c: i })];
+        if (!cell) return;
+        if (c.type === 'date' && cell.t === 'd') cell.z = 'dd/mm/yyyy';
+        if (c.type === 'montant' && cell.t === 'n') cell.z = '#,##0.00 €';
+      });
+    }
+    ws['!cols'] = t.colonnes.map(function (c, i) {
+      var m = String(c.titre).length;
+      t.lignes.forEach(function (l) { var v = l[i]; m = Math.max(m, c.type === 'date' ? 10 : String(v === null || v === undefined ? '' : v).length); });
+      return { wch: Math.min(60, Math.max(8, m + 2)) };
+    });
+    ws['!autofilter'] = { ref: XLSX.utils.encode_range({ r: 3, c: 0 }, { r: Math.max(3, aoa.length - 1), c: t.colonnes.length - 1 }) };
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, String(t.titre).replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31) || 'Liste');
+    var nom = (t.nom || 'liste') + '.xlsx';
+    XLSX.writeFile(wb, nom);
+    notifier('Export Excel « ' + nom + ' » : ' + t.lignes.length + ' ligne(s).', 'info');
+  }).catch(function (e) { notifier('Export Excel impossible : ' + e.message, 'erreur'); });
+}
+/** Page prête à imprimer (ou à enregistrer en PDF avec « Microsoft Print to PDF » / « Enregistrer au format PDF »). */
+function exporterPdf(t) {
+  var cellule = function (v, ty) {
+    if (v === null || v === undefined || v === '') return '';
+    if (ty === 'montant' && !isNaN(Number(v))) return fmtEuro(Number(v));
+    if (ty === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(String(v))) return fmtDate(v);
+    if (typeof v === 'boolean') return v ? 'Oui' : 'Non';
+    return echapper(String(v)).replace(/\n/g, '<br>');
+  };
+  var paysage = t.colonnes.length > 6;
+  var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + echapper(t.titre) + '</title><style>' +
+    '@page{size:A4 ' + (paysage ? 'landscape' : 'portrait') + ';margin:12mm}body{font-family:Calibri,Arial,sans-serif;color:#1C2833;font-size:11px}' +
+    'h1{color:#1A5276;font-size:18px;margin:0 0 2px}.st{color:#5D6D7E;margin:0 0 10px}table{border-collapse:collapse;width:100%}' +
+    'th{background:#1A5276;color:#fff;text-align:left;padding:4px 5px;font-size:10.5px}td{border-bottom:1px solid #D5D8DC;padding:3px 5px;vertical-align:top}' +
+    'tr:nth-child(even) td{background:#F4F6F7}td.n{text-align:right;white-space:nowrap}td.d{white-space:nowrap}thead{display:table-header-group}tr{page-break-inside:avoid}' +
+    '.pied{margin-top:8px;color:#5D6D7E;font-size:10px}</style></head><body>' +
+    '<h1>Les Brunants — ' + echapper(t.titre) + '</h1><p class="st">' + echapper(t.sousTitre || ('Mise à jour du ' + fmtDate(APP.d.aujourdhui))) + '</p>' +
+    '<table><thead><tr>' + t.colonnes.map(function (c) { return '<th>' + echapper(c.titre) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    t.lignes.map(function (l) {
+      return '<tr>' + l.map(function (v, i) { var ty = t.colonnes[i].type; return '<td class="' + (ty === 'montant' || ty === 'nombre' ? 'n' : (ty === 'date' ? 'd' : '')) + '">' + cellule(v, ty) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody></table><p class="pied">' + t.lignes.length + ' ligne(s) · édité le ' + fmtDate(APP.d.aujourdhui) + '</p></body></html>';
+  var w = null;
+  try { w = window.open('', '_blank'); } catch (e) { w = null; }
+  if (w) {
+    w.document.write(html); w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) { /* l'utilisateur imprime lui-même */ } }, 300);
+  } else {
+    // fenêtre bloquée : impression par un cadre caché dans la page
+    var f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    document.body.appendChild(f);
+    f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+    setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { notifier('Impression impossible : autorisez les fenêtres pop-up pour cette page.', 'erreur'); } setTimeout(function () { f.remove(); }, 2000); }, 300);
+  }
+  APP.dernierExportPdf = html;   // pour les tests
+  notifier('Page « ' + t.titre + ' » prête : choisissez l\'imprimante ou « Enregistrer au format PDF ».', 'info');
+}
+
 /* =====================================================================
    COMPOSANT LISTE GÉNÉRIQUE
    ---------------------------------------------------------------------
@@ -1007,7 +1121,9 @@ Liste.prototype.construire = function () {
   });
   html += '<button type="button" class="btn btn-secondary btn-sm liste-raz" title="Effacer recherche, filtres et tri">&#10005; Effacer les filtres</button>' +
     '<span class="liste-compteur"></span>' +
-    '<button type="button" class="btn btn-secondary btn-sm liste-export">&#128229; Exporter en CSV</button></div>' +
+    '<span class="liste-exports"><button type="button" class="btn btn-secondary btn-sm liste-export" title="Fichier texte séparé par « ; »">&#128229; CSV</button>' +
+    '<button type="button" class="btn btn-secondary btn-sm liste-export-xlsx" title="Fichier Excel (.xlsx) des lignes filtrées">&#128202; Excel</button>' +
+    '<button type="button" class="btn btn-secondary btn-sm liste-export-pdf" title="Page à imprimer ou à enregistrer en PDF">&#128424;&#65039; PDF / imprimer</button></span></div>' +
     '<div class="table-scroll"><table class="data-table' + (o.dense ? ' dense' : '') + (avecActions ? ' avec-actions' : '') + '"><thead><tr>';
   o.colonnes.forEach(function (col, i) {
     html += '<th class="triable ' + (col.classe || '') + '" data-i="' + i + '" title="Cliquer pour trier">' + echapper(col.titre) +
@@ -1068,6 +1184,8 @@ Liste.prototype.construire = function () {
   this.el.suiv.addEventListener('click', function () { self.etat.page++; self.rendreCorps(); });
   c.querySelector('.liste-raz').addEventListener('click', function () { self.reinitialiser(); });
   c.querySelector('.liste-export').addEventListener('click', function () { self.exporterCsv(); });
+  c.querySelector('.liste-export-xlsx').addEventListener('click', function () { exporterExcel(self.tableauExport()); });
+  c.querySelector('.liste-export-pdf').addEventListener('click', function () { exporterPdf(self.tableauExport()); });
   this.el.tbody.addEventListener('click', function (e) {
     var b = e.target.closest('[data-action]');
     if (!b) return;
@@ -1218,16 +1336,55 @@ Liste.prototype.rendreCorps = function () {
   this.affichees = lignes;   // l'export CSV prend toutes les lignes filtrées, pas seulement la page
 };
 
+/** Colonnes exportées : une colonne peut s'exporter en plusieurs (col.exporter), ex. « Contact » → téléphone + e-mail. */
+Liste.prototype.colonnesExport = function () {
+  var cols = [];
+  this.o.colonnes.forEach(function (col) {
+    if (col.sansExport) return;
+    if (col.exporter) col.exporter.forEach(function (x) { cols.push({ titre: x.titre, valeur: x.valeur, type: x.type || 'texte' }); });
+    else cols.push(col);
+  });
+  return cols;
+};
+/** Titres des exports Excel / PDF : [titre, sans l'année affichée]. */
+var TITRES_EXPORT = {
+  activites: ['Liste des activités'], mobil_home: ['Locations de mobil-home'], aides_mobil_home: ['Aides mobil-home par titulaire'],
+  adherents: ['Liste des adhérents', true], anciens_adherents: ['Anciens adhérents', true], depenses: ['Dépenses'], recettes: ['Recettes'],
+  cotisations_superieures: ['Cotisations supérieures au montant habituel'], lignes_a_corriger: ['Lignes à corriger', true],
+  categories: ['Catégories et sous-catégories', true], journal: ['Journal des modifications', true], prestataires: ['Prestataires', true],
+  factures_prestataire: ['Factures du prestataire'], diffusion_plaquettes: ['Diffusion des plaquettes d\'activité']
+};
+/** Lignes filtrées prêtes pour l'export Excel / PDF (lot 10). */
+Liste.prototype.tableauExport = function () {
+  var self = this, o = this.o, cols = this.colonnesExport();
+  var connu = TITRES_EXPORT[o.exportNom] || null;
+  var titre = o.exportTitre || (connu ? connu[0] : (o.exportNom || 'liste').replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }));
+  var sansAnnee = o.sansAnnee !== undefined ? o.sansAnnee : !!(connu && connu[1]);
+  return {
+    titre: titre + (sansAnnee ? '' : ' ' + APP.annee),
+    sousTitre: (o.exportSousTitre ? o.exportSousTitre() : 'Mise à jour du ' + fmtDate(APP.d.aujourdhui)) + ' — ' + (this.affichees || []).length + ' ligne(s)' + (this.filtresActifs() ? ' (liste filtrée)' : ''),
+    nom: (o.exportNom || 'liste') + '_' + APP.annee + '_' + APP.d.aujourdhui,
+    colonnes: cols.map(function (c) { return { titre: c.titre, type: c.type || 'texte' }; }),
+    lignes: (this.affichees || []).map(function (l) {
+      return cols.map(function (col) {
+        var v = self.valeur(col, l);
+        if (col.type === 'montant' || col.type === 'nombre') return v === '' || v === null || v === undefined ? '' : Number(v);
+        if (col.type === 'date') return /^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? String(v).slice(0, 10) : self.texte(col, l);
+        return self.texte(col, l);
+      });
+    })
+  };
+};
+Liste.prototype.filtresActifs = function () {
+  var e = this.etat;
+  return !!(e.recherche || Object.keys(e.filtres).some(function (k) { return e.filtres[k]; }) || Object.keys(e.colonnes).some(function (k) { return e.colonnes[k]; }));
+};
+
 /** Export CSV (séparateur « ; », compatible Excel / LibreOffice) des lignes affichées. */
 Liste.prototype.exporterCsv = function () {
   var self = this, o = this.o;
   var cellule = function (s) { s = String(s === null || s === undefined ? '' : s); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  // une colonne peut s'exporter en plusieurs colonnes (col.exporter), ex. « Contact » → téléphone + e-mail
-  var cols = [];
-  o.colonnes.forEach(function (col) {
-    if (col.exporter) col.exporter.forEach(function (x) { cols.push({ titre: x.titre, valeur: x.valeur, type: x.type || 'texte' }); });
-    else cols.push(col);
-  });
+  var cols = this.colonnesExport();
   var lignes = [cols.map(function (c) { return cellule(c.titre); }).join(';')];
   (this.affichees || []).forEach(function (l) {
     lignes.push(cols.map(function (col) {
@@ -1286,4 +1443,4 @@ function sauvegarderMaintenant() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
 else setTimeout(demarrer, 0);
 </script>
-<!-- Fin du fichier Js_Commun.html · empreinte 2aa9fd8a -->
+<!-- Fin du fichier Js_Commun.html · empreinte e3bdd506 -->

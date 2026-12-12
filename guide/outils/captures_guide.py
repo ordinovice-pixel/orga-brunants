@@ -257,7 +257,7 @@ with sync_playwright() as p:
         {'sel': '#liste-adherents .liste-filtre', 'n': '2'},
         {'sel': '#liste-adherents .liste-raz', 'n': '3'},
         {'sel': '#liste-adherents .liste-compteur', 'n': '4'},
-        {'sel': '#liste-adherents .liste-export', 'n': '5'},
+        {'sel': '#liste-adherents .liste-exports', 'n': '5'},   # lot 10 : CSV, Excel, PDF / imprimer
         {'sel': '#liste-adherents th.triable:nth-child(2)', 'n': '6', 'pos': 'tr'},
         {'sel': '#liste-adherents .filtres-colonnes th:nth-child(2) input', 'n': '7', 'pos': 'l', 'dx': 30},
         {'sel': '#liste-adherents tbody tr:first-child .cellule-actions', 'n': '8', 'pos': 'r', 'dx': -8},
@@ -276,6 +276,10 @@ with sync_playwright() as p:
         adhRendreRenouvellement(); }""")
     page.wait_for_timeout(200)
     shot('adh-renouvellement', '#panneau-renouvellement', max_h=600)
+    # lot 10 : cotisation offerte cette année (case cochée pour la capture, puis remise)
+    page.check('#adh-reg-offerte'); page.wait_for_timeout(150)
+    shot('adh-offerte', '#adh-bloc-reglement', pad=12)
+    page.check('#adh-reg-coche'); page.wait_for_timeout(150)
     page.evaluate("ADH.ren.ids = []; document.getElementById('ren-annee').value = String(APP.annee); adhRendreRenouvellement()")
 
     # =====================================================================
@@ -286,6 +290,7 @@ with sync_playwright() as p:
     shot('bud-indicateurs', '#chantier-2 .zone-indicateurs > .kpi-grid')
     shot('bud-graphiques', '#chantier-2 .zone-indicateurs > .grid-2')
     shot('bud-suivi', '#chantier-2 .zone-indicateurs > .panel')
+    shot('bud-suivi-recettes', '#panneau-suivi-recettes')   # lot 10 : recettes prévues et réalisées
     shot('bud-formulaires', '#chantier-2 .zone-saisie > .grid-2')
     shot('bud-budgets', '#panneau-budgets')
     shot('bud-depenses', q('#chantier-2 .zone-listes > .panel', 0), max_h=520, large=True)
@@ -333,8 +338,22 @@ with sync_playwright() as p:
     shot('act-selection', '#panneau-activite-selectionnee', max_h=900)
     shot('act-mh-formulaire', '#panneau-mobilhome')
     shot('act-liste', q('#chantier-3 .zone-listes > .panel', 0), max_h=520)
-    shot('act-locations', q('#chantier-3 .zone-listes > .panel', 1), max_h=480)
-    shot('act-aides', q('#chantier-3 .zone-listes > .panel', 2), max_h=420)
+    # lot 10 : synthèse de la diffusion des plaquettes (2e panneau des listes)
+    page.evaluate("""() => { const a = APP.listes.diffusion.affichees.filter(a => a.statut !== 'Annulé').slice(0, 4);
+        const maj = APP.d.aujourdhui.split('-').reverse().join('/');
+        a.forEach((x, i) => { x.diffDrive = i !== 1; x.diffFacebook = i % 2 === 0; x.diffMaj = maj; x.reponseAvant = ['sans', ajouterJoursClient(x.dateDebut, -20), 'immédiate', ''][i];
+          x.diffCommentaire = ['', 'Complet le 8 septembre', 'Option car 50 places', 'Annulé : pas assez de participants'][i]; });
+        APP.listes.diffusion.rafraichir(); texteEl('diff-maj', 'Mise à jour du ' + maj); }""")
+    page.wait_for_timeout(200)
+    shot('act-diffusion', '#panneau-diffusion', max_h=620, items=[
+        {'sel': '#liste-diffusion .liste-exports', 'n': '1'},
+        {'sel': '#liste-diffusion tbody tr:nth-child(2) [data-action="modifier"]', 'n': '2', 'pos': 'l'},
+    ])
+    page.click('#liste-diffusion tbody tr:nth-child(2) [data-action="modifier"]'); page.wait_for_timeout(300)
+    shot_ecran('act-diffusion-modale', '.modale')
+    non()
+    shot('act-locations', q('#chantier-3 .zone-listes > .panel', 2), max_h=480)
+    shot('act-aides', q('#chantier-3 .zone-listes > .panel', 3), max_h=420)
 
     # =====================================================================
     # 6. PRESTATAIRES
@@ -656,7 +675,7 @@ with sync_playwright() as p:
     page.evaluate("""() => {
         const auj = APP.d.aujourdhui, an = Number(auj.slice(0, 4));
         const r = SERVEUR.enregistrerActivite({ nom: 'Sortie reportée (exemple)', categorie: '2. Sorties et spectacles', sousCategorie: '2.2 Visites et découvertes 1 journée',
-          dateDebut: ajouterJoursClient(auj, 20), prixParPersonne: 30, coutReelParPersonne: 40, nbEcheances: 2, notification: false, statut: 'Ouvert aux inscriptions' });
+          dateDebut: (ajouterJoursClient(auj, 20).slice(0, 4) === String(an) || auj >= an + '-12-30') ? ajouterJoursClient(auj, 20) : an + '-12-30', prixParPersonne: 30, coutReelParPersonne: 40, nbEcheances: 2, notification: false, statut: 'Ouvert aux inscriptions' });
         const ids = T('Adherents').filter(x => !CALC.estArchive(x)).slice(40, 43).map(x => x.id);
         SERVEUR.inscrireActivites(r.id, ids, '');
         const d = SERVEUR.chargerTout();
@@ -664,7 +683,8 @@ with sync_playwright() as p:
         const e = d.tables.Echeances.find(x => x.inscriptionId === ins[0].id && x.numero === 1);
         SERVEUR.payerEcheance(e.id, auj, 'Virement');
         SERVEUR.enregistrer('Depenses', { date: auj, libelle: 'Acompte car (exemple)', montant: 150, categorie: '2. Sorties et spectacles', sousCategorie: '2.2 Visites et découvertes 1 journée', activiteId: r.id });
-        SERVEUR.reporterActivite(r.id, (an + 1) + ajouterJoursClient(auj, 20).slice(4), true);
+        const deb = parId('Activites', r.id) ? parId('Activites', r.id).dateDebut : SERVEUR.chargerTout().tables.Activites.find(a => a.id === r.id).dateDebut;   // en décembre : sortie le 30/12
+        SERVEUR.reporterActivite(r.id, (Number(deb.slice(0, 4)) + 1) + deb.slice(4), true);
         window.__idReport = r.id;
     }""")
     page.evaluate('chargerDonnees(false)'); fin(600)

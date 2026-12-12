@@ -29,6 +29,18 @@
 
   /* ---------- Synonymes : un mot tapé cherche aussi ses équivalents ---------- */
   var SYN = {
+    // 12/12 (lot 10)
+    plaquette: ['diffusion des plaquettes', 'image dans le corps du mail', 'piece jointe'],
+    diffusion: ['diffusion des plaquettes', 'synthese'],
+    synthese: ['diffusion des plaquettes'],
+    facebook: ['diffusion des plaquettes'],
+    excel: ['exports', 'xlsx', 'csv'],
+    pdf: ['pdf imprimer', 'exports'],
+    imprimer: ['pdf imprimer', 'fiche d inscription'],
+    offerte: ['cotisation offerte cette annee'],
+    interets: ['8.4 placements et interets'],
+    placements: ['8.4 placements et interets'],
+    couple: ['couple de titulaires', 'conjoint'],
     // 08/12 (lot 9d)
     renouveler: ['renouvellement', 'cotisation'],
     renouvellement: ['renouveler', 'cotisation reglee'],

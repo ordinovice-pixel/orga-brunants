@@ -223,6 +223,7 @@ body {
 
 /* ═══ KPI (POC) ═══ */
 .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 18px; }
+.kpi-grid.kpi-5 { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }   /* lot 10 : Budget & Compta, 5 cartes sur une ligne */
 .kpi-card {
   background: var(--surface);
   padding: 18px 20px;
@@ -300,6 +301,19 @@ body {
 .liste-barre .liste-recherche { min-width: 240px; flex: 1 1 240px; max-width: 380px; }
 .liste-compteur { color: var(--mid); font-size: 14px; margin-left: auto; white-space: nowrap; }
 .liste-compteur strong { color: var(--primary); }
+.liste-exports { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+/* lot 10 : synthèse de la diffusion des plaquettes */
+.diff-fait { color: #1E8449; white-space: nowrap; }
+.diff-prevu { color: var(--primary); white-space: nowrap; }
+.diff-echec { color: #B03A2E; white-space: nowrap; }
+.diff-ok { color: #1E8449; font-weight: 700; }
+#liste-diffusion td:first-child { min-width: 160px; }
+#liste-diffusion td .texte-discret { display: block; font-size: 12px; }
+#liste-diffusion td.diff-commentaire { min-width: 170px; white-space: normal; }
+#liste-diffusion thead th { white-space: normal; vertical-align: bottom; }
+.diff-bloc { border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px 0; margin: 0 0 10px; }
+.diff-bloc legend { font-weight: 600; padding: 0 6px; color: var(--primary); }
+.sous-titre-form { margin: 18px 0 8px; color: var(--primary); font-size: 16px; }
 .data-table th.triable { cursor: pointer; user-select: none; }
 .data-table th.triable:hover { background: #144766; }
 .tri-icone { opacity: 0.45; margin-left: 4px; font-size: 14px; }
@@ -414,6 +428,7 @@ body {
 .apercu-entete { background: var(--light-bg); padding: 8px 12px; font-size: 13px; line-height: 1.6; border-bottom: 1px solid var(--border); }
 .apercu-corps { padding: 12px; font-family: Calibri, Arial, sans-serif; font-size: 15px; line-height: 1.5; max-height: 45vh; overflow: auto; }
 .apercu-pj { padding: 6px 12px; border-top: 1px dashed var(--border); font-size: 14px; }
+.apercu-image { margin-top: 10px; padding: 18px 10px; border: 2px dashed var(--border); border-radius: 6px; text-align: center; font-size: 13px; color: var(--text-secondary, #5D6D7E); }
 .historique-activite { margin: 4px 0 14px; }
 .historique-activite summary { cursor: pointer; color: var(--secondary); font-weight: 600; padding: 4px 0; }
 tr.ligne-total td { border-top: 2px solid var(--primary); }
@@ -658,6 +673,7 @@ tr.ligne-manquante td { background: #FDEDEC; }
 .bloc-annonce { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px 4px; margin: 4px 0 14px; background: var(--surface-champ); }
 .bloc-annonce > .case { font-weight: 600; margin-bottom: 8px; }
 #act-annonce-champs.desactive, #act-annonce-champs.desactive + #act-pj-bloc { opacity: 0.45; }
+#mh-conjoint-bloc.desactive { opacity: 0.5; }
 .pj-ligne { display: flex; gap: 8px; align-items: center; }
 .pj-ligne .form-input { flex: 1; min-width: 0; }
 .annonce-etat { padding: 8px 12px; border-radius: 6px; margin: 4px 0 8px; font-weight: 600; border-left: 4px solid var(--secondary); background: var(--light-blue); }
@@ -684,4 +700,4 @@ tr.ligne-manquante td { background: #FDEDEC; }
 .ren-cochee td { background: #FDEBD0; }
 .badge-orange { background: #FDEBD0; color: #9A5B06; }
 </style>
-<!-- Fin du fichier Styles.html · empreinte 1e45c6fc -->
+<!-- Fin du fichier Styles.html · empreinte 939ad1d3 -->

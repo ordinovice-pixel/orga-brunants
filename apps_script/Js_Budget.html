@@ -193,6 +193,14 @@ function budRendreIndicateurs() {
     : 'aucun budget prévisionnel saisi pour ' + N);
   document.getElementById('bud-kpi-solde-carte').className = 'kpi-card ' + (t.reste < 0 ? 'red' : 'primary');
 
+  // lot 10 (CR du 09/12) : solde en cours = recettes réelles − dépenses réelles de l'année
+  var enCours = rec - dep;
+  var ec = document.getElementById('bud-kpi-encours');
+  ec.textContent = (enCours >= 0 ? '' : '− ') + fmtEuro(Math.abs(enCours), 0);
+  ec.className = 'kpi-value' + (enCours < 0 ? ' montant-negatif' : '');
+  texteEl('bud-kpi-encours-detail', 'recettes ' + fmtEuro(rec, 0) + ' − dépenses ' + fmtEuro(dep, 0));
+  document.getElementById('bud-kpi-encours-carte').className = 'kpi-card ' + (enCours < 0 ? 'red' : 'green');
+
   texteEl('bud-kpi-hors', fmtEuro(t.hors, 0));
   texteEl('bud-kpi-hors-detail', (s.depensesTotales ? Math.round(100 * t.hors / s.depensesTotales) : 0) + ' % des dépenses de ' + N);
 
@@ -215,6 +223,25 @@ function budRendreIndicateurs() {
     '<td><div class="progress-bar"><div class="progress-fill ' + budClasseProgression(t.pct) + '" style="width:' + Math.min(100, pt || 0) + '%"></div></div></td>' +
     '<td class="number">' + fmtEuro(t.hors) + '</td></tr>';
   document.getElementById('bud-suivi').innerHTML = html;
+
+  // lot 10 : recettes prévues et réalisées (second solde)
+  var sr = CALC.suiviRecettes(N), tr = sr.total, hr = '';
+  sr.lignes.forEach(function (l) {
+    var p = l.pct === null ? null : Math.round(l.pct);
+    hr += '<tr><td><strong>' + echapper(l.categorie) + '</strong></td>' +
+      '<td class="number">' + (l.prevu ? fmtEuro(l.prevu, 0) : '<span class="texte-discret">non saisi</span>') + '</td>' +
+      '<td class="number">' + fmtEuro(l.realise) + '</td>' +
+      '<td class="number' + (l.ecart < 0 ? ' montant-negatif' : (l.ecart > 0 ? ' montant-positif' : '')) + '">' + (l.ecart > 0 ? '+ ' : (l.ecart < 0 ? '− ' : '')) + fmtEuro(Math.abs(l.ecart)) + '</td>' +
+      '<td class="center">' + (p === null ? '—' : p + ' %') + '</td>' +
+      '<td><div class="progress-bar"><div class="progress-fill ok" style="width:' + Math.min(100, p || 0) + '%"></div></div></td></tr>';
+  });
+  var ptr = tr.pct === null ? null : Math.round(tr.pct);
+  hr += '<tr class="ligne-total"><td>Total — second solde</td><td class="number">' + fmtEuro(tr.prevu, 0) + '</td><td class="number">' + fmtEuro(tr.realise) + '</td>' +
+    '<td class="number' + (tr.ecart < 0 ? ' montant-negatif' : ' montant-positif') + '">' + (tr.ecart > 0 ? '+ ' : (tr.ecart < 0 ? '− ' : '')) + fmtEuro(Math.abs(tr.ecart)) + '</td>' +
+    '<td class="center">' + (ptr === null ? '—' : ptr + ' %') + '</td><td><div class="progress-bar"><div class="progress-fill ok" style="width:' + Math.min(100, ptr || 0) + '%"></div></div></td></tr>';
+  document.getElementById('bud-suivi-recettes').innerHTML = hr;
+  texteEl('bud-solde-recettes', tr.prevu ? 'Second solde : ' + (tr.ecart >= 0 ? '+ ' : '− ') + fmtEuro(Math.abs(tr.ecart), 0) : 'Recettes prévues non saisies pour ' + N);
+  document.getElementById('bud-solde-recettes').className = 'badge ' + (!tr.prevu ? 'badge-gray' : (tr.ecart < 0 ? 'badge-red' : 'badge-green'));
 
   // Graphiques (communs avec le Tableau de bord : Js_Commun.html)
   dessinerRecettesDepensesMois('bud-graph-mensuel', N);
@@ -242,7 +269,7 @@ function budMajLienJustificatif(f) {
   var url = urlJustificatif(v);
   f.querySelector('.lien-justif-form').innerHTML = url
     ? '<a class="lien-justif" href="' + echapper(url) + '" target="_blank" rel="noopener noreferrer">&#128206; Ouvrir le document</a>'
-    : 'Collez le lien de partage du fichier (Google Drive…) pour pouvoir l\'ouvrir depuis les listes.';
+    : 'Pour le lien : dans Google Drive, clic droit sur le fichier → « Partager » → « Copier le lien », puis collez-le ici (Ctrl+V). Il s\'ouvrira depuis les listes.';
 }
 
 function budNouveau(t) {
@@ -331,6 +358,22 @@ function budRemplirBudgets() {
   html += '<tr class="ligne-total"><td>Total</td><td class="number" id="bud-form-total"></td><td class="number">' + fmtEuro(avant.total.budget, 0) +
     '</td><td class="number">' + fmtEuro(avant.total.consomme, 0) + '</td></tr>';
   document.getElementById('bud-form-lignes').innerHTML = html;
+  // lot 10 : recettes prévues, pour toutes les catégories de recettes (activités comprises)
+  var catsR = categoriesPour('Recette').slice();
+  CALC.budgetsRecettesAnnee(N).forEach(function (b) { if (catsR.indexOf(b.categorie) < 0) catsR.push(b.categorie); });
+  var avantR = CALC.suiviRecettes(N - 1), hr = '';
+  catsR.forEach(function (c) {
+    var b = CALC.budgetsRecettesAnnee(N).filter(function (x) { return x.categorie === c; })[0];
+    var la = avantR.lignes.filter(function (x) { return x.categorie === c; })[0] || { prevu: 0, realise: 0 };
+    hr += '<tr><td><strong>' + echapper(c) + '</strong></td>' +
+      '<td class="number"><input class="form-input saisie-montant" type="number" min="0" step="10" data-budget-recette="' + echapper(c) +
+      '" value="' + (b ? b.montant : '') + '" placeholder="0" aria-label="Recettes prévues ' + echapper(c) + '"></td>' +
+      '<td class="number">' + (la.prevu ? fmtEuro(la.prevu, 0) : '—') + '</td>' +
+      '<td class="number">' + (la.realise ? fmtEuro(la.realise, 0) : '—') + '</td></tr>';
+  });
+  hr += '<tr class="ligne-total"><td>Total</td><td class="number" id="bud-form-total-recettes"></td><td class="number">' + fmtEuro(avantR.total.prevu, 0) +
+    '</td><td class="number">' + fmtEuro(avantR.total.realise, 0) + '</td></tr>';
+  document.getElementById('bud-form-recettes').innerHTML = hr;
   effacerErreurs(document.getElementById('form-budgets'));
   budTotalFormulaire();
 }
@@ -340,13 +383,21 @@ function budTotalFormulaire() {
   document.querySelectorAll('#bud-form-lignes [data-budget]').forEach(function (i) { t += Number(i.value || 0); });
   var c = document.getElementById('bud-form-total');
   if (c) c.textContent = fmtEuro(t, 0);
+  var tr = 0;
+  document.querySelectorAll('#bud-form-recettes [data-budget-recette]').forEach(function (i) { tr += Number(i.value || 0); });
+  var cr = document.getElementById('bud-form-total-recettes');
+  if (cr) cr.textContent = fmtEuro(tr, 0);
 }
 
 function budReprendrePrecedents() {
-  var precedents = CALC.budgetsAnnee(APP.annee - 1);
-  if (!precedents.length) { notifier('Aucun budget saisi pour ' + (APP.annee - 1) + '.', 'info'); return; }
+  var precedents = CALC.budgetsAnnee(APP.annee - 1), precedentsR = CALC.budgetsRecettesAnnee(APP.annee - 1);
+  if (!precedents.length && !precedentsR.length) { notifier('Aucun budget saisi pour ' + (APP.annee - 1) + '.', 'info'); return; }
   document.querySelectorAll('#bud-form-lignes [data-budget]').forEach(function (i) {
     var b = precedents.filter(function (x) { return x.categorie === i.getAttribute('data-budget'); })[0];
+    i.value = b ? b.montant : '';
+  });
+  document.querySelectorAll('#bud-form-recettes [data-budget-recette]').forEach(function (i) {
+    var b = precedentsR.filter(function (x) { return x.categorie === i.getAttribute('data-budget-recette'); })[0];
     i.value = b ? b.montant : '';
   });
   BUD.budgetsModifies = true;
@@ -363,9 +414,16 @@ function budEnregistrerBudgets() {
     if (v !== '' && (isNaN(Number(v)) || Number(v) < 0)) { erreurs.push({ message: '« ' + i.getAttribute('data-budget') + ' » : montant positif attendu.' }); i.classList.add('champ-erreur'); }
     montants[i.getAttribute('data-budget')] = v;
   });
+  var montantsR = {};
+  document.querySelectorAll('#bud-form-recettes [data-budget-recette]').forEach(function (i) {
+    i.classList.remove('champ-erreur');
+    var v = i.value.trim();
+    if (v !== '' && (isNaN(Number(v)) || Number(v) < 0)) { erreurs.push({ message: '« ' + i.getAttribute('data-budget-recette') + ' » (recettes) : montant positif attendu.' }); i.classList.add('champ-erreur'); }
+    montantsR[i.getAttribute('data-budget-recette')] = v;
+  });
   afficherErreurs(f, erreurs);
   if (erreurs.length) return;
-  appelServeur('enregistrerBudgets', [APP.annee, montants], { attente: 'Enregistrement des budgets…' })
+  appelServeur('enregistrerBudgets', [APP.annee, montants, montantsR], { attente: 'Enregistrement des budgets…' })
     .then(function () { BUD.budgetsModifies = false; budRemplirBudgets(); })
     .catch(function (e) { afficherErreurs(f, e.message.split('\n').map(function (m) { return { message: m }; })); });
 }
@@ -378,4 +436,4 @@ function budExcedents() {
   return T('Adherents').filter(function (a) { return ANNEE.adherent(a, APP.annee) && Number(a.cotisation || 0) > attendu; });
 }
 </script>
-<!-- Fin du fichier Js_Budget.html · empreinte 979df631 -->
+<!-- Fin du fichier Js_Budget.html · empreinte baeeb924 -->

@@ -1,6 +1,6 @@
 # 04 — Architecture technique
 
-Mise à jour : 08/12/2026
+Mise à jour : 12/12/2026
 
 ## Vue d'ensemble
 
@@ -27,20 +27,20 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 
 | Onglet | Contenu | Remarques |
 |---|---|---|
-| `Adherents` | Fiche complète (ID ADH-xxxx, type, adresse, région calculée, contacts, cotisation, Facebook, Maillon, conjoint, décès, désinscription…) | Clé commune à toutes les tables |
-| `Activites` | ID ACT-AAAA-xxx, catégorie, dates, descriptif (= texte du mail), budget prévu global, coût pour l'adhérent, coût budgété pour l'association (lot 9c : `calculerChamps_` le fixe à budget ÷ places quand les deux sont remplis), participation (automatique), nombre d'échéances (1 à 12), notification ; lot 8 : envoi programmé le / heure, relance programmée le, pièce jointe, annonce envoyée le, relance envoyée le, date initiale (avant report) ; lot 9 : notes internes, envoyer la fiche à l'organisateur, dossier Drive de l'activité, point des paiements envoyé le | Les 3 derniers champs sont tenus par l'outil (`serveur: true`), jamais effacés par un formulaire |
+| `Adherents` | Fiche complète (ID ADH-xxxx, type, adresse, région calculée, contacts, cotisation, Facebook, Maillon, conjoint, décès, désinscription…) ; lot 10 : cotisation offerte pour l'année (`cotisationOfferte`, tenue par l'outil, DEC-116) | Clé commune à toutes les tables |
+| `Activites` | ID ACT-AAAA-xxx, catégorie, dates, descriptif (= texte du mail), budget prévu global, coût pour l'adhérent, coût budgété pour l'association (lot 9c : `calculerChamps_` le fixe à budget ÷ places quand les deux sont remplis), participation (automatique), nombre d'échéances (1 à 12), notification ; lot 8 : envoi programmé le / heure, relance programmée le, pièce jointe, annonce envoyée le, relance envoyée le, date initiale (avant report) ; lot 9 : notes internes, envoyer la fiche à l'organisateur, dossier Drive de l'activité, point des paiements envoyé le ; lot 10 : réponse souhaitée avant le, image du mail, et la synthèse de diffusion tenue par l'outil (`diffEnvoiAutre`, `diffRelanceAutre`, `diffDrive`, `diffFacebook`, `diffCommentaire`, `diffMaj`, DEC-111) | Les 3 derniers champs sont tenus par l'outil (`serveur: true`), jamais effacés par un formulaire |
 | `Inscriptions` | Lien activité ↔ adhérent, statut, montant dû | |
 | `Echeances` | Une ligne par échéance ; Payé, date, ID recette générée, remboursé, ID dépense générée | Dates prévues réparties jusqu'à la veille de l'activité |
 | `Recettes` | ID REC-AAAA-xxxx ; budgété / hors budget ; origine (manuelle / automatique) ; mode de paiement, justificatif, commentaire ; lot 9d : année de cotisation (tenue par l'outil) | Cotisation réglée = recette 8.2 rattachée à l'adhérent pour l'année (DEC-110) |
 | `Depenses` | ID DEP-AAAA-xxxx ; prestataire ; activité liée ; origine (manuelle / automatique / remboursement) ; mode de paiement, justificatif, commentaire | |
 | `Categories` | Catégorie, sous-catégorie, type, « Ce qu'elle recouvre » | Catégories du bureau (DEC-087). Renommer cascade dans les autres tables |
-| `Budgets` | Année, catégorie, budget prévisionnel | |
+| `Budgets` | Année, catégorie, budget prévisionnel ; lot 10 : `sens` (Dépenses / Recettes) | Unicité (année, catégorie, sens) ; recettes prévues = DEC-114 |
 | `Prestataires` | ID PRE-xxx, coordonnées, objet / identifiant et portable (lot 9), début de relation ; **vrais prestataires importés depuis le lot 9** (propriété `PRESTATAIRES_REELS`, DEC-101) | Entrée « Autre » permanente |
-| `MobilHome` | Adhérent, année, semaine, **camping**, coût, aide, part payée | Plafond 2 × 60 € par titulaire et par an |
+| `MobilHome` | Adhérent, année, semaine, **camping**, coût, aide, part payée ; lot 10 : date du paiement, conjoint qui part aussi, aide du conjoint | Plafond 2 × 60 € par titulaire et par an, aux **premières semaines payées** ; couple de titulaires 2 × 60 € (DEC-115) |
 | `Parametres` | Mode entraînement, e-mail de test, aide mobil-home, départements IDF, nombre de sauvegardes (24), adresse de liste de diffusion (facultative), lien vers les agendas Google (LIEN_AGENDA), point des paiements à l'organisateur (JOURS_POINT_PAIEMENTS = 10, lot 9) | |
 | `Journal` | Date, utilisateur, action, table, ID, résumé | Toutes les écritures et automatisations |
 
-**Les catégories du bureau** (DEC-087) : 1. Séjours et villégiatures … 7. Fonctionnement association (dépenses et recettes liées), + 8. Subvention et Adhésions (recettes seulement : 8.1 Subvention, 8.2 Adhésion, 8.3 Dons).
+**Les catégories du bureau** (DEC-087) : 1. Séjours et villégiatures … 7. Fonctionnement association (dépenses et recettes liées), + 8. Subvention et Adhésions (recettes seulement : 8.1 Subvention, 8.2 Adhésion, 8.3 Dons, 8.4 Placements et intérêts — lot 10).
 
 ## Automatisations en place
 
@@ -51,9 +51,11 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 | « Rembourser » | Crée une **recette négative** (origine « Remboursement ») liée à l'échéance, sans dépense (DEC-077) |
 | Enregistrement d'une location de mobil-home | Calcule l'aide (plafond), crée dépense + recette ; ajout ou suppression recalcule les aides |
 | Création d'une activité avec notification | E-mail aux adhérents (quota ≈ 100/jour en compte gratuit ; liste de diffusion possible) |
-| Bouton fiche d'inscription | Google Doc + PDF (A4 portrait, 30 lignes, liste d'attente) dans le **dossier de l'activité** `Activites/ACT-… — nom` ; envoi du PDF à l'organisateur si la case est cochée (lot 9, DEC-103) |
+| Bouton fiche d'inscription | Google Doc + PDF (A4 portrait, 30 lignes, liste d'attente) dans le **dossier de l'activité** `Activites/ACT-… — nom`, l'ancienne fiche mise à la corbeille (`ficheInscription_`, lot 10) ; plus d'envoi à la génération : bouton « Envoyer l'état à jour » (`genererFicheInscription(id, true)`) |
+| Annonce envoyée (lot 10) | Image de la plaquette dans le corps (`inlineImages` cid:plaquette) ; si « envoyer à l'organisateur » : mail « Annonce et fiche d'inscription » avec fiche + plaquette (`envoyerFicheOrganisateur_`, DEC-112, 113) |
+| ✎ de la synthèse de diffusion (lot 10) | `majDiffusion` : date d'envoi / relance = le vrai mail programmé ; « autre moyen » = l'outil n'envoie pas (`envoisProgrammes` le respecte) (DEC-111) |
 | 1er du mois, la nuit | Sauvegarde complète + .xlsx, 24 conservées (DEC-088) |
-| Tous les quarts d'heure (`envoisProgrammes`) | Annonces programmées arrivées à échéance, puis relances (DEC-091, 093) ; échec noté « Échec … » dans la fiche |
+| Tous les quarts d'heure (`envoisProgrammes`) | Annonces programmées arrivées à échéance, puis relances (DEC-091, 093) ; échec noté « Échec … » dans la fiche ; lot 10 : relance non envoyée si inscrits ≥ places (« Non envoyée : complet ») |
 | Enregistrement d'une activité « Ouvert aux inscriptions » sans date d'envoi | Annonce envoyée aussitôt (descriptif seul + pièce jointe, adhérents en Cci) |
 | Bouton « Reporter » | Nouvelle date, échéances non payées décalées, date initiale gardée (DEC-096) ; l'activité reste visible dans les années de ses paiements, côté interface `ANNEE.activite` (DEC-105) |
 | Enregistrement d'une activité (lot 9) | Dossier Drive créé ou renommé (`dossierActivite_`), plaquette déposée avant la création déplacée dedans ; journal détaillé champ par champ (`changementsActivite_`) ; « Terminé » refusé s'il reste une somme due ; recalcul des inscrits sans paiement sur demande (`recalculerInscrits_`) |
@@ -62,7 +64,11 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 | `setup` du lot 9 (une fois) | « Tout par mail » coché sur les fiches avec e-mail, sauvegarde avant ; activités proches marquées pour le point des paiements (`miseAJourLot9_`, propriété `LOT9_MIGRE`) |
 | Import des prestataires (ajouter / remplacer) | Nettoyage du fichier du bureau, domaine deviné ; en mode entraînement, dépenses et locations rattachées aux nouveaux prestataires du même domaine ; propriété `PRESTATAIRES_REELS` → conservés par la réinitialisation et `setup` (DEC-101) |
 | Nouvelle fiche avec « Cotisation réglée » (lot 9d) | `enregistrerAdherentEtCotisation` : fiche + recette 8.2 sous un même verrou |
-| Renouvellement des adhésions (lot 9d) | `renouvelerAdhesions` : une recette 8.2 par personne, écriture groupée (`ecrireImport_`) ; `envoyerRappelCotisations` : rappel en Cci aux non réglés |
+| Renouvellement des adhésions (lot 9d) | `renouvelerAdhesions` : une recette 8.2 par personne, écriture groupée (`ecrireImport_`) ; `envoyerRappelCotisations` : rappel en Cci aux non réglés ; lot 10 : cotisation offerte ignorée par les deux |
+| Nouvelle fiche « Cotisation offerte » (lot 10) | `enregistrerAdherentEtCotisation(obj, { offerte: true, annee })` : fiche avec `cotisationOfferte`, aucune recette |
+| Location de mobil-home (lot 10) | `recalculerAides_` recalcule toute l'année : ordre des paiements (`datePaiement`, sinon date de la dépense), quota par personne, aide du conjoint |
+| `setup` du lot 10 | `miseAJourLot10_` : sens « Dépenses » sur les budgets existants ; aides mobil-home recalculées une fois (propriété `LOT10_MIGRE`) ; 8.4 ajoutée par `completerCategoriesBureau_` |
+| Boutons 📊 Excel et 🖨️ PDF des listes (lot 10) | Côté interface seulement : `exporterExcel` (SheetJS chargé à la demande depuis cdnjs) et `exporterPdf` (page imprimable dans un nouvel onglet) |
 | Assistant d'import (ajouter / remplacer) | Sauvegarde avant écriture ; « Remplacer » vide aussi les tables dépendantes ; import d'adhérents → outil marqué « adhérents réels » (DEC-084, 089) |
 | Restauration | Sauvegarde de l'état actuel, puis recopie de toutes les tables (DEC-085) |
 | Toute écriture | Ligne dans `Journal` |

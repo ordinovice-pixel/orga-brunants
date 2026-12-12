@@ -427,6 +427,7 @@
                   <select class="form-select" id="adh-reg-annee"></select>
                 </div>
               </div>
+              <label class="case" style="margin-top:6px"><input type="checkbox" id="adh-reg-offerte"> &#127873; <strong>Cotisation offerte cette année</strong> (inscription en fin d'année : rien à encaisser, à régler l'an prochain)</label>
               <div class="form-hint" id="adh-reg-aide"></div>
             </div>
 
@@ -604,7 +605,7 @@
 
     <!-- ── Zone 1 : INDICATEURS ── -->
     <div class="zone zone-indicateurs"><div class="zone-titre">Indicateurs</div>
-      <div class="kpi-grid">
+      <div class="kpi-grid kpi-5">
         <div class="kpi-card green">
           <div class="kpi-label" data-titre-annee="Recettes">Recettes</div>
           <div class="kpi-value" id="bud-kpi-recettes">—</div>
@@ -619,6 +620,11 @@
           <div class="kpi-label" data-titre-annee="Solde budget">Solde budget</div>
           <div class="kpi-value" id="bud-kpi-solde">—</div>
           <div class="kpi-trend neutre" id="bud-kpi-solde-detail"></div>
+        </div>
+        <div class="kpi-card primary" id="bud-kpi-encours-carte">
+          <div class="kpi-label" data-titre-annee="Solde en cours">Solde en cours</div>
+          <div class="kpi-value" id="bud-kpi-encours">—</div>
+          <div class="kpi-trend neutre" id="bud-kpi-encours-detail"></div>
         </div>
         <div class="kpi-card accent">
           <div class="kpi-label" data-titre-annee="Dépenses hors budget">Dépenses hors budget</div>
@@ -657,6 +663,22 @@
             </table>
           </div>
           <div class="liste-aide" style="border-top:1px solid var(--border);border-bottom:none">Dépenses réalisées = dépenses « Budgété » de l'année. Les dépenses « Hors budget » sont suivies à part et ne consomment pas le budget.</div>
+        </div>
+      </div>
+
+      <div class="panel" id="panneau-suivi-recettes">
+        <div class="panel-header">
+          <div class="panel-title">&#128176; <span data-titre-annee="Recettes prévues et réalisées — suivi">Recettes prévues et réalisées — suivi</span></div>
+          <span class="badge badge-green" id="bud-solde-recettes"></span>
+        </div>
+        <div class="panel-body no-padding">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>Catégorie</th><th class="number">Recettes prévues</th><th class="number">Recettes réalisées</th><th class="number">Écart (réalisé − prévu)</th><th class="center">Réalisé</th><th style="min-width:160px">Progression</th></tr></thead>
+              <tbody id="bud-suivi-recettes"></tbody>
+            </table>
+          </div>
+          <div class="liste-aide" style="border-top:1px solid var(--border);border-bottom:none">Recettes prévues = budget prévisionnel des recettes (saisie plus bas, « Budgets prévisionnels »). Recettes réalisées = toutes les recettes de l'année (manuelles et automatiques). Second solde = recettes réalisées − recettes prévues.</div>
         </div>
       </div>
     </div>
@@ -781,6 +803,13 @@
               <table class="data-table table-encadree">
                 <thead><tr><th>Catégorie</th><th class="number" style="width:200px">Budget prévisionnel (€)</th><th class="number">Budget <span class="annee-precedente"></span></th><th class="number">Dépenses <span class="annee-precedente"></span></th></tr></thead>
                 <tbody id="bud-form-lignes"></tbody>
+              </table>
+            </div>
+            <h4 class="sous-titre-form">&#128176; Recettes prévues</h4>
+            <div class="table-scroll">
+              <table class="data-table table-encadree">
+                <thead><tr><th>Catégorie</th><th class="number" style="width:200px">Recettes prévues (€)</th><th class="number">Prévu <span class="annee-precedente"></span></th><th class="number">Réalisé <span class="annee-precedente"></span></th></tr></thead>
+                <tbody id="bud-form-recettes"></tbody>
               </table>
             </div>
             <div class="form-actions" style="margin-top:12px">
@@ -977,7 +1006,7 @@
                 <input class="form-input" type="text" id="act-organisateur-saisie" list="act-liste-organisateurs" placeholder="Taper un nom…">
                 <datalist id="act-liste-organisateurs"></datalist>
                 <input type="hidden" data-champ="organisateur">
-                <label class="case" style="margin-top:6px"><input type="checkbox" data-champ="envoyerOrganisateur"> Envoyer la fiche d'inscription à l'organisateur (par mail)</label></div>
+                <label class="case" style="margin-top:6px"><input type="checkbox" data-champ="envoyerOrganisateur"> Envoyer la fiche d'inscription à l'organisateur (avec l'annonce)</label></div>
             </div>
             <div class="form-row-3">
               <div class="form-group"><label class="form-label">Date de début <span class="required">*</span></label>
@@ -1002,6 +1031,13 @@
               <div class="form-group"><label class="form-label">Nombre d'échéances</label>
                 <select class="form-select" data-champ="nbEcheances"></select>
                 <div class="form-hint">Paiement en 1 à 12 fois</div></div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group"><label class="form-label">Réponse souhaitée avant le</label>
+                <input class="form-input" type="text" data-champ="reponseAvant" list="act-liste-reponse" placeholder="JJ/MM/AAAA, « immédiate » ou « sans »">
+                <datalist id="act-liste-reponse"><option value="immédiate"><option value="sans"></datalist>
+                <div class="form-hint">Repris sur la fiche d'inscription et dans la synthèse de la diffusion</div></div>
+              <div class="form-group"></div><div class="form-group"></div>
             </div>
             <div class="form-group" id="act-dates-echeances-bloc">
               <label class="form-label">Dates des échéances</label>
@@ -1041,6 +1077,13 @@
                   <input type="file" id="act-pj-fichier" class="hidden" accept=".pdf,.doc,.docx,.odt,.jpg,.jpeg,.png">
                 </div>
                 <div class="form-hint">Le fichier choisi sur le PC est rangé sur le Drive, dans le dossier de l'activité (Outil_Brunants/Activites), puis joint au mail. 10 Mo au plus.</div></div>
+              <div class="form-group" id="act-img-bloc"><label class="form-label">Image dans le corps du mail (plaquette en JPG ou PNG)</label>
+                <div class="pj-ligne">
+                  <input class="form-input" type="text" data-champ="imageMail" placeholder="Lien Google Drive de l'image, ou bouton à droite">
+                  <button type="button" class="btn btn-secondary btn-sm" id="act-img-choisir">&#128444;&#65039; Choisir sur le PC</button>
+                  <input type="file" id="act-img-fichier" class="hidden" accept=".jpg,.jpeg,.png">
+                </div>
+                <div class="form-hint">L'image s'affiche sous le texte, directement dans le mail (sans l'ouvrir). Elle part à tous les adhérents et à l'organisateur. 5 Mo au plus.</div></div>
               <div class="boutons-filtres" style="margin:4px 0 8px">
                 <button type="button" class="btn btn-secondary btn-sm" id="act-apercu-mail">&#128065; Aperçu du mail</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="act-test-mail">&#9993;&#65039; M'envoyer un test</button>
@@ -1067,6 +1110,7 @@
           <div class="boutons-filtres" style="margin:12px 0">
             <button class="btn btn-secondary btn-sm" id="act-modifier-selection">&#9998; Modifier la fiche</button>
             <button class="btn btn-secondary btn-sm" id="act-fiche-inscription">&#128424; Générer la fiche d'inscription</button>
+            <button class="btn btn-secondary btn-sm" id="act-fiche-envoyer">&#9993;&#65039; Envoyer l'état à jour à l'organisateur</button>
             <button class="btn btn-secondary btn-sm" id="act-notifier">&#9993;&#65039; Envoyer l'annonce maintenant</button>
             <button class="btn btn-secondary btn-sm" id="act-reporter">&#128197; Reporter à une autre date</button>
             <button class="btn btn-secondary btn-sm" id="act-point-paiements">&#128202; Point des paiements à l'organisateur</button>
@@ -1146,8 +1190,11 @@
             <div class="form-row">
               <div class="form-group"><label class="form-label">Date de paiement (dépense et recette)</label>
                 <input class="form-input" type="date" data-champ="dateLignes">
-                <div class="form-hint">Par défaut : le jour de la saisie. Date des deux lignes créées dans Budget &amp; Compta.</div></div>
-              <div class="form-group"></div>
+                <div class="form-hint">Par défaut : le jour de la saisie. Date des deux lignes créées dans Budget &amp; Compta. <strong>Les aides vont aux 2 premières semaines payées.</strong></div></div>
+              <div class="form-group" id="mh-conjoint-bloc"><label class="form-label">Couple de titulaires</label>
+                <label class="case"><input type="checkbox" id="mh-conjoint-case"> <span id="mh-conjoint-libelle">Le conjoint part aussi</span></label>
+                <input type="hidden" data-champ="conjointId">
+                <div class="form-hint">Chaque titulaire a son aide, prise sur ses propres aides de l'année (2 × 60 € pour la semaine).</div></div>
             </div>
             <div class="help-text" id="mh-info-aide">Choisissez un adhérent et une semaine : l'aide est calculée automatiquement.</div>
             <div class="form-actions">
@@ -1167,6 +1214,18 @@
           <button class="btn btn-primary btn-sm" id="act-nouvelle">+ Nouvelle activité</button>
         </div>
         <div class="panel-body no-padding"><div id="liste-activites"></div></div>
+      </div>
+      <div class="panel" id="panneau-diffusion">
+        <div class="panel-header">
+          <div class="panel-title">&#128227; <span data-titre-annee="Diffusion des plaquettes d'activité">Diffusion des plaquettes d'activité</span></div>
+          <span class="badge badge-blue" id="diff-maj"></span>
+        </div>
+        <div class="panel-body no-padding">
+          <div class="help-text" style="margin:12px 16px">Le tableau de suivi de la communication (CR du 09/12) : une ligne par activité de l'année. Les dates d'envoi et de relance
+            <strong>sont celles des mails programmés</strong> : les modifier avec &#9998; reprogramme le vrai mail. « Par un autre moyen » note un envoi fait hors de l'outil.
+            &#9888;&#65039; = deux plaquettes la même semaine. Exports Excel et PDF pour le bureau.</div>
+          <div id="liste-diffusion"></div>
+        </div>
       </div>
       <div class="panel">
         <div class="panel-header">
@@ -2218,4 +2277,4 @@
 <?!= include('Js_Import'); ?>
 </body>
 </html>
-<!-- Fin du fichier Index.html · empreinte 84ac552b -->
+<!-- Fin du fichier Index.html · empreinte 5df40b2f -->

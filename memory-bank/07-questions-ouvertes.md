@@ -1,6 +1,6 @@
 # 07 — Questions ouvertes
 
-Mise à jour : 03/12/2026
+Mise à jour : 12/12/2026
 
 Quand une question est tranchée, elle devient une décision dans `03-decisions.md` et est retirée d'ici.
 
@@ -10,6 +10,8 @@ Quand une question est tranchée, elle devient une décision dans `03-decisions.
 - **Q-77** · **Point des paiements** : fréquence (10 jours avant, choisi par Claude, DEC-106 ; autres possibilités : chaque semaine + 10 jours avant, ou à la demande seulement). · Jeff
 - **Q-78** · **Cases d'échéance disparues après un report** (point 16 du 24/11) : non reproduit dans les tests ; à revérifier le 09/12 sur le cas réel. · Jeff
 - **Q-79** · Téléphone de LA POSTE dans le fichier des prestataires (« 8050224024 ») : numéro à corriger dans la fiche. · Jeff
+- **Q-80** · **Recettes prévues** : les montants d'exemple du jeu d'entraînement (2026) sont inventés ; saisir les vrais avec Maryse (Budgets prévisionnels → « Recettes prévues »). · Jeff, Maryse
+- **Q-81** · **Passage en mode réel** et nettoyage de la base (CR du 09/12) : sur le feu vert du bureau ; ateliers, remboursements et états à imprimer restent à préciser. · Bureau
 - **Q-75** · Relire les descriptifs « Ce qu'elle recouvre » de **7.5 Intendance** et **7.8 Équipement du club** (rédigés par Claude, lot 8). · Jeff
 
 Tranchés : Lot 9 → DEC-101 à DEC-108 (03/12 : « tout par mail » coché sur toutes les fiches avec e-mail). Lot 8 → DEC-091 à DEC-099 (choix du 11/11 : bouton de report, liste = effectif, relance aux non-inscrits, vue du calendrier gardée). Lot 6 : Q-64 → DEC-088, Q-65 → DEC-085 (choix 1, toutes les tables), Q-66 → DEC-089 (vrais adhérents importés dès maintenant, en mode entraînement). Lot 6b : Q-67 à Q-69 → DEC-087. Dépôt GitHub : DEC-090.

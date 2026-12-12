@@ -108,7 +108,8 @@ var CATEGORIES_BUREAU_ = [
   ['7. Fonctionnement association', '7.8 Équipement du club', 'Achat d\'équipements durables pour le club (mobilier, sonorisation, vidéoprojecteur, matériel informatique…), isolés des autres dépenses même s\'ils sont rares.'],
   ['8. Subvention et Adhésions', '8.1 Subvention', 'Subventions reçues (commune, département, autres organismes).', 'Recette'],
   ['8. Subvention et Adhésions', '8.2 Adhésion', 'Cotisations annuelles des adhérents.', 'Recette'],
-  ['8. Subvention et Adhésions', '8.3 Dons', 'Dons reçus des adhérents ou d\'autres personnes (dons ponctuels, legs).', 'Recette']
+  ['8. Subvention et Adhésions', '8.3 Dons', 'Dons reçus des adhérents ou d\'autres personnes (dons ponctuels, legs).', 'Recette'],
+  ['8. Subvention et Adhésions', '8.4 Placements et intérêts', 'Intérêts des livrets et autres placements de l\'association.', 'Recette']
 ];
 
 function categoriesDeDepart_() {
@@ -135,6 +136,11 @@ function budgetsDeDepart_(depenses) {
     var b2025 = Math.max(300, Math.round(depense2025 * facteurs[cat] / 100) * 100);
     lignes.push({ annee: 2025, categorie: cat, montant: b2025 });
     lignes.push({ annee: 2026, categorie: cat, montant: Math.round(b2025 * (evolution2026[cat] || 1.04) / 100) * 100 });
+  });
+  // lot 10 : recettes prévues 2026 (exemples d'entraînement), par catégorie
+  [['1. Séjours et villégiatures', 9000], ['2. Sorties et spectacles', 6000], ['3. Convivialité et fêtes', 2500],
+   ['8. Subvention et Adhésions', 5200]].forEach(function (x) {
+    lignes.push({ annee: 2026, categorie: x[0], montant: x[1], sens: 'Recettes' });
   });
   return lignes;
 }
@@ -717,4 +723,4 @@ function echeancesFictives_(adherents, activites, inscriptions, recettes, depens
   });
   return lignes;
 }
-var EMPREINTE_DONNEESFICTIVES_GS = 'cfc5fbaf';   // Fin du fichier DonneesFictives.gs : rien après cette ligne.
+var EMPREINTE_DONNEESFICTIVES_GS = 'd1793053';   // Fin du fichier DonneesFictives.gs : rien après cette ligne.

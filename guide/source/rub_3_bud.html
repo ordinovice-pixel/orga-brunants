@@ -6,7 +6,7 @@
   <!-- ─────────── Indicateurs ─────────── -->
   <div class="zone ind">
     <h3 class="zone-titre" id="bud-indicateurs">Indicateurs</h3>
-    <figure class="capture"><img src="captures/bud-indicateurs.webp" alt="Indicateurs Recettes, Dépenses, Solde budget, Hors budget"></figure>
+    <figure class="capture"><img src="captures/bud-indicateurs.webp" alt="Indicateurs Recettes, Dépenses, Solde budget, Solde en cours, Hors budget"></figure>
     <div class="fiches-2">
       <article class="fiche" id="bud-recettes-kpi" data-mots="recettes total annee evolution encaissements">
         <h4>Recettes</h4>
@@ -30,6 +30,14 @@
           <dt>Ce que ça montre</dt><dd>Ce qu'il reste à dépenser sur le budget prévisionnel, le % restant et le consommé (« consommé 25 803 € / 32 300 € »).</dd>
           <dt>Comment c'est calculé</dt><dd><span class="formule">budget prévisionnel total de l'année − dépenses « Budgété » de l'année</span>. Les recettes ne sont <strong>pas</strong> déduites ; les dépenses « Hors budget » ne consomment pas le budget.</dd>
           <dt>À quoi ça sert</dt><dd>Tenir le budget voté. La carte devient <strong style="color:var(--red)">rouge</strong> avec un « − » en cas de dépassement. Sans budget saisi, elle indique « aucun budget prévisionnel saisi ».</dd>
+        </dl>
+      </article>
+      <article class="fiche" id="bud-encours" data-mots="solde en cours recettes moins depenses tresorerie annee reel">
+        <h4>Solde en cours</h4>
+        <dl class="grille">
+          <dt>Ce que ça montre</dt><dd>Ce que l'année a rapporté ou coûté jusqu'à aujourd'hui, avec le détail « recettes … − dépenses … ».</dd>
+          <dt>Comment c'est calculé</dt><dd><span class="formule">recettes réelles de l'année − dépenses réelles de l'année</span> (toutes, budgétées et hors budget, manuelles et automatiques).</dd>
+          <dt>À quoi ça sert</dt><dd>Demandé au CR du 09/12/2026 : voir d'un coup d'œil si l'année est en excédent (carte verte) ou en déficit (carte rouge, avec un « − »). À ne pas confondre avec le <a href="#bud-solde">solde budget</a>, qui compare les dépenses au budget voté.</dd>
         </dl>
       </article>
       <article class="fiche" id="bud-hors" data-mots="hors budget depenses exceptionnelles imprevues">
@@ -64,6 +72,22 @@
         <dt>À quoi ça sert</dt><dd>Voir quelle catégorie s'approche de son budget avant qu'elle le dépasse. Un dépassement déclenche aussi une <a href="#tdb-alertes">alerte</a> au tableau de bord.</dd>
       </dl>
     </article>
+
+    <figure class="capture"><img src="captures/bud-suivi-recettes.webp" alt="Tableau des recettes prévues et réalisées par catégorie, avec le second solde"></figure>
+    <article class="fiche" id="bud-suivi-recettes" data-mots="recettes prevues realisees second solde ecart budget des recettes previsionnel">
+      <h4>Recettes prévues et réalisées — suivi</h4>
+      <dl class="grille">
+        <dt>Ce que ça montre</dt><dd>Une ligne par catégorie de recettes (toutes : 1 à 7 pour les participations aux activités, 8 pour subventions, adhésions, dons, placements) et une ligne Total : recettes prévues, recettes réalisées, écart, % réalisé, barre de progression.</dd>
+        <dt>Comment c'est calculé</dt><dd>
+          <ul class="serre">
+            <li><strong>Recettes prévues</strong> = le budget des recettes saisi dans <a href="#bud-budgets">Budgets prévisionnels</a> ;</li>
+            <li><strong>Recettes réalisées</strong> = toutes les recettes de la catégorie dans l'année ;</li>
+            <li><strong>Écart</strong> = réalisé − prévu (vert au-dessus, rouge en dessous) ;</li>
+            <li><strong>Second solde</strong> (ligne Total et badge en haut à droite) = recettes réalisées − recettes prévues.</li>
+          </ul></dd>
+        <dt>À quoi ça sert</dt><dd>Le pendant du suivi des dépenses, demandé au CR du 09/12/2026 : voir si les rentrées prévues au budget arrivent.</dd>
+      </dl>
+    </article>
   </div>
 
   <!-- ─────────── Saisie ─────────── -->
@@ -84,7 +108,7 @@
         <dl class="grille">
           <dt>Obligatoires</dt><dd>Date d'encaissement, Montant (&gt; 0), Libellé, Catégorie (1 à 8).</dd>
           <dt>Facultatifs</dt><dd>Sous-catégorie · Activité liée · Adhérent concerné (taper un nom) · Mode d'encaissement · Justificatif · Commentaire · Budgété / Hors budget (pour information : les recettes n'entrent pas dans le solde budget).</dd>
-          <dt>Cotisations, dons, subventions</dt><dd>Catégorie <strong>8. Subvention et Adhésions</strong> : 8.1 Subvention, 8.2 Adhésion, 8.3 Dons.</dd>
+          <dt>Cotisations, dons, subventions, intérêts</dt><dd>Catégorie <strong>8. Subvention et Adhésions</strong> : 8.1 Subvention, 8.2 Adhésion, 8.3 Dons, <strong>8.4 Placements et intérêts</strong> (intérêts des livrets et autres placements).</dd>
         </dl>
         <div class="encadre attention"><strong>La cotisation de la fiche adhérent ne crée pas de recette</strong>L'encaissement des cotisations se saisit ici, en 8.2 Adhésion, par exemple une ligne par remise de chèques (« Cotisations octobre, 5 adhérents »).</div>
       </article>
@@ -104,6 +128,7 @@
     <article class="fiche" id="bud-justificatif" data-mots="justificatif facture lien drive ouvrir trombone piece jointe recu">
       <h4>Joindre un justificatif</h4>
       <p>Dans « Facture / justificatif », saisissez soit un <strong>numéro</strong> (de facture, de reçu), soit le <strong>lien de partage</strong> du fichier rangé sur le Drive. Avec un lien, un lien « 📎 Ouvrir le document » apparaît sous le champ, et les listes affichent <strong>📎 Ouvrir</strong> : un clic ouvre le fichier dans un nouvel onglet. Un simple numéro reste affiché en texte.</p>
+      <p><strong>Récupérer le lien</strong> : dans Google Drive, clic droit sur le fichier → <em>Partager</em> → <span class="bouton">Copier le lien</span>, puis collez-le dans le champ (Ctrl+V). L'aide sous le champ le rappelle.</p>
     </article>
 
     <article class="fiche" id="bud-auto" data-mots="lignes automatiques origine automatique remboursement modifier supprimer double saisie activites mobil home">
@@ -130,9 +155,9 @@
       <h4>Budgets prévisionnels</h4>
       <figure class="capture"><img src="captures/bud-budgets.webp" alt="Formulaire des budgets prévisionnels"></figure>
       <dl class="grille">
-        <dt>Ce qu'on peut faire</dt><dd>Saisir un montant par catégorie (1 à 7) pour l'année affichée en haut de page. Le total se recalcule pendant la frappe. Une case vide vaut 0 €.</dd>
-        <dt>Repères</dt><dd>Les colonnes « Budget » et « Dépenses » de l'année précédente aident à fixer les montants.</dd>
-        <dt>Boutons</dt><dd><span class="bouton">Reprendre les budgets 2025</span> recopie ceux de l'année précédente (à ajuster) · <span class="bouton">Annuler les modifications</span> · <span class="bouton plein">Enregistrer le budget prévisionnel 2026</span>.</dd>
+        <dt>Ce qu'on peut faire</dt><dd>Pour l'année affichée en haut de page : un montant de <strong>dépenses</strong> par catégorie (1 à 7), puis, dans le second tableau <strong>« 💰 Recettes prévues »</strong>, un montant de <strong>recettes</strong> par catégorie (toutes les catégories de recettes, activités comprises). Les totaux se recalculent pendant la frappe. Une case vide vaut 0 €.</dd>
+        <dt>Repères</dt><dd>Les colonnes « Budget » / « Dépenses » (et « Prévu » / « Réalisé » pour les recettes) de l'année précédente aident à fixer les montants.</dd>
+        <dt>Boutons</dt><dd><span class="bouton">Reprendre les budgets 2025</span> recopie ceux de l'année précédente, dépenses et recettes (à ajuster) · <span class="bouton">Annuler les modifications</span> · <span class="bouton plein">Enregistrer le budget prévisionnel 2026</span>.</dd>
       </dl>
       <p>Voir le <a href="#tuto-budget">tuto</a>.</p>
     </article>
@@ -148,7 +173,7 @@
         <dt>Ce qu'elle affiche</dt><dd>Date, N°, Libellé (avec 📎 et commentaire), Catégorie, Sous-catégorie, Prestataire, Activité, Montant, Budget (<span class="puce p-ind">Budgété</span> ou <span class="puce p-lis">Hors budget</span>), Origine.</dd>
         <dt>Critères</dt><dd>Les dépenses dont la date de paiement est dans l'année choisie, les plus récentes en premier.</dd>
         <dt>Filtres</dt><dd>Catégorie · Activité · Origine (Manuelle / Automatique) · Budget · Mode · Prestataire.</dd>
-        <dt>Boutons</dt><dd><span class="bouton plein">+ Nouvelle dépense</span> · ✎ · 🗑 · Exporter en CSV (mode de paiement, justificatif et commentaire en colonnes séparées).</dd>
+        <dt>Boutons</dt><dd><span class="bouton plein">+ Nouvelle dépense</span> · ✎ · 🗑 · exports CSV, Excel, PDF (mode de paiement, justificatif et commentaire en colonnes séparées).</dd>
       </dl>
     </article>
     <article class="fiche" id="bud-liste-recettes" data-mots="liste recettes filtres adherent remboursement negatif">
@@ -202,15 +227,15 @@
       <div class="resultat"><strong>Résultat :</strong> le solde budget et le tableau de suivi de la nouvelle année utilisent ces montants.</div>
     </div>
 
-    <div class="tuto" id="tuto-export" data-mots="exporter csv excel liste fichier telecharger">
-      <h4>Exporter une liste dans Excel <span class="duree">1 min</span></h4>
+    <div class="tuto" id="tuto-export" data-mots="exporter csv excel xlsx pdf imprimer liste fichier telecharger">
+      <h4>Exporter une liste dans Excel ou en PDF <span class="duree">1 min</span></h4>
       <p class="objectif">Exemple : toutes les dépenses de la catégorie « 3. Convivialité et fêtes ».</p>
       <ol class="etapes">
         <li>Choisissez l'année en haut de page.</li>
         <li>Dans la liste des dépenses, filtre <strong>Catégorie → 3. Convivialité et fêtes</strong>.</li>
-        <li>Cliquez sur <span class="bouton">📥 Exporter en CSV</span>. Le fichier <em>depenses_2026_….csv</em> se télécharge ; ouvrez-le avec Excel.</li>
+        <li>Cliquez sur <span class="bouton">📊 Excel</span> : le fichier <em>depenses_2026_….xlsx</em> se télécharge (titre, dates et montants reconnus par Excel). <span class="bouton">📥 CSV</span> et <span class="bouton">🖨️ PDF / imprimer</span> sont à côté.</li>
       </ol>
-      <div class="encadre info">L'export contient <strong style="display:inline">toutes les lignes filtrées</strong>, même celles des pages suivantes. Le même bouton existe sur toutes les listes de l'outil.</div>
+      <div class="encadre info">L'export contient <strong style="display:inline">toutes les lignes filtrées</strong>, même celles des pages suivantes. Les mêmes boutons existent sur toutes les listes de l'outil. <span class="bouton">🖨️ PDF / imprimer</span> ouvre la liste mise en page dans un nouvel onglet : choisissez l'imprimante, ou « Enregistrer au format PDF » / « Microsoft Print to PDF » comme imprimante pour obtenir un fichier PDF. Si rien ne s'ouvre, autorisez les fenêtres pop-up pour l'outil.</div>
     </div>
   </div>
   <p class="haut"><a href="#accueil">↑ Retour à l'accueil</a></p>

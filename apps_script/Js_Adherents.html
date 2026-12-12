@@ -56,7 +56,14 @@ enregistrerRubrique('chantier-1', {
     document.getElementById('hist-periode').addEventListener('change', adhRendreHistorique);
 
     // lot 9d : règlement de la cotisation (nouvelle fiche) et renouvellement groupé
-    document.getElementById('adh-reg-coche').addEventListener('change', adhMajReglement);
+    document.getElementById('adh-reg-coche').addEventListener('change', function () {
+      if (this.checked) document.getElementById('adh-reg-offerte').checked = false;
+      adhMajReglement();
+    });
+    document.getElementById('adh-reg-offerte').addEventListener('change', function () {   // lot 10 : l'un ou l'autre
+      if (this.checked) document.getElementById('adh-reg-coche').checked = false;
+      adhMajReglement();
+    });
     f.querySelector('[data-champ="cotisation"]').addEventListener('input', adhMajReglement);
     f.querySelector('[data-champ="dateInscription"]').addEventListener('change', function () {
       var an = anneeDe(this.value);
@@ -325,7 +332,7 @@ function adhRendreIndicateurs() {
   // lot 9d : cotisations de l'année réglées (recettes 8.2 rattachées aux adhérents)
   var co = cotisationsAnnee(N);
   texteEl('adh-kpi-cotis', co.reglees + ' / ' + (co.reglees + co.aRegler));
-  texteEl('adh-kpi-cotis-detail', fmtEuro(co.encaisse) + ' encaissés · ' + co.aRegler + ' à régler' + (co.exoneres ? ' · ' + co.exoneres + ' exonéré(s)' : ''));
+  texteEl('adh-kpi-cotis-detail', fmtEuro(co.encaisse) + ' encaissés · ' + co.aRegler + ' à régler' + (co.exoneres ? ' · ' + co.exoneres + ' exonéré(s)' : '') + (co.offertes ? ' · ' + co.offertes + ' offerte(s)' : ''));
 }
 
 /* ---------------------------------------------------------------------
@@ -450,11 +457,14 @@ function cotisationsAnnee(N) {
     T('Recettes').forEach(function (x) { if (estRecetteCotisation(x, N) && !rec[x.adherentId]) rec[x.adherentId] = x; });
     var lignes = T('Adherents').filter(function (a) { return ANNEE.effectif(a, N); }).map(function (a) {
       var r = rec[a.id] || null;
-      return { a: a, recette: r, exonere: !r && !(Number(a.cotisation) > 0) };
+      // lot 10 : cotisation offerte cette année (inscription en fin d'année) → ni réglée, ni à régler
+      var offerte = !r && Number(a.cotisationOfferte) === N;
+      return { a: a, recette: r, offerte: offerte, exonere: !r && (offerte || !(Number(a.cotisation) > 0)) };
     });
-    var res = { lignes: lignes, reglees: 0, aRegler: 0, exoneres: 0, encaisse: 0 };
+    var res = { lignes: lignes, reglees: 0, aRegler: 0, exoneres: 0, offertes: 0, encaisse: 0 };
     lignes.forEach(function (l) {
       if (l.recette) { res.reglees++; res.encaisse += Number(l.recette.montant); }
+      else if (l.offerte) res.offertes++;
       else if (l.exonere) res.exoneres++;
       else res.aRegler++;
     });
@@ -487,6 +497,7 @@ function adhInitReglement(nouvelle) {
   bloc.classList.toggle('hidden', !nouvelle);
   if (!nouvelle || !APP.d) return;
   document.getElementById('adh-reg-coche').checked = true;
+  document.getElementById('adh-reg-offerte').checked = false;
   document.getElementById('adh-reg-date').value = APP.d.aujourdhui;
   var mode = document.getElementById('adh-reg-mode');
   if (mode.options.length) mode.value = 'Virement';
@@ -496,15 +507,20 @@ function adhInitReglement(nouvelle) {
 }
 function adhMajReglement() {
   var coche = document.getElementById('adh-reg-coche').checked;
+  var offerte = document.getElementById('adh-reg-offerte').checked;
   document.getElementById('adh-reg-champs').classList.toggle('hidden', !coche);
   var m = Number(adhForm().querySelector('[data-champ="cotisation"]').value || 0);
+  var an = anneeDe(APP.d.aujourdhui);
+  if (offerte) { texteEl('adh-reg-aide', 'Cotisation ' + an + ' offerte : aucune recette créée, la fiche garde sa cotisation (' + fmtEuro(m) + ') et elle sera « à régler » en ' + (an + 1) + '.'); return; }
   texteEl('adh-reg-aide', !coche ? 'Aucune recette créée : le règlement se saisira plus tard, dans « Renouvellement des adhésions ».'
     : (m > 0 ? 'À l\'enregistrement, une recette de ' + fmtEuro(m) + ' (la cotisation ci-dessus) est créée en 8.2 Adhésion, rattachée à l\'adhérent.'
              : 'Cotisation à 0 € : décochez la case, il n\'y a rien à encaisser.'));
 }
 /** Le règlement à envoyer avec une nouvelle fiche (null : pas de recette). */
 function adhReglementSaisi(o) {
-  if (o.id || document.getElementById('adh-bloc-reglement').classList.contains('hidden') || !document.getElementById('adh-reg-coche').checked) return null;
+  if (o.id || document.getElementById('adh-bloc-reglement').classList.contains('hidden')) return null;
+  if (document.getElementById('adh-reg-offerte').checked) return { offerte: true, annee: anneeDe(APP.d.aujourdhui) };   // lot 10
+  if (!document.getElementById('adh-reg-coche').checked) return null;
   var date = document.getElementById('adh-reg-date').value;
   if (!(Number(o.cotisation) > 0)) return { erreur: 'Cotisation à 0 € : décochez « Cotisation réglée » (aucune recette à créer).' };
   if (!date) return { erreur: 'Cotisation réglée : saisissez la date du règlement.' };
@@ -541,7 +557,8 @@ function adhRendreRenouvellement() {
     var boutonConjoint = lc && !lc.recette && !lc.exonere && ADH.ren.ids.indexOf(c.id) < 0
       ? ' <button type="button" class="lien-bouton" data-ren-conjoint="' + echapper(c.id) + '">+ conjoint : ' + echapper(c.prenom) + '</button>' : '';
     var etat = l.recette ? '<span class="badge badge-green">&#9989; Réglée</span><small>' + fmtDate(l.recette.date) + ' · ' + echapper(l.recette.modePaiement || '—') + ' · ' + echapper(l.recette.id) + '</small>'
-      : (l.exonere ? '<span class="badge badge-gray">Exonéré (0 €)</span>' : '<span class="badge badge-orange">&#9203; À régler</span>');
+      : (l.offerte ? '<span class="badge badge-blue" title="Inscription en fin d\'année : cotisation à régler l\'année suivante">&#127873; Offerte</span>'
+        : (l.exonere ? '<span class="badge badge-gray">Exonéré (0 €)</span>' : '<span class="badge badge-orange">&#9203; À régler</span>'));
     var cellule = l.recette || l.exonere ? '—'
       : '<input type="checkbox" class="case-liste" data-ren="' + echapper(a.id) + '"' + (coche ? ' checked' : '') + ' aria-label="Cotisation réglée : ' + echapper(a.nom + ' ' + a.prenom) + '">';
     return '<tr' + (coche ? ' class="ren-cochee"' : '') + '><td class="center">' + cellule + '</td><td><strong>' + echapper(a.nom) + '</strong> ' + echapper(a.prenom) +
@@ -754,4 +771,4 @@ function adhACompleter(a) {
   return r.length ? r : ['Fiche complète'];
 }
 </script>
-<!-- Fin du fichier Js_Adherents.html · empreinte 7bbeab58 -->
+<!-- Fin du fichier Js_Adherents.html · empreinte 93859802 -->

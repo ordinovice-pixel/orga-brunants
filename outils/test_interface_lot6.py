@@ -211,7 +211,7 @@ with sync_playwright() as p:
 
     print('\n7 bis. Modèle Modele_import_adherents.xlsx')
     modele = (RACINE / 'Modele_import_adherents.xlsx').read_bytes()
-    for table, onglet, nb in (('Adherents', 'Adhérents', 30), ('Activites', 'Activités', 25)):   # lot 8 : + envoi, heure, relance, pièce jointe ; lot 9 : + notes internes, envoi à l'organisateur
+    for table, onglet, nb in (('Adherents', 'Adhérents', 30), ('Activites', 'Activités', 27)):   # lot 10 : + réponse souhaitée, image du mail ; lot 8 : + envoi, heure, relance, pièce jointe ; lot 9 : + notes internes, envoi à l'organisateur
         page.select_option('#imp-table', table)
         page.set_input_files('#imp-fichier', files=[{'name': 'Modele_import_adherents.xlsx', 'mimeType': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'buffer': modele}])
         page.wait_for_function("document.getElementById('imp-onglet').options.length === 5")
@@ -251,7 +251,7 @@ with sync_playwright() as p:
     verif(page.get_attribute(f + ' .lien-justif-form a', 'href') == 'https://drive.google.com/file/d/abc123/view', 'formulaire : lien « Ouvrir le document » sous le champ')
     page.click('#dep-enregistrer'); fin()
     idd = re.search(r'DEP-\d{4}-\d{4}', notif()).group(0)
-    verif(page.locator(f + ' .lien-justif-form a').count() == 0 and 'Collez le lien' in page.inner_text(f + ' .lien-justif-form'), 'formulaire vidé après l\'enregistrement : l\'aide revient')
+    verif(page.locator(f + ' .lien-justif-form a').count() == 0 and 'Copier le lien' in page.inner_text(f + ' .lien-justif-form'), 'formulaire vidé après l\'enregistrement : l\'aide revient')
     page.fill('#liste-depenses .liste-recherche', idd); page.wait_for_timeout(200)
     a = page.locator('#liste-depenses tbody a.lien-justif')
     verif(a.count() == 1 and a.get_attribute('href') == 'https://drive.google.com/file/d/abc123/view' and a.get_attribute('target') == '_blank' and 'noopener' in a.get_attribute('rel'),

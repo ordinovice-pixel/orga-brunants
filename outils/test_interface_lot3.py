@@ -45,7 +45,7 @@ def budget(t, n):
     an = str(n)
     rec = [r for r in t['Recettes'] if r['date'][:4] == an]
     dep = [d for d in t['Depenses'] if d['date'][:4] == an]
-    bud = [b for b in t['Budgets'] if int(b['annee']) == n]
+    bud = [b for b in t['Budgets'] if int(b['annee']) == n and b.get('sens') != 'Recettes']   # lot 10 : recettes prévues à part
     cats = {}
     for b in bud:
         cats.setdefault(b['categorie'], {'budget': 0, 'consomme': 0, 'hors': 0})['budget'] += b['montant']
@@ -189,7 +189,7 @@ with sync_playwright() as p:
     page.fill(r + ' [data-champ="libelle"]', 'Cotisations octobre (4 adhérents)')
     page.select_option(r + ' [data-champ="categorie"]', '8. Subvention et Adhésions')
     sous_r = page.eval_on_selector_all(r + ' [data-champ="sousCategorie"] option', 'o => o.map(x => x.value)')
-    verif(sous_r == ['', '8.1 Subvention', '8.2 Adhésion', '8.3 Dons'], 'recette : catégorie 8 et ses sous-catégories proposées')
+    verif(sous_r == ['', '8.1 Subvention', '8.2 Adhésion', '8.3 Dons', '8.4 Placements et intérêts'], 'recette : catégorie 8 et ses sous-catégories proposées')
     page.select_option(r + ' [data-champ="sousCategorie"]', '8.2 Adhésion')
     verif('Cotisations annuelles' in page.inner_text(r + ' .descriptif-souscat'), 'recette : descriptif affiché')
     page.fill('#rec-adherent-saisie', 'BERNARD Suzanne — ADH-0001')

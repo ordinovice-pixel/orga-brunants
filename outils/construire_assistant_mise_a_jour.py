@@ -21,6 +21,12 @@ SORTIE = RACINE / f'Assistant_mise_a_jour_Lot{LOT}.html'
 
 # Étapes propres à certains lots (insérées dans la partie « Quand les fichiers sont remplacés »)
 ETAPES_LOT = {
+    '10': {
+        'setup': '''
+        <div class="attention" style="margin-top:8px"><b>10 fichiers à recopier</b> (réunion du 09/12 : diffusion des plaquettes, fiche d'inscription, recettes prévues, exports, mobil-home, cotisation offerte). Lancez ensuite <code>setup</code> avec le compte des Brunants : le journal affiche « Contrôle des fichiers : 20 fichiers complets et à jour », les colonnes ajoutées dans les onglets Adherents, Activites, Budgets et MobilHome, « Budgets : 14 budget(s) existant(s) marqué(s) « Dépenses » » et « Catégories : sous-catégorie « 8.4 Placements et intérêts » ajoutée ». Aucune réinitialisation : vos données ne sont pas touchées.</div>''',
+        'fin': '''
+      <li>Faites les contrôles du fichier <code>LISEZMOI_Lot10.md</code> (15 minutes), en commençant par le tableau « Diffusion des plaquettes » avec Patrice.</li>'''
+    },
     '9d': {
         'setup': '''
         <div class="attention" style="margin-top:8px"><b>7 fichiers à recopier</b> (demandes du 08/12 : cotisations). Lancez ensuite <code>setup</code> avec le compte des Brunants : le journal affiche « Contrôle des fichiers : 20 fichiers complets et à jour », « Onglet « Recettes » : colonne(s) ajoutée(s) : Année de cotisation » et « Paramètres : 2 paramètre(s) ajouté(s) ». Aucune réinitialisation : vos données ne sont pas touchées.</div>''',

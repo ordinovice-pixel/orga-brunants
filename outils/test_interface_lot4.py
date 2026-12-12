@@ -395,7 +395,7 @@ with sync_playwright() as p:
     i_3, n_3 = location(tit, '2026-08-01', campings[0])
     verif('aide de 60 €' in i_1 and '290 €' in i_1, 'prévision avant enregistrement : ' + i_1)
     verif('aide de 60' in n_1 and 'aide de 60' in n_2, '1re et 2e semaines : aide de 60 €')
-    verif('Plafond atteint' in i_3 and 'plafond' in n_3, '3e semaine : plafond annoncé avant (« ' + i_3[:60] + '… ») et après enregistrement')
+    verif('plafond' in i_3.lower() and 'plafond' in n_3, '3e semaine : plafond annoncé avant (« ' + i_3[:60] + '… ») et après enregistrement')
     t = T()
     mh = sorted([m for m in t['MobilHome'] if m['adherentId'] == tit['id']], key=lambda m: m['semaine'])
     rec = {r['id']: r for r in t['Recettes']}
@@ -404,14 +404,28 @@ with sync_playwright() as p:
     verif(all(m['depenseId'] in depi and proche(depi[m['depenseId']]['montant'], 350, 0.001) and depi[m['depenseId']]['prestataireId'] == m['campingId'] for m in mh),
           'chaque location crée sa dépense de 350 € au camping')
     verif([rec[m['recetteId']]['montant'] for m in mh] == [290, 290, 350], 'et sa recette « part adhérent » : 290 / 290 / 350 €')
+    # lot 10 (CR du 09/12) : les aides vont aux 2 premières semaines PAYÉES, plus aux premières du calendrier
     i_0, n_0 = location(tit, '2026-06-20', campings[1])
-    verif('plus tôt' in i_0, 'semaine plus tôt : l\'outil prévient qu\'une aide sera déplacée')
+    t = T()
+    mh = sorted([m for m in t['MobilHome'] if m['adherentId'] == tit['id']], key=lambda m: m['semaine'])
+    verif([num(m['aideAsso']) for m in mh] == [0, 60, 60, 0], 'semaine plus tôt dans l\'année mais payée après : pas d\'aide (règle du 09/12 : 0/60/60/0)')
+    page.fill('#mh-adherent-saisie', f"{tit['nom']} {tit['prenom']} — {tit['id']}")
+    page.dispatch_event('#mh-adherent-saisie', 'change')
+    page.select_option(fm + ' [data-champ="campingId"]', campings[0])
+    page.fill(fm + ' [data-champ="semaine"]', '2026-08-15')
+    page.fill(fm + ' [data-champ="coutLocation"]', '350')
+    page.fill(fm + ' [data-champ="dateLignes"]', '2026-01-10')
+    page.dispatch_event(fm + ' [data-champ="dateLignes"]', 'change')
+    i_p = txt('#mh-info-aide')
+    page.click('#mh-enregistrer')
+    fin()
+    verif('aide de 60' in i_p and 'plus tôt' in i_p, 'semaine payée en premier : l\'outil prévient qu\'une aide sera retirée à une location payée plus tard (« ' + i_p[:80] + '… »)')
     t = T()
     mh = sorted([m for m in t['MobilHome'] if m['adherentId'] == tit['id']], key=lambda m: m['semaine'])
     rec = {r['id']: r for r in t['Recettes']}
-    verif([num(m['aideAsso']) for m in mh] == [60, 60, 0, 0] and [rec[m['recetteId']]['montant'] for m in mh] == [290, 290, 350, 350],
-          'recalcul : les 2 premières semaines de l\'année gardent l\'aide (60/60/0/0), recettes ajustées')
-    page.fill('#liste-mobilhome .liste-recherche', mh[0]['id'])
+    verif([num(m['aideAsso']) for m in mh] == [0, 60, 0, 0, 60] and [rec[m['recetteId']]['montant'] for m in mh] == [350, 290, 350, 350, 290],
+          'recalcul : les 2 premières semaines PAYÉES gardent l\'aide (0/60/0/0/60), recettes ajustées')
+    page.fill('#liste-mobilhome .liste-recherche', mh[1]['id'])
     page.wait_for_timeout(150)
     page.click('#liste-mobilhome button[data-action="supprimer"]')
     oui()
@@ -419,14 +433,14 @@ with sync_playwright() as p:
     page.fill('#liste-mobilhome .liste-recherche', '')
     t = T()
     mh2 = sorted([m for m in t['MobilHome'] if m['adherentId'] == tit['id']], key=lambda m: m['semaine'])
-    verif(len(mh2) == 3 and [num(m['aideAsso']) for m in mh2] == [60, 60, 0] and mh[0]['depenseId'] not in {d['id'] for d in t['Depenses']}
-          and mh[0]['recetteId'] not in {r['id'] for r in t['Recettes']}, 'suppression : dépense et recette supprimées, aide rendue à la semaine suivante')
+    verif(len(mh2) == 4 and [num(m['aideAsso']) for m in mh2] == [0, 60, 0, 60] and mh[1]['depenseId'] not in {d['id'] for d in t['Depenses']}
+          and mh[1]['recetteId'] not in {r['id'] for r in t['Recettes']}, 'suppression : dépense et recette supprimées, aide rendue à la location payée ensuite')
     _, n_s = location(sym, '2026-08-08', campings[0], '300')
     verif('réservée aux titulaires' in n_s, 'sympathisant : pas d\'aide (« ' + n_s.split('\n')[0][:90] + ' »)')
     a1 = controle(2026, '2026 après saisies')
-    verif(a1['mh_semaines'] == a0['mh_semaines'] + 4 and proche(a1['mh_aides'] - a0['mh_aides'], 120, 0.01), 'semaines vendues +4, aides +120 €')
+    verif(a1['mh_semaines'] == a0['mh_semaines'] + 5 and proche(a1['mh_aides'] - a0['mh_aides'], 120, 0.01), 'semaines vendues +5, aides +120 €')
     lig = [r for r in page.eval_on_selector_all('#liste-aides-mh tbody tr', 'r => r.map(x => [...x.cells].map(c => c.innerText.trim()))') if r[0] == tit['id']]
-    verif(lig and lig[0][2] == '3' and lig[0][3] == '2 / 2' and 'plafond' in lig[0][4], 'aides par titulaire : 3 semaines, 2 / 2, « plafond atteint »')
+    verif(lig and lig[0][2] == '4' and lig[0][3] == '2 / 2' and 'plafond' in lig[0][4], 'aides par titulaire : 4 semaines, 2 / 2, « plafond atteint »')
     page.locator('#panneau-mobilhome').screenshot(path=str(CAPTURES / 'l4_03_mobilhome.png'))
 
     print('\n9. Budget & Compta : mode de paiement, justificatif, commentaire')

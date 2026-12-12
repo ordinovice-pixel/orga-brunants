@@ -1,4 +1,4 @@
-# Guide d'utilisation de l'outil « Les Brunants » — lot 9d
+# Guide d'utilisation de l'outil « Les Brunants » — lot 10
 
 `Guide_utilisation_Brunants.html` est un fichier **autonome** (images, styles et script intégrés, environ 3 Mo). Il s'ouvre dans n'importe quel navigateur, même sans connexion internet, sur ordinateur comme sur téléphone, et s'imprime proprement (une rubrique par page).
 
@@ -12,8 +12,9 @@
 - **Lot 9** : notes internes, dossier de l'activité, fiche d'inscription portrait et envoi à l'organisateur, point des paiements, clôture, historique, verrou sur l'échéancier, report visible dans les deux années, messages et sablier, formulaire adhérent (xxxxxx, tout par mail), vrais prestataires (import du fichier « Coordonnées Prestataires »).
 - **Lot 9c (05/12)** : coût budgété calculé tout seul (budget ÷ places), totaux adhérents / association, carte « Payé par les adhérents · dépenses », carte « Déjà réglé l'année précédente », cases de paiement de plusieurs inscrits à cocher avant d'enregistrer.
 - **Lot 9d (08/12)** : bloc « Cotisation réglée » de la fiche adhérent, panneau et tuto « Renouvellement des adhésions », indicateur « Cotisations réglées », alerte des cotisations non réglées.
+- **Lot 10 (réunion du 09/12)** : fiche « Diffusion des plaquettes d'activité » (synthèse de Patrice), fiche d'inscription envoyée avec l'annonce et remplacée à chaque génération, image de la plaquette dans le mail, relance arrêtée quand c'est complet, exports Excel et PDF sur toutes les listes, « Solde en cours », recettes prévues et second solde, 8.4 Placements et intérêts, mobil-home (premières semaines payées, couple de titulaires), cotisation offerte, aide « Copier le lien » du justificatif.
 - **Glossaire** de 51 termes.
-- **82 captures**, toutes prises avec les **données fictives** de l'aperçu local (DEC-062).
+- **86 captures**, toutes prises avec les **données fictives** de l'aperçu local (DEC-062).
 
 ## Lien direct vers un endroit du guide (futur bouton « ? »)
 

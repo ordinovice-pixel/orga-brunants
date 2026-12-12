@@ -105,7 +105,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(120)
 
     print('\n1. Fiche activité : statuts, notes internes, envoi à l\'organisateur')
-    verif('Lot 9' in page.inner_text('.sidebar'), 'version affichée : lot 9')
+    verif(any(x in page.inner_text('.sidebar') for x in ('Lot 9', 'Lot 10')), 'version affichée : lot 9 (ou suivant)')
     aller('chantier-3')
     f = '#form-activite'
     opts = page.eval_on_selector_all(f + ' [data-champ="statut"] option', 'o => o.map(x => x.value + "|" + x.textContent)')

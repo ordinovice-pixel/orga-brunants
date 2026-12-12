@@ -19,7 +19,7 @@
  * =====================================================================
  */
 
-var VERSION_OUTIL = 'Lot 9d — règlement de la cotisation à l\'inscription, renouvellement groupé des adhésions (décembre 2026)';
+var VERSION_OUTIL = 'Lot 10 — réunion du 09/12 : diffusion des plaquettes, recettes prévues, exports, mobil-home (décembre 2026)';
 
 /* ---------------------------------------------------------------------
  * Listes de valeurs autorisées (listes déroulantes)
@@ -107,7 +107,8 @@ var SCHEMA = {
       c_('desinscrit', 'Désinscrit', 'oui_non', { defaut: false }),
       c_('dateFin', 'Date de fin', 'date'),
       c_('motifFin', 'Motif de fin', 'liste', { valeurs: LISTES.MOTIF_FIN }),
-      c_('commentaire', 'Commentaire', 'texte')
+      c_('commentaire', 'Commentaire', 'texte'),
+      c_('cotisationOfferte', 'Cotisation offerte pour l\'année (inscription en fin d\'année)', 'nombre', { min: 2000, max: 2100, entier: true, serveur: true })   // lot 10
     ]
   },
 
@@ -146,7 +147,16 @@ var SCHEMA = {
       c_('notesInternes', 'Notes internes du bureau (jamais envoyées)', 'texte'),
       c_('envoyerOrganisateur', "Envoyer la fiche d'inscription à l'organisateur", 'oui_non', { defaut: true }),
       c_('dossierDrive', "Dossier de l'activité (Drive)", 'texte', { serveur: true }),
-      c_('pointPaiementsEnvoye', "Point des paiements envoyé à l'organisateur le", 'texte', { serveur: true })
+      c_('pointPaiementsEnvoye', "Point des paiements envoyé à l'organisateur le", 'texte', { serveur: true }),
+      // lot 10 : réunion du 09/12/2026 (diffusion des plaquettes, image dans le mail)
+      c_('reponseAvant', 'Réponse souhaitée avant le (date, « immédiate » ou « sans »)', 'texte'),
+      c_('imageMail', 'Image dans le corps du mail (lien Drive)', 'texte'),
+      c_('diffEnvoiAutre', 'Plaquette envoyée par un autre moyen le', 'date', { serveur: true }),
+      c_('diffRelanceAutre', 'Relance faite par un autre moyen le', 'date', { serveur: true }),
+      c_('diffDrive', 'Plaquette mise sur le Drive', 'oui_non', { serveur: true, defaut: false }),
+      c_('diffFacebook', 'Plaquette publiée sur Facebook', 'oui_non', { serveur: true, defaut: false }),
+      c_('diffCommentaire', 'Commentaire de diffusion', 'texte', { serveur: true }),
+      c_('diffMaj', 'Diffusion mise à jour le', 'texte', { serveur: true })
     ]
   },
 
@@ -241,12 +251,14 @@ var SCHEMA = {
   Budgets: {
     libelle: 'Budget prévisionnel', feminin: false,
     id: { prefixe: 'BUD', champAnnee: 'annee', chiffres: 2 },
-    unicite: ['annee', 'categorie'],
+    unicite: ['annee', 'categorie', 'sens'],
     champs: [
       c_('id', 'ID', 'id'),
       c_('annee', 'Année', 'nombre', { requis: true, lecture: true, min: 2000, max: 2100, entier: true }),
       c_('categorie', 'Catégorie', 'categorie', { requis: true, lecture: true }),
-      c_('montant', 'Budget prévisionnel (€)', 'montant', { requis: true })
+      c_('montant', 'Budget prévisionnel (€)', 'montant', { requis: true }),
+      // lot 10 : budget des recettes prévues (CR du 09/12) ; vide = dépenses (lignes d'avant le lot 10)
+      c_('sens', 'Dépenses ou recettes', 'liste', { valeurs: ['Dépenses', 'Recettes'], defaut: 'Dépenses' })
     ]
   },
 
@@ -286,7 +298,11 @@ var SCHEMA = {
       c_('montantPayeAdherent', "Montant payé par l'adhérent (€)", 'montant'),
       c_('campingId', 'ID camping (prestataire)', 'ref', { table: 'Prestataires' }),
       c_('depenseId', 'ID dépense générée', 'texte'),
-      c_('recetteId', 'ID recette générée', 'texte')
+      c_('recetteId', 'ID recette générée', 'texte'),
+      // lot 10 (CR du 09/12) : l'ordre des paiements décide des aides ; location pour un couple de titulaires
+      c_('datePaiement', 'Date du paiement', 'date'),
+      c_('conjointId', 'Conjoint qui part aussi (ID adhérent)', 'ref', { table: 'Adherents' }),
+      c_('aideConjoint', 'Dont aide pour le conjoint (€)', 'montant')
     ]
   }
 };
@@ -1322,17 +1338,19 @@ function reglesMouvement_(table, o, existants, mode) {
  * Enregistre en une fois les budgets prévisionnels d'une année.
  * montants = { '1. Séjours et villégiatures': 12000, … } ; une case vide vaut 0 €.
  */
-function enregistrerBudgets(annee, montants) {
+function enregistrerBudgets(annee, montants, montantsRecettes) {
   annee = Number(annee);
-  montants = montants || {};
   if (!annee || annee < 2000 || annee > 2100) throw new Error('Année invalide.');
+  // lot 10 (CR du 09/12) : budget des dépenses (montants) et, à part, des recettes prévues (montantsRecettes)
   var erreurs = [];
-  var propres = {};
-  Object.keys(montants).forEach(function (cat) {
-    var v = montants[cat];
-    var n = (v === '' || v === null || v === undefined) ? 0 : (typeof v === 'number' ? v : texteVersNombre_(v));
-    if (isNaN(n) || n < 0) erreurs.push('« ' + cat + ' » : montant positif attendu.');
-    else propres[cat] = Math.round(n * 100) / 100;
+  var propres = { 'Dépenses': {}, 'Recettes': {} };
+  [['Dépenses', montants || {}], ['Recettes', montantsRecettes || {}]].forEach(function (x) {
+    Object.keys(x[1]).forEach(function (cat) {
+      var v = x[1][cat];
+      var n = (v === '' || v === null || v === undefined) ? 0 : (typeof v === 'number' ? v : texteVersNombre_(v));
+      if (isNaN(n) || n < 0) erreurs.push('« ' + cat + ' »' + (x[0] === 'Recettes' ? ' (recettes)' : '') + ' : montant positif attendu.');
+      else propres[x[0]][cat] = Math.round(n * 100) / 100;
+    });
   });
   if (erreurs.length) throw new Error(erreurs.join('\n'));
 
@@ -1340,24 +1358,28 @@ function enregistrerBudgets(annee, montants) {
     var ss = classeur_();
     var ctx = contexte_(ss);
     var cats = lireTable_(ss, 'Categories', [], ctx).map(function (c) { return c.categorie; });
-    Object.keys(propres).forEach(function (c) {
-      if (cats.indexOf(c) < 0) throw new Error('Catégorie « ' + c + ' » inconnue (voir Administration > Catégories).');
+    ['Dépenses', 'Recettes'].forEach(function (sens) {
+      Object.keys(propres[sens]).forEach(function (c) {
+        if (cats.indexOf(c) < 0) throw new Error('Catégorie « ' + c + ' » inconnue (voir Administration > Catégories).');
+      });
     });
     var existants = lireTable_(ss, 'Budgets', [], ctx).filter(function (b) { return Number(b.annee) === annee; });
-    var crees = 0, modifies = 0, details = [];
-    Object.keys(propres).forEach(function (cat) {
-      var b = existants.filter(function (x) { return x.categorie === cat; })[0];
-      if (b && Number(b.montant) === propres[cat]) return;
-      if (!b && propres[cat] === 0) return;   // inutile de créer une ligne à 0 €
-      var obj = b ? { id: b.id, annee: annee, categorie: cat, montant: propres[cat] } : { annee: annee, categorie: cat, montant: propres[cat] };
-      ecrireEnregistrement_(ss, ctx, 'Budgets', obj, 'Budgets ' + annee, b ? 'Modification' : 'Création');
-      if (b) modifies++; else crees++;
-      details.push(cat + ' : ' + propres[cat] + ' €');
+    var n = 0;
+    ['Dépenses', 'Recettes'].forEach(function (sens) {
+      Object.keys(propres[sens]).forEach(function (cat) {
+        var v = propres[sens][cat];
+        var b = existants.filter(function (x) { return x.categorie === cat && (x.sens || 'Dépenses') === sens; })[0];
+        if (b && Number(b.montant) === v) return;
+        if (!b && v === 0) return;   // inutile de créer une ligne à 0 €
+        var obj = { annee: annee, categorie: cat, montant: v, sens: sens };
+        if (b) obj.id = b.id;
+        ecrireEnregistrement_(ss, ctx, 'Budgets', obj, 'Budgets ' + annee, b ? 'Modification' : 'Création');
+        n++;
+      });
     });
-    return { crees: crees, modifies: modifies, details: details };
+    return n;
   });
-  var n = bilan.crees + bilan.modifies;
-  return reponse_(n ? 'Budgets prévisionnels ' + annee + ' enregistrés (' + n + ' catégorie(s) mise(s) à jour).' :
+  return reponse_(bilan ? 'Budgets prévisionnels ' + annee + ' enregistrés (' + bilan + ' catégorie(s) mise(s) à jour).' :
     'Budgets prévisionnels ' + annee + ' : aucun changement.');
 }
 
@@ -1500,4 +1522,4 @@ function sousCategoriePour_(categories, table, categorie, sous) {
     return c.categorie === categorie && normaliserEntete_(c.sousCategorie) === normaliserEntete_(sous) && types.indexOf(c.type) >= 0;
   }) ? sous : '';
 }
-var EMPREINTE_DONNEES_GS = '6ada559b';   // Fin du fichier Donnees.gs : rien après cette ligne.
+var EMPREINTE_DONNEES_GS = 'fe97908a';   // Fin du fichier Donnees.gs : rien après cette ligne.

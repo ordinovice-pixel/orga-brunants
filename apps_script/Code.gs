@@ -48,25 +48,25 @@ function doGet(e) {
  * ===================================================================== */
 // <empreintes> — tenu à jour par outils/empreintes.py : ne pas modifier à la main
 var EMPREINTES_FICHIERS_ = {
-  'Automatisations.gs': '066010c9',
-  'Donnees.gs': '6ada559b',
-  'DonneesFictives.gs': 'cfc5fbaf',
+  'Automatisations.gs': '74982b43',
+  'Donnees.gs': 'fe97908a',
+  'DonneesFictives.gs': 'd1793053',
   'Import.gs': 'af306b04',
-  'Index.html': '84ac552b',
+  'Index.html': '5df40b2f',
   'Js_AG.html': '39c6980a',
-  'Js_Activites.html': '5aaa567b',
-  'Js_Adherents.html': '7bbeab58',
+  'Js_Activites.html': '9082f05c',
+  'Js_Adherents.html': '93859802',
   'Js_Administration.html': 'ef485173',
-  'Js_Budget.html': '979df631',
+  'Js_Budget.html': 'baeeb924',
   'Js_Calendrier.html': 'df1d12b7',
-  'Js_Commun.html': '2aa9fd8a',
+  'Js_Commun.html': 'e3bdd506',
   'Js_Import.html': 'e70e02c9',
   'Js_NAS.html': 'c037944a',
   'Js_Prestataires.html': '42cd18f3',
   'Js_Procedures.html': 'fdff93f8',
   'Js_TableauDeBord.html': 'dd072aa2',
   'Logo.html': '2cc2bba9',
-  'Styles.html': '1e45c6fc'
+  'Styles.html': '939ad1d3'
 };
 // </empreintes>
 
@@ -276,6 +276,7 @@ function setup() {
   chargerDonneesDeDepart_(ss, ctx, rapport);
   marquerAnnoncesAnterieures_(ss, ctx, props, rapport);
   miseAJourLot9_(ss, ctx, props, rapport);
+  miseAJourLot10_(ss, ctx, props, rapport);
   // lot 6b : un classeur qui a encore les anciennes catégories provisoires doit être réinitialisé
   var catsActuelles = lireTable_(ss, 'Categories', [], ctx);
   completerCategoriesBureau_(ss, ctx, catsActuelles, rapport);
@@ -337,6 +338,16 @@ function completerCategoriesBureau_(ss, ctx, cats, rapport) {
     a78.forEach(function (o) { o.id = formaterId_('Categories', base8, ++num8); });
     ecrireLignesDeDepart_(ss, ctx, 'Categories', a78);
     rapport.push('Catégories : sous-catégorie « 7.8 Équipement du club » ajoutée.');
+  }
+  // lot 10 (CR du 09/12/2026) : nouvelle sous-catégorie de recettes « 8.4 Placements et intérêts »
+  var a84 = categoriesDeDepart_().filter(function (n) {
+    return n.sousCategorie === '8.4 Placements et intérêts' && !cats.some(function (c) { return /^8\.4(\D|$)/.test(String(c.sousCategorie || '')); });
+  });
+  if (a84.length) {
+    var fc84 = ss.getSheetByName('Categories'), base84 = baseId_('Categories', a84[0]), num84 = numeroMax_(fc84, 'Categories', base84);
+    a84.forEach(function (o) { o.id = formaterId_('Categories', base84, ++num84); });
+    ecrireLignesDeDepart_(ss, ctx, 'Categories', a84);
+    rapport.push('Catégories : sous-catégorie « 8.4 Placements et intérêts » ajoutée.');
   }
   var ancien72 = 'Frais bancaires (Crédit Mutuel), assurances (MAIF), maintenance informatique, études et développement de nos outils.';
   var c72 = cats.filter(function (c) { return c.sousCategorie === '7.2 Gestion administrative et financière' && c.descriptif === ancien72; })[0];
@@ -774,6 +785,35 @@ function miseAJourLot9_(ss, ctx, props, rapport) {
 }
 
 /**
+ * Lot 10 (réunion du 09/12/2026) :
+ *  - budgets existants : colonne « Dépenses ou recettes » remplie avec « Dépenses » (les recettes prévues sont nouvelles) ;
+ *  - une seule fois : aides mobil-home recalculées avec la règle du CR (premières semaines payées, couple de titulaires).
+ */
+function miseAJourLot10_(ss, ctx, props, rapport) {
+  var f = ss.getSheetByName('Budgets');
+  var v = f.getDataRange().getValues();
+  var carte = carteColonnes_(v[0], SCHEMA.Budgets);
+  var n = 0;
+  if (carte.sens >= 0 && v.length > 1) {
+    var col = f.getRange(2, carte.sens + 1, v.length - 1, 1).getValues();
+    for (var i = 1; i < v.length; i++) {
+      if (String(v[i][carte.id] || '').trim() && estVide_(col[i - 1][0])) { col[i - 1][0] = 'Dépenses'; n++; }
+    }
+    if (n) f.getRange(2, carte.sens + 1, v.length - 1, 1).setValues(col);
+  }
+  if (n) rapport.push('Budgets : ' + n + ' budget(s) existant(s) marqué(s) « Dépenses » (les recettes prévues se saisissent à part, lot 10).');
+  if (props.getProperty('LOT10_MIGRE')) return;
+  var annees = {};
+  lireTable_(ss, 'MobilHome', [], ctx).forEach(function (m) { if (m.annee) annees[m.annee] = true; });
+  var avant = JSON.stringify(lireTable_(ss, 'MobilHome', [], ctx).map(function (m) { return [m.id, m.aideAsso]; }));
+  Object.keys(annees).forEach(function (a) { recalculerAides_(ss, ctx, '', Number(a)); });
+  var apres = lireTable_(ss, 'MobilHome', [], ctx).map(function (m) { return [m.id, m.aideAsso]; });
+  var changees = apres.filter(function (x) { return avant.indexOf(JSON.stringify(x)) < 0; }).length;
+  props.setProperty('LOT10_MIGRE', new Date().toISOString());
+  if (changees) rapport.push('Mobil-home : aides recalculées avec la règle du 09/12 (premières semaines payées) — ' + changees + ' location(s) modifiée(s).');
+}
+
+/**
  * Un onglet est « sans données » s'il n'a que sa ligne d'en-têtes.
  * Exception : Prestataires est considéré vide s'il ne contient que l'entrée permanente « Autre ».
  */
@@ -824,4 +864,4 @@ function assurerPrestataireAutre_(ss, ctx, rapport) {
   }]);
   rapport.push('Prestataires : entrée permanente « Autre » (' + ID_PRESTATAIRE_AUTRE + ') ajoutée.');
 }
-var EMPREINTE_CODE_GS = '6306d761';   // Fin du fichier Code.gs : rien après cette ligne.
+var EMPREINTE_CODE_GS = 'e530cc39';   // Fin du fichier Code.gs : rien après cette ligne.

@@ -98,15 +98,16 @@
           <ul class="serre">
             <li><strong>Statut</strong> : <em>En préparation (le mail n'est jamais envoyé)</em> par défaut, <em>Ouvert aux inscriptions (envoi immédiat, ou à la date programmée si elle est renseignée)</em>, Complet, Terminé (seulement quand tout est payé : voir <a href="#act-cloturer">Clôturer</a>), Annulé ;</li>
             <li><strong>Sous-catégorie</strong>, avec l'encadré « Ce qu'elle recouvre » ;</li>
-            <li><strong>Organisateur</strong> : un adhérent actif, à choisir dans la liste ; case <strong>« Envoyer la fiche d'inscription à l'organisateur (par mail) »</strong>, cochée par défaut ;</li>
+            <li><strong>Organisateur</strong> : un adhérent actif, à choisir dans la liste ; case <strong>« Envoyer la fiche d'inscription à l'organisateur (avec l'annonce) »</strong>, cochée par défaut ;</li>
             <li><strong>Date de fin</strong> (si plusieurs jours), <strong>Lieu</strong> ;</li>
             <li><strong>Descriptif — texte du mail envoyé aux adhérents</strong> : c'est le <em>seul</em> contenu du mail d'annonce (voir <a href="#act-notification">l'annonce par mail</a>) ;</li>
             <li><strong>🔒 Notes internes du bureau</strong> : échanges du bureau, points à vérifier, contacts… Elles ne sont <strong>jamais</strong> reprises dans le mail aux adhérents ni dans la fiche d'inscription ; elles s'affichent sur fond jaune pâle dans le résumé de l'activité ;</li>
             <li><strong>Places max</strong> : au-delà, l'inscription est refusée ; <strong>Budget prévu global</strong> : le budget de toute l'activité <span class="exemple">(ex. 20 places × 60 € = 1 200 €)</span> ;</li>
             <li><strong>Nombre d'échéances</strong> : paiement en 1 à 12 fois ; <strong>Dates des échéances</strong> (une case par échéance, voir ci-dessous) ;</li>
+            <li><strong>Réponse souhaitée avant le</strong> : une date (JJ/MM/AAAA), « immédiate » ou « sans ». Elle est reprise sur la fiche d'inscription et dans la <a href="#act-diffusion">synthèse de la diffusion</a> ;</li>
             <li><strong>Coût pour l'adhérent (montant à saisir)</strong> : ce que la personne paie réellement ;</li>
             <li><strong>Coût budgété pour l'association, par personne (automatique)</strong> = <span class="formule">budget prévu global ÷ places max</span>, calculé et verrouillé dès que les deux sont remplis (« Calculé : 1 200 € ÷ 20 place(s) ») ; sans budget global ou sans nombre de places, il se saisit à la main ;</li>
-            <li><strong>Annoncer l'activité par mail aux adhérents</strong> (cochée par défaut), avec <strong>Envoi programmé le … à …</strong>, <strong>Relance unique le</strong> et <strong>Pièce jointe</strong> : voir <a href="#act-notification">l'annonce par mail</a>.</li>
+            <li><strong>Annoncer l'activité par mail aux adhérents</strong> (cochée par défaut), avec <strong>Envoi programmé le … à …</strong>, <strong>Relance unique le</strong>, <strong>Pièce jointe</strong> et <strong>Image dans le corps du mail</strong> : voir <a href="#act-notification">l'annonce par mail</a>.</li>
           </ul></dd>
         <dt>Calculé</dt><dd><strong>Participation de l'association par personne (automatique)</strong> = <span class="formule">coût budgété − coût pour l'adhérent</span>, en € et en %, avec sous le champ les sommes prévues pour toutes les places. <span class="exemple">Ex. : budget 1 200 €, 20 places → coût budgété 60 € ; coût pour l'adhérent 45 € → participation 15 € soit 25 % ; « Pour 20 place(s) : 900 € payés par les adhérents / 300 € pour l'association ».</span></dd>
         <dt>Dates des échéances</dt><dd>Facultatives. Une case laissée vide est calculée par l'outil : 1re échéance le jour de l'inscription, dernière la veille de l'activité, les autres réparties régulièrement entre les deux. Une date peut tomber <strong>après</strong> l'activité. Les dates saisies apparaissent dans le <a href="#cal-grille">calendrier</a>.</dd>
@@ -123,7 +124,7 @@
       <figure class="capture"><img src="captures/act-cartes.webp" alt="Chiffres de l'activité : inscrits, encaissé, reste dû, coûts avec sommes globales, payé et dépenses"></figure>
       <dl class="grille">
         <dt>Ce qu'on y trouve</dt><dd>La liste déroulante en haut à droite choisit l'activité (par défaut la dernière enregistrée). Dessous : statut, dates, lieu, catégorie, organisateur, lien <strong>📁 dossier sur le Drive</strong>, les <strong>notes internes</strong> (fond jaune pâle), puis les chiffres de l'activité : <strong>Inscrits</strong> (et places restantes), <strong>Encaissé</strong>, <strong>Reste dû</strong>, <strong>Coût adhérent · part asso / pers.</strong> avec les <strong>sommes globales</strong> « adhérents / association » pour les inscrits actuels et pour toutes les places (prévu), <strong>Payé par les adhérents · dépenses</strong> (toutes les recettes et dépenses de l'activité, le solde et la part du budget prévu déjà dépensée) et, pour une activité à cheval sur deux années, <strong>« Déjà réglé en 2026 »</strong> : ce qui a été encaissé et dépensé l'année précédente, et ce qui l'a été depuis. Dessous, l'état de l'annonce (« Annonce envoyée le … », « programmée le … » ou « En préparation : aucun mail envoyé ») avec le lien vers la pièce jointe, et « Reportée : date initiale le … » après un report.</dd>
-        <dt>Boutons</dt><dd><span class="bouton">✎ Modifier la fiche</span> · <span class="bouton">🖨 Générer la fiche d'inscription</span> · <span class="bouton">✉️ Envoyer l'annonce maintenant</span> (grisé pour une activité « En préparation ») · <span class="bouton">📅 Reporter à une autre date</span> (voir le <a href="#tuto-reporter">tuto</a>) · <span class="bouton">📊 Point des paiements à l'organisateur</span> (voir <a href="#act-point-paiements">plus bas</a>) · <span class="bouton">✅ Clôturer l'activité</span> (voir <a href="#act-cloturer">plus bas</a>).</dd>
+        <dt>Boutons</dt><dd><span class="bouton">✎ Modifier la fiche</span> · <span class="bouton">🖨 Générer la fiche d'inscription</span> · <span class="bouton">✉️ Envoyer l'état à jour à l'organisateur</span> · <span class="bouton">✉️ Envoyer l'annonce maintenant</span> (grisé pour une activité « En préparation ») · <span class="bouton">📅 Reporter à une autre date</span> (voir le <a href="#tuto-reporter">tuto</a>) · <span class="bouton">📊 Point des paiements à l'organisateur</span> (voir <a href="#act-point-paiements">plus bas</a>) · <span class="bouton">✅ Clôturer l'activité</span> (voir <a href="#act-cloturer">plus bas</a>).</dd>
         <dt>Budget de l'activité par année</dt><dd>Quand une activité a des recettes ou des dépenses payées une autre année que celle de l'activité (ski de janvier payé en partie l'année d'avant, sortie reportée…), un tableau donne, année par année, les recettes, les dépenses et le solde, puis le <strong>total de l'activité</strong> et le budget prévu global. Après un report, l'<strong>année de création</strong> et l'<strong>année du report</strong> y figurent toujours. Chaque somme reste dans le budget de l'année où elle a été payée.</dd>
         <dt>Historique</dt><dd>« 🕘 Historique des modifications de cette activité » (à déplier) : qui a modifié quoi et quand (voir <a href="#act-historique">plus bas</a>).</dd>
         <dt>Raccourcis</dt><dd>Un clic sur le nom d'une activité dans la liste, le calendrier ou le tableau de bord ouvre directement ce panneau.</dd>
@@ -168,14 +169,20 @@
       <div class="encadre attention">Une échéance remboursée ne peut pas être décochée : annulez d'abord le remboursement (✕).</div>
     </article>
 
-    <article class="fiche" id="act-fiche-inscription" data-mots="fiche d inscription imprimer pdf google doc liste des inscrits feuille emargement">
-      <h4>Générer la fiche d'inscription <span class="ou">pour l'organisateur</span></h4>
+    <article class="fiche" id="act-fiche-inscription" data-mots="fiche d inscription imprimer pdf google doc liste des inscrits feuille emargement envoyer etat a jour organisateur remplacee">
+      <h4>La fiche d'inscription <span class="ou">pour l'organisateur</span></h4>
       <dl class="grille">
-        <dt>Ce que ça produit</dt><dd>Un <strong>Google Doc</strong> et un <strong>PDF</strong> au format <strong>A4 portrait</strong>, avec le logo, rangés dans le <strong>dossier de l'activité</strong> sur le Drive (<em>Outil_Brunants/Activites/…</em>). Les liens (Google Doc, PDF, dossier) s'affichent sous les boutons.</dd>
-        <dt>En-tête</dt><dd>Le <strong>descriptif</strong> seul (jamais les notes internes), dates, lieu, organisateur et son téléphone, nombre de places, budget prévu global, coût pour l'adhérent (et en combien de fois), participation de l'association par personne, <strong>date limite de paiement</strong> (ou la date de chaque échéance).</dd>
-        <dt>Liste des inscrits</dt><dd><strong>Une ligne par personne</strong> (un couple occupe deux lignes) : N°, Nom, Prénom, case(s) <strong>« Payé ☑/☐ »</strong> (une par échéance, avec sa date), colonne libre <strong>« Observation »</strong> pour l'organisateur. Ni téléphone, ni e-mail. Au moins <strong>30 lignes</strong> (plus si l'activité a plus de places), puis <strong>5 lignes « Liste d'attente »</strong>.</dd>
-        <dt>Envoi à l'organisateur</dt><dd>Si la case « Envoyer la fiche d'inscription à l'organisateur » est cochée dans la fiche activité, le PDF lui est envoyé par mail à chaque génération (en mode entraînement : à l'adresse de test). Un organisateur sans adresse e-mail est signalé ; la fiche est générée quand même.</dd>
-        <dt>Bon à savoir</dt><dd>Disponible <strong>dès la création</strong> de l'activité, même « En préparation ». Le Google Doc est modifiable : l'organisateur peut y noter les noms puis le renvoyer ; on sélectionne ensuite les inscrits dans l'outil, sans ressaisir leurs coordonnées. Régénérez-la après de nouvelles inscriptions.</dd>
+        <dt>Ce que ça produit</dt><dd>Un <strong>Google Doc</strong> et un <strong>PDF</strong> au format <strong>A4 portrait</strong>, avec le logo, rangés dans le <strong>dossier de l'activité</strong> sur le Drive (<em>Outil_Brunants/Activites/…</em>). Les liens (Google Doc, PDF, dossier) s'affichent sous les boutons. <strong>Chaque nouvelle fiche remplace la précédente</strong> (l'ancienne va à la corbeille du Drive) : il n'y a jamais qu'une fiche à jour.</dd>
+        <dt>En-tête</dt><dd>Le <strong>descriptif</strong> seul (jamais les notes internes), dates, lieu, organisateur et son téléphone, nombre de places, <strong>réponse souhaitée avant le</strong> (si elle est renseignée), budget prévu global, coût pour l'adhérent (et en combien de fois), participation de l'association par personne, <strong>date limite de paiement</strong> (ou la date de chaque échéance).</dd>
+        <dt>Liste des inscrits</dt><dd><strong>Une ligne par personne</strong> (un couple occupe deux lignes) : N°, Nom, Prénom, case(s) <strong>« Payé ☑/☐ »</strong> (une par échéance, avec sa date), colonne libre <strong>« Observation »</strong> pour l'organisateur. Les colonnes N° et Payé sont <strong>étroites</strong>, Observation <strong>large</strong> (on peut y écrire sur plusieurs lignes) ; un nom composé « DUPONT/MARTIN » passe à la ligne après la barre. Ni téléphone, ni e-mail. Au moins <strong>30 lignes</strong> (plus si l'activité a plus de places), puis <strong>5 lignes « Liste d'attente »</strong>.</dd>
+        <dt>Envoi à l'organisateur</dt><dd>Si la case « Envoyer la fiche d'inscription à l'organisateur » est cochée dans la fiche activité :
+          <ul class="serre">
+            <li>la fiche part <strong>automatiquement avec l'annonce</strong> (à l'ouverture ou à la date programmée), <strong>avec la plaquette</strong> en pièce jointe ;</li>
+            <li><span class="bouton">✉️ Envoyer l'état à jour à l'organisateur</span> refait la fiche avec les inscrits du moment et la lui envoie ;</li>
+            <li><span class="bouton">🖨 Générer la fiche d'inscription</span> refait la fiche <strong>sans l'envoyer</strong> (pour l'imprimer ou la regarder).</li>
+          </ul>
+          En mode entraînement, ces mails vont à l'adresse de test. Un organisateur sans adresse e-mail est signalé ; la fiche est générée quand même.</dd>
+        <dt>Bon à savoir</dt><dd>Disponible <strong>dès la création</strong> de l'activité, même « En préparation ». Le Google Doc est modifiable : l'organisateur peut y noter les noms puis le renvoyer ; on sélectionne ensuite les inscrits dans l'outil, sans ressaisir leurs coordonnées. Le <a href="#act-point-paiements">point des paiements</a> part, lui, 10 jours avant l'activité.</dd>
       </dl>
     </article>
 
@@ -183,7 +190,8 @@
       <h4>L'annonce par mail <span class="ou">envoi, programmation, relance</span></h4>
       <figure class="capture"><img src="captures/act-annonce.webp" alt="Bloc Annoncer l'activité par mail : date et heure d'envoi, relance, pièce jointe"></figure>
       <dl class="grille">
-        <dt>Le contenu du mail</dt><dd>Sujet = <strong>le nom de l'activité</strong>. Corps = <strong>uniquement le descriptif</strong> rédigé dans la fiche (retours à la ligne gardés) : ni date, ni prix, ni nombre de places ne sont ajoutés. Avec la <strong>pièce jointe</strong> éventuelle (fiche ou plaquette).</dd>
+        <dt>Le contenu du mail</dt><dd>Sujet = <strong>le nom de l'activité</strong>. Corps = <strong>uniquement le descriptif</strong> rédigé dans la fiche (retours à la ligne gardés) : ni date, ni prix, ni nombre de places ne sont ajoutés. Avec la <strong>pièce jointe</strong> éventuelle (fiche ou plaquette) et, si elle est choisie, l'<strong>image de la plaquette affichée sous le texte</strong>.</dd>
+        <dt>L'image dans le mail</dt><dd>« Image dans le corps du mail » : <span class="bouton">🖼️ Choisir sur le PC</span> une image <strong>JPG ou PNG</strong> (5 Mo au plus) — souvent la plaquette enregistrée en image. Elle est rangée dans le dossier de l'activité et <strong>s'affiche directement dans le mail</strong>, sans avoir à ouvrir de pièce jointe, pour tous les adhérents et l'organisateur. L'aperçu et le mail de test la montrent aussi. Un fichier qui n'est pas une image est refusé.</dd>
         <dt>Quand il part</dt><dd>
           <ul class="serre">
             <li><strong>En préparation</strong> : <strong>aucun mail</strong>, jamais ;</li>
@@ -191,7 +199,7 @@
             <li><strong>Ouvert aux inscriptions</strong>, avec une <strong>date et une heure d'envoi</strong> : à ce moment-là (l'outil vérifie tous les quarts d'heure ; une date déjà passée part tout de suite) ;</li>
             <li>une seule fois : modifier la fiche ensuite ne renvoie rien. Pour renvoyer : <span class="bouton">✉️ Envoyer l'annonce maintenant</span>.</li>
           </ul></dd>
-        <dt>La relance</dt><dd><strong>Une seule</strong>, à la date « Relance unique le » (proposée 10 jours après l'envoi), à la même heure, aux adhérents <strong>pas encore inscrits</strong>. Sujet « Rappel : nom de l'activité ». Pas de relance si l'activité n'est plus « Ouvert aux inscriptions » (complète, annulée…) ou déjà passée. Date vide = pas de relance.</dd>
+        <dt>La relance</dt><dd><strong>Une seule</strong>, à la date « Relance unique le » (proposée 10 jours après l'envoi), à la même heure, aux adhérents <strong>pas encore inscrits</strong>. Sujet « Rappel : nom de l'activité ». Pas de relance si l'activité n'est plus « Ouvert aux inscriptions » (complète, annulée…) ou déjà passée, <strong>ni quand toutes les places sont prises</strong>, même si le statut n'a pas été passé à « Complet » (le suivi affiche alors « Non envoyée : complet »). Date vide = pas de relance.</dd>
         <dt>La pièce jointe</dt><dd><span class="bouton">📎 Choisir sur le PC</span> : le fichier (10 Mo au plus, par exemple la plaquette de Patrice) est rangé sur le Drive, dans le <strong>dossier de l'activité</strong> (<em>Outil_Brunants/Activites/…</em> ; choisi avant le premier enregistrement, il y est déplacé à la création), et son lien s'inscrit dans la fiche. On peut aussi coller le lien d'un fichier déjà sur le Drive des Brunants.</dd>
         <dt>Vérifier avant l'envoi</dt><dd><span class="bouton">👁 Aperçu du mail</span> montre le mail tel que les adhérents le recevront (objet, texte, pièce jointe). <span class="bouton">✉️ M'envoyer un test</span> l'envoie <strong>uniquement à l'adresse des Brunants</strong>, même en mode réel, avec le texte en cours de saisie (pas besoin d'enregistrer).</dd>
         <dt>Destinataires</dt><dd>Adhérents actifs qui ont un e-mail, sauf « Ne plus rien envoyer ». Ils sont en <strong>copie cachée (Cci)</strong> : personne ne voit les adresses des autres. Le champ « À » est le compte de l'association, qui garde le mail dans ses « Messages envoyés » avec la liste des destinataires en Cci : c'est la preuve de l'envoi. Si une liste de diffusion est paramétrée, un seul message part vers elle.</dd>
@@ -234,15 +242,16 @@
       <figure class="capture"><img src="captures/act-mh-formulaire.webp" alt="Formulaire de location de mobil-home"></figure>
       <dl class="grille">
         <dt>Obligatoires</dt><dd>Adhérent (adhérent à la date de la semaine), Camping (les prestataires « Hébergement / mobil-home » en premier), Semaine (date de début), Coût de la location.</dd>
-        <dt>Facultatif</dt><dd><strong>Date de paiement</strong> : date des deux lignes comptables, le jour de la saisie par défaut (pas dans le futur).</dd>
-        <dt>La règle des aides</dt><dd>Seuls les <strong>titulaires</strong> ont droit à une aide de <strong>60 € par semaine</strong>, <strong>2 fois au plus par an</strong>, sur les <strong>2 premières semaines du calendrier</strong> de l'année (pas les 2 premières saisies). Les sympathisants paient le coût complet. L'encadré sous le formulaire calcule l'aide en direct.</dd>
+        <dt>Facultatif</dt><dd><strong>Date de paiement</strong> : date des deux lignes comptables, le jour de la saisie par défaut (pas dans le futur). Elle décide aussi de l'ordre des aides.<br>
+          <strong>Couple de titulaires</strong> : case « <em>Prénom NOM</em> (titulaire) part aussi », proposée quand l'adhérent a un conjoint dans le fichier.</dd>
+        <dt>La règle des aides</dt><dd>Seuls les <strong>titulaires</strong> ont droit à une aide de <strong>60 € par semaine</strong>, <strong>2 fois au plus par an</strong>. Règle du 09/12/2026 : les aides vont aux <strong>2 premières semaines payées</strong> (date de paiement, puis ordre de saisie), et non plus aux 2 premières du calendrier. Une location prise <strong>pour un couple de titulaires</strong> donne une aide à chacun, prise sur ses propres aides de l'année : <strong>2 × 60 €</strong>. Les sympathisants paient le coût complet. L'encadré sous le formulaire calcule l'aide en direct, pour l'adhérent et son conjoint.</dd>
       </dl>
       <div class="encadre auto"><strong>Ce que l'outil fait tout seul</strong>
         <ul class="serre">
           <li>une <strong>dépense</strong> « Location mobil-home semaine du … — camping — adhérent » du coût total, au nom du camping ;</li>
           <li>une <strong>recette</strong> « … (part adhérent) » = <span class="formule">coût − aide</span> ;</li>
           <li>toutes deux en <strong>1.2 Villégiature en mobil-home</strong>, origine Automatique ;</li>
-          <li>si vous ajoutez une semaine <em>plus tôt</em> dans l'année, l'aide passe sur elle et la semaine la plus tardive la perd : toutes les lignes sont recalculées. Même chose à la modification ou à la suppression d'une location.</li>
+          <li>si vous saisissez une location <em>payée plus tôt</em> que d'autres, l'aide passe sur elle et la location payée en dernier la perd : l'encadré prévient, et toutes les lignes sont recalculées. Même chose à la modification ou à la suppression d'une location.</li>
         </ul></div>
     </article>
   </div>
@@ -256,24 +265,43 @@
       <dl class="grille">
         <dt>Ce qu'elle affiche</dt><dd>N°, Activité, Catégorie, Début, Lieu, Inscrits (/ places), Coût adhérent, Statut : <span class="puce p-base">En préparation</span> <span class="puce p-sai">Ouvert aux inscriptions</span> <span class="puce p-lis">Complet</span> <span class="puce p-ind">Terminé</span> <span class="puce p-tuto">Annulé</span>.</dd>
         <dt>Critères</dt><dd>Activités dont la date de début est dans l'année choisie, les plus récentes en premier. Filtres Catégorie et Statut.</dd>
-        <dt>Boutons</dt><dd><span class="bouton plein">+ Nouvelle activité</span> · clic sur le nom → <a href="#act-selection">activité sélectionnée</a> · ✎ · 🗑 · Exporter en CSV.</dd>
+        <dt>Boutons</dt><dd><span class="bouton plein">+ Nouvelle activité</span> · clic sur le nom → <a href="#act-selection">activité sélectionnée</a> · ✎ · 🗑 · exports CSV, Excel, PDF.</dd>
       </dl>
       <div class="encadre attention">La suppression est refusée s'il existe des inscriptions, recettes ou dépenses liées : passez plutôt l'activité au statut <strong style="display:inline">Annulé</strong> (voir le <a href="#tuto-annuler-activite">tuto</a>).</div>
+    </article>
+    <article class="fiche" id="act-diffusion" data-mots="diffusion des plaquettes synthese suivi communication patrice envoi relance drive facebook termine commentaire meme semaine mise a jour tableau excel pdf">
+      <h4>Diffusion des plaquettes d'activité <span class="ou">la synthèse de Patrice</span></h4>
+      <figure class="capture"><img src="captures/act-diffusion.webp" alt="Tableau de la diffusion des plaquettes avec exports et bouton Modifier"></figure>
+      <dl class="grille">
+        <dt>Ce qu'elle affiche</dt><dd>Le tableau de suivi de la communication (CR du 09/12/2026), tenu par l'outil : une ligne par activité de l'année, dans l'ordre des dates. Colonnes : <strong>Activité</strong>, <strong>Date de l'événement</strong>, <strong>Réponse avant le</strong>, <strong>Envoi</strong>, <strong>Relance</strong>, <strong>MAJ Drive</strong>, <strong>Facebook</strong>, <strong>Terminé</strong>, <strong>Commentaires</strong>. En haut à droite : « Mise à jour du … ».</dd>
+        <dt>Envoi et relance</dt><dd>Ce sont <strong>les vrais mails de l'outil</strong> : « ✔ 12/09/2026 » = parti (par l'outil ou par un autre moyen), « 🕘 prévu le … » = programmé, « pas de relance », « échec » (survolez pour le détail). <strong>⚠️ même semaine</strong> signale deux plaquettes envoyées (ou prévues) la même semaine.</dd>
+        <dt>Terminé</dt><dd>Déduit de la fiche : Terminé (date passée), Annulé, Complet (inscrits / places). Le motif (« pas assez de participants », « complet le 8 septembre ») s'écrit dans Commentaires.</dd>
+        <dt>✎ Modifier une ligne</dt><dd>Une fenêtre pour noter ce qui a <strong>réellement</strong> été fait ou prévu :
+          <ul class="serre">
+            <li><strong>Réponse souhaitée avant le</strong> ;</li>
+            <li><strong>Envoi programmé par l'outil le</strong> : une date ici <strong>programme le vrai mail d'annonce</strong> (il part quand l'activité est « Ouvert aux inscriptions ») ; <strong>ou envoyée par un autre moyen le</strong> (mail personnel, papier…) : l'outil n'enverra pas l'annonce ;</li>
+            <li><strong>Relance programmée par l'outil le</strong> (après l'envoi, avant l'activité) ; <strong>ou relance faite par un autre moyen le</strong> ;</li>
+            <li>cases <strong>Plaquette mise sur le Drive</strong> et <strong>Plaquette publiée sur Facebook</strong> ; <strong>Commentaires</strong>.</li>
+          </ul>
+          Une date d'envoi déjà passée est refusée (renseignez « par un autre moyen ») ; un envoi déjà parti ne peut plus changer de date. Chaque changement est noté au journal et dans l'historique de l'activité.</dd>
+        <dt>Exports</dt><dd><span class="bouton">📊 Excel</span> et <span class="bouton">🖨️ PDF / imprimer</span> : le tableau avec son titre et la date de mise à jour, pour le bureau (couleurs non reprises, à la demande de Patrice).</dd>
+      </dl>
+      <figure class="capture moyenne"><img src="captures/act-diffusion-modale.webp" alt="Fenêtre de modification d'une ligne de la diffusion"></figure>
     </article>
     <article class="fiche" id="act-locations" data-mots="liste locations mobil-home camping semaine aide part adherent">
       <h4>Locations de mobil-home</h4>
       <figure class="capture"><img src="captures/act-locations.webp" alt="Liste des locations de mobil-home"></figure>
       <dl class="grille">
-        <dt>Ce qu'elle affiche</dt><dd>N°, Adhérent, Type, Camping, Semaine du, Coût, Aide asso, Part adhérent.</dd>
+        <dt>Ce qu'elle affiche</dt><dd>N°, Adhérent (« titulaire + conjoint » pour un couple), Payée le, Type, Camping, Semaine du, Coût, Aide asso, Part adhérent.</dd>
         <dt>Critères</dt><dd>Locations de l'année (année de la semaine), dans l'ordre des semaines. Filtres Camping et Aide (avec / sans).</dd>
-        <dt>Boutons</dt><dd><span class="bouton plein">+ Nouvelle location</span> · ✎ · 🗑 (supprime aussi la dépense et la recette, et recalcule les aides) · Exporter en CSV.</dd>
+        <dt>Boutons</dt><dd><span class="bouton plein">+ Nouvelle location</span> · ✎ · 🗑 (supprime aussi la dépense et la recette, et recalcule les aides) · exports CSV, Excel, PDF.</dd>
       </dl>
     </article>
     <article class="fiche" id="act-aides" data-mots="aides mobil-home par titulaire plafond atteint reste semaines louees">
       <h4>Aides mobil-home par titulaire</h4>
       <figure class="capture"><img src="captures/act-aides.webp" alt="Liste des aides mobil-home par titulaire"></figure>
       <dl class="grille">
-        <dt>Ce qu'elle affiche</dt><dd>Une ligne par titulaire ayant loué dans l'année : semaines louées, aides utilisées / plafond, reste (ou badge « plafond atteint »), montant versé par l'association. Le badge en haut compte les titulaires au plafond.</dd>
+        <dt>Ce qu'elle affiche</dt><dd>Une ligne par titulaire ayant loué dans l'année (seul ou comme conjoint d'une location en couple) : semaines louées, aides utilisées / plafond, reste (ou badge « plafond atteint »), montant versé par l'association. Le badge en haut compte les titulaires au plafond.</dd>
         <dt>À quoi elle sert</dt><dd>Répondre tout de suite à « ai-je encore droit à une aide ? ». Filtre État : Aide encore possible / Plafond atteint.</dd>
       </dl>
     </article>
@@ -361,12 +389,13 @@
       <div class="encadre info">Pour une personne qui se désiste : <strong style="display:inline">Désinscrire</strong> supprime ses échéances non payées ; remboursez ensuite, une par une, celles qu'elle avait déjà payées.</div>
     </div>
 
-    <div class="tuto" id="tuto-mobilhome" data-mots="louer mobil-home location camping semaine aide titulaire">
+    <div class="tuto" id="tuto-mobilhome" data-mots="louer mobil-home location camping semaine aide titulaire couple conjoint">
       <h4>Louer un mobil-home à un adhérent <span class="duree">1 min</span></h4>
       <ol class="etapes">
         <li><span class="bouton plein">+ Nouvelle location</span> (au-dessus de la liste des locations), puis tapez le nom de l'adhérent et choisissez le camping.</li>
         <li>Saisissez la <strong>semaine</strong> (date de début) et le <strong>coût</strong> de la location.</li>
-        <li>Laissez la <strong>date de paiement</strong> (aujourd'hui) ou mettez la date réelle.</li>
+        <li>Laissez la <strong>date de paiement</strong> (aujourd'hui) ou mettez la <strong>date réelle</strong> : les aides vont aux 2 premières semaines payées.</li>
+        <li>Le conjoint (titulaire) part aussi ? Cochez « … part aussi » : chacun a son aide.</li>
         <li>Lisez l'encadré : aide accordée ou non, et part restant à l'adhérent. Puis <span class="bouton plein">Enregistrer la location</span>.</li>
       </ol>
       <figure class="capture"><img src="captures/tuto-mobilhome.webp" alt="Location de mobil-home avec calcul de l'aide"></figure>
@@ -380,7 +409,7 @@
         <li>Cliquez sur <strong>ouvrir le PDF</strong> (ou le Google Doc, pour le retoucher) et imprimez.</li>
       </ol>
       <figure class="capture"><img src="captures/tuto-fiche-inscription.webp" alt="Liens vers la fiche générée"></figure>
-      <div class="resultat"><strong>Résultat :</strong> la fiche (portrait, 30 lignes, liste d'attente) est dans le dossier de l'activité ; si la case est cochée, l'organisateur la reçoit par mail.</div>
+      <div class="resultat"><strong>Résultat :</strong> la fiche (portrait, 30 lignes, liste d'attente) est dans le dossier de l'activité et remplace la précédente. Elle n'est <strong>pas</strong> envoyée : l'organisateur l'a reçue avec l'annonce ; pour lui envoyer l'état du jour, cliquez sur <span class="bouton">✉️ Envoyer l'état à jour à l'organisateur</span>.</div>
     </div>
 
     <div class="tuto" id="tuto-verifier-mail" data-mots="apercu mail tester annonce envoyer un test verifier avant envoi">

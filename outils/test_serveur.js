@@ -51,8 +51,9 @@ verif(G('DriveApp.getFileById(FauxGAS.classeurLie.id)').parents[0] === props.ID_
 verif(G('FauxGAS.declencheurs').length === 2 && G('FauxGAS.declencheurs')[0].fn === 'sauvegardeMensuelle' && G('FauxGAS.declencheurs')[1].fn === 'envoisProgrammes', 'déclencheurs installés : sauvegarde mensuelle + envois programmés (lot 8)');
 const nbCat = ss.brut('Categories').getLastRow() - 1;
 const nbBud = ss.brut('Budgets').getLastRow() - 1;
-verif(nbCat === 28, nbCat + ' catégories/sous-catégories du bureau chargées');
-verif(nbBud === 14, '14 budgets (7 catégories de dépenses × 2025-2026)');
+verif(nbCat === 29,   // lot 10 : + 8.4 Placements et intérêts
+   nbCat + ' catégories/sous-catégories du bureau chargées');
+verif(nbBud === 18, '18 budgets : 7 catégories de dépenses × 2025-2026 + 4 recettes prévues 2026 (lot 10)');
 verif(ss.brut('Prestataires').d.filter(l => l && l[0] === 'PRE-000').length === 1, 'prestataire « Autre » PRE-000 présent');
 verif(ss.brut('Parametres').getLastRow() === G('PARAMETRES_DEF').length + 1, G('PARAMETRES_DEF').length + ' paramètres écrits');
 
@@ -67,7 +68,7 @@ verif(G('FauxGAS.declencheurs').length === 2, 'toujours un seul exemplaire de ch
 console.log('\n3. chargerTout()');
 let d = appelClient('chargerTout');
 verif(d.tables.Categories.length === nbCat, 'catégories lues : ' + d.tables.Categories.length);
-verif(d.tables.Budgets.length === 14 && d.tables.Budgets[0].annee === 2025 && typeof d.tables.Budgets[0].montant === 'number' && d.tables.Budgets[0].montant > 0, 'budgets typés (année et montant en nombres)');
+verif(d.tables.Budgets.filter(b => b.sens !== 'Recettes').length === 14 && d.tables.Budgets[0].annee === 2025 && typeof d.tables.Budgets[0].montant === 'number' && d.tables.Budgets[0].montant > 0, 'budgets typés (année et montant en nombres)');
 verif(d.avertissements.length === 0, 'aucun avertissement sur un classeur propre');
 verif(d.parametres.MODE_ENTRAINEMENT === true && d.parametres.EMAIL_TEST === 'tresoriere.test@exemple.fr', 'paramètres : mode entraînement + e-mail de test = installateur');
 verif(d.journal.length >= 2 && d.journal[0].action === 'Installation', 'journal lu (le plus récent en premier)');
