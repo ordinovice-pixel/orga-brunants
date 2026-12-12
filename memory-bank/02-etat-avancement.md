@@ -44,12 +44,12 @@ La version opérationnelle d'entraînement est construite **par lots**. Les lots
    - case « Payé » (Q-76) ;
    - point 16 sur le cas réel (Q-78) ;
    - fréquence du point des paiements (Q-77).
-3. **Lot 10** (Claude) : bouton « base vierge » (vider activités et comptes d'entraînement, garder les adhérents **et les prestataires**) avant le 31/12 ; retours du 09/12. Seuls les fichiers modifiés seront à recopier ; `setup` vérifiera les 20 fichiers.
+3. **Lot suivant** (Claude) : bouton « base vierge » (vider activités et comptes d'entraînement, garder les adhérents **et les prestataires**) pour le passage en mode réel, sur le feu vert du bureau (CR du 09/12 ; le lot 10 a traité les autres retours du 09/12). Seuls les fichiers modifiés seront à recopier ; `setup` vérifiera les 20 fichiers.
 4. **Rappel automatique** chaque lundi matin de novembre à mars : demander à Jeff les adresses des listes de diffusion Gmail (tâche planifiée « Rappel Brunants : listes de diffusion Gmail »).
 
 ## À savoir
 
-- **Le dépôt GitHub est la version de référence du code** (dossier `apps_script/`, version lot 9). Le dernier ZIP livré (`Outil_Brunants_Lot9.zip`) contient les mêmes fichiers.
+- **Le dépôt GitHub est la version de référence du code** (dossier `apps_script/`, version lot 10). Le dernier ZIP livré (`Outil_Brunants_Lot9.zip`) contient les mêmes fichiers.
 - **Vrais prestataires** : source `Coordonnées Prestataires.xlsx` sur le PC de Jeff (dossier relié), 18 prestataires ; dans le classeur après l'import du lot 9 ; protégés comme les adhérents (DEC-101). Jamais dans le dépôt ni les ZIP.
 - Accès multi-comptes : un navigateur connecté à plusieurs comptes Google ouvre l'outil avec le premier compte (« Désolé, impossible d'ouvrir le fichier ») → fenêtre privée ou profil Chrome dédié au compte lesbrunants@gmail.com (voir 08).
 - Activités et comptes réels : pas encore disponibles. On garde les données fictives (DEC-082), reclassées dans les catégories du bureau ; elles restent pour l'entraînement à côté des vrais adhérents (DEC-089) et des vrais prestataires (DEC-101).
