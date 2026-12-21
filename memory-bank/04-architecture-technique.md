@@ -1,6 +1,6 @@
 # 04 — Architecture technique
 
-Mise à jour : 12/12/2026
+Mise à jour : 21/12/2026
 
 ## Vue d'ensemble
 
@@ -11,7 +11,7 @@ Navigateur (page unique à onglets, une rubrique par onglet)
 Application web Apps Script (Code.gs, Donnees.gs, Automatisations.gs…)
    │  lecture à chaque chargement / écriture sous LockService
    ▼
-Classeur Google Sheets « Brunants_Donnees » (12 onglets)
+Classeur Google Sheets « Brunants_Donnees » (13 onglets depuis le lot 11)
    ├─ Drive : Outil_Brunants/Sauvegardes/        (copies mensuelles + .xlsx)
    ├─ Drive : Outil_Brunants/Fiches_inscription/ (Google Docs + PDF)
    └─ MailApp (redirigé en mode entraînement)
@@ -23,11 +23,11 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 - Serveur : Google Apps Script (V8, fuseau Europe/Paris), HtmlService, LockService, MailApp, DriveApp, DocumentApp (depuis le lot 4).
 - Données : Google Sheets, en-têtes en français, première ligne figée, dates JJ/MM/AAAA, montants en nombres. **Aucune formule indispensable** : les calculs sont faits par l'application.
 
-## Les 12 onglets du classeur
+## Les 13 onglets du classeur
 
 | Onglet | Contenu | Remarques |
 |---|---|---|
-| `Adherents` | Fiche complète (ID ADH-xxxx, type, adresse, région calculée, contacts, cotisation, Facebook, Maillon, conjoint, décès, désinscription…) ; lot 10 : cotisation offerte pour l'année (`cotisationOfferte`, tenue par l'outil, DEC-116) | Clé commune à toutes les tables |
+| `Adherents` | Fiche complète (ID ADH-xxxx, type, adresse, région calculée, contacts, cotisation, Facebook, Maillon, conjoint, décès, désinscription…) ; lot 10 : cotisation offerte pour l'année (`cotisationOfferte`, tenue par l'outil, DEC-116) ; lot 11 : Maillon par mail (`maillonMail`, défaut Oui), par papier (`recoitMaillon`, renommée), rien envoyer (`maillonRien`) (DEC-117) | Clé commune à toutes les tables |
 | `Activites` | ID ACT-AAAA-xxx, catégorie, dates, descriptif (= texte du mail), budget prévu global, coût pour l'adhérent, coût budgété pour l'association (lot 9c : `calculerChamps_` le fixe à budget ÷ places quand les deux sont remplis), participation (automatique), nombre d'échéances (1 à 12), notification ; lot 8 : envoi programmé le / heure, relance programmée le, pièce jointe, annonce envoyée le, relance envoyée le, date initiale (avant report) ; lot 9 : notes internes, envoyer la fiche à l'organisateur, dossier Drive de l'activité, point des paiements envoyé le ; lot 10 : réponse souhaitée avant le, image du mail, et la synthèse de diffusion tenue par l'outil (`diffEnvoiAutre`, `diffRelanceAutre`, `diffDrive`, `diffFacebook`, `diffCommentaire`, `diffMaj`, DEC-111) | Les 3 derniers champs sont tenus par l'outil (`serveur: true`), jamais effacés par un formulaire |
 | `Inscriptions` | Lien activité ↔ adhérent, statut, montant dû | |
 | `Echeances` | Une ligne par échéance ; Payé, date, ID recette générée, remboursé, ID dépense générée | Dates prévues réparties jusqu'à la veille de l'activité |
@@ -37,6 +37,7 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 | `Budgets` | Année, catégorie, budget prévisionnel ; lot 10 : `sens` (Dépenses / Recettes) | Unicité (année, catégorie, sens) ; recettes prévues = DEC-114 |
 | `Prestataires` | ID PRE-xxx, coordonnées, objet / identifiant et portable (lot 9), début de relation ; **vrais prestataires importés depuis le lot 9** (propriété `PRESTATAIRES_REELS`, DEC-101) | Entrée « Autre » permanente |
 | `MobilHome` | Adhérent, année, semaine, **camping**, coût, aide, part payée ; lot 10 : date du paiement, conjoint qui part aussi, aide du conjoint | Plafond 2 × 60 € par titulaire et par an, aux **premières semaines payées** ; couple de titulaires 2 × 60 € (DEC-115) |
+| `Maillons` (lot 11) | ID MAI-AAAA-xxx, titre, date, objet, texte, image, PDF, envoi programmé ; suivi tenu par l'outil : statut, mode, prévus, envoyés, lots, reste à envoyer (ID), suivi | Onglet `facultatif` : une sauvegarde d'avant le lot 11 reste restaurable (DEC-118, 119) |
 | `Parametres` | Mode entraînement, e-mail de test, aide mobil-home, départements IDF, nombre de sauvegardes (24), adresse de liste de diffusion (facultative), lien vers les agendas Google (LIEN_AGENDA), point des paiements à l'organisateur (JOURS_POINT_PAIEMENTS = 10, lot 9) | |
 | `Journal` | Date, utilisateur, action, table, ID, résumé | Toutes les écritures et automatisations |
 
@@ -68,6 +69,9 @@ Classeur Google Sheets « Brunants_Donnees » (12 onglets)
 | Nouvelle fiche « Cotisation offerte » (lot 10) | `enregistrerAdherentEtCotisation(obj, { offerte: true, annee })` : fiche avec `cotisationOfferte`, aucune recette |
 | Location de mobil-home (lot 10) | `recalculerAides_` recalcule toute l'année : ordre des paiements (`datePaiement`, sinon date de la dépense), quota par personne, aide du conjoint |
 | `setup` du lot 10 | `miseAJourLot10_` : sens « Dépenses » sur les budgets existants ; aides mobil-home recalculées une fois (propriété `LOT10_MIGRE`) ; 8.4 ajoutée par `completerCategoriesBureau_` |
+| Envoi du Maillon (lot 11) | `deposerFichierMaillon` (dossier `Outil_Brunants/Maillon`, sans doublon) ; `lancerEnvoiMaillon` → liste de diffusion (un mail) ou `envoyerLotMaillon_` (≤ 90, quota − `MAILLON_MARGE_QUOTA`) ; `envoisProgrammes` démarre les Maillons programmés et envoie les lots suivants ; `arreterEnvoiMaillon` / `reprendreEnvoiMaillon` |
+| `setup` du lot 11 | `miseAJourLot11_` : « Par Mail » pour toutes les fiches, « Par Papier » gardé (une fois, `LOT11_MIGRE`, sauvegarde avant si adhérents réels) |
+| Listing de publipostage (lot 11) | Côté interface : `maiFoyers` (une ligne par foyer), exports du composant Liste |
 | Boutons 📊 Excel et 🖨️ PDF des listes (lot 10) | Côté interface seulement : `exporterExcel` (SheetJS chargé à la demande depuis cdnjs) et `exporterPdf` (page imprimable dans un nouvel onglet) |
 | Assistant d'import (ajouter / remplacer) | Sauvegarde avant écriture ; « Remplacer » vide aussi les tables dépendantes ; import d'adhérents → outil marqué « adhérents réels » (DEC-084, 089) |
 | Restauration | Sauvegarde de l'état actuel, puis recopie de toutes les tables (DEC-085) |

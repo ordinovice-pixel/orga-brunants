@@ -281,6 +281,28 @@ with sync_playwright() as p:
     shot('adh-offerte', '#adh-bloc-reglement', pad=12)
     page.check('#adh-reg-coche'); page.wait_for_timeout(150)
     page.evaluate("ADH.ren.ids = []; document.getElementById('ren-annee').value = String(APP.annee); adhRendreRenouvellement()")
+    # lot 11 : le Maillon (fiche, envoi par mail, publipostage)
+    page.check('#form-adherent [data-champ="recoitMaillon"]'); page.wait_for_timeout(100)
+    shot('adh-maillon-fiche', '#adh-groupe-maillon', pad=12)
+    page.uncheck('#form-adherent [data-champ="recoitMaillon"]')
+    page.evaluate("""() => {
+        const SV = window.SERVEUR || null;
+        // un envoi en cours et un brouillon, pour l'historique (données fictives)
+        appelServeur('lancerEnvoiMaillon', [{ titre: 'Le Maillon n° 111 — décembre 2026', texte: 'Bonjour à toutes et à tous,\\nVoici le Maillon de décembre.\\nBonne lecture !',
+          pieceJointe: '' }, {}]);
+      }""")
+    page.wait_for_selector('#chargement', state='hidden', timeout=20000); page.wait_for_timeout(300)
+    remplirFormulaire_js = """() => { remplirFormulaire(maiForm(), { id: '', titre: 'Le Maillon n° 112 — janvier 2027', objet: '',
+        texte: 'Bonjour à toutes et à tous,\\n\\nVoici le nouveau numéro du Maillon, avec le programme des sorties du trimestre.\\n\\nBonne lecture,\\nLe bureau des Brunants',
+        imageMail: 'https://drive.google.com/file/d/couverture-112/view', pieceJointe: 'https://drive.google.com/file/d/maillon-112/view' }); }"""
+    page.evaluate(remplirFormulaire_js)
+    shot('adh-maillon-envoi', '#panneau-maillon', max_h=1100, items=[
+        {'sel': '#mai-pj-choisir', 'n': '1'},
+        {'sel': '#mai-envoyer', 'n': '2'},
+        {'sel': '#liste-maillons tbody tr:first-child [data-action="arreter"]', 'n': '3', 'pos': 'l'},
+    ])
+    page.evaluate("maiNouveau(true)")
+    shot('adh-publipostage', '#panneau-publipostage', max_h=560)
 
     # =====================================================================
     # 4. BUDGET & COMPTA

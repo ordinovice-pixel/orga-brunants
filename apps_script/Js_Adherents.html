@@ -144,7 +144,7 @@ enregistrerRubrique('chantier-1', {
         { cle: 'type', titre: 'Type' },
         { cle: 'region', titre: 'Région' },
         { cle: 'sexe', titre: 'Sexe' },
-        { cle: 'maillon', titre: 'Maillon', valeur: function (a) { return a.recoitMaillon ? 'Maillon papier' : 'Pas de Maillon papier'; } },
+        { cle: 'maillon', titre: 'Maillon', valeur: function (a) { var m = adhModeMaillon(a); return /Mail/.test(m) && !a.email ? m + ' — sans e-mail' : m; } },   // lot 11
         { cle: 'mail', titre: 'Communications par mail', valeur: function (a) { return a.toutParMail ? 'Tout par mail' : 'Pas tout par mail'; } },
         { cle: 'participe', titre: 'Participation', valeur: function (a) { return CALC.aParticipe(a.id, APP.annee) ? 'Participant' : 'Non-participant'; } },
         { cle: 'aCompleter', titre: 'À compléter', valeur: adhACompleter }
@@ -197,6 +197,7 @@ enregistrerRubrique('chantier-1', {
       vide: 'Aucun ancien adhérent dans les archives.'
     });
 
+    maiInit();   // lot 11 : le Maillon par mail et le publipostage du Maillon papier
     adhNouvelleFiche();
   },
 
@@ -220,6 +221,7 @@ enregistrerRubrique('chantier-1', {
     adhRendreHistorique();
     adhPreparerListesCotisation();
     adhRendreRenouvellement();
+    maiRendre();
   }
 });
 
@@ -370,13 +372,15 @@ function adhCotisationParDefaut() {
 function adhNouvelleFiche() {
   var f = adhForm();
   remplirFormulaire(f, {
-    id: '', type: 'Titulaire', recoitMaillon: true, toutParMail: true, abonneFacebook: false, neRienEnvoyer: false,   // lot 9 : « tout par mail » coché par défaut
+    id: '', type: 'Titulaire', toutParMail: true, abonneFacebook: false, neRienEnvoyer: false,   // lot 9 : « tout par mail » coché par défaut
+    maillonMail: true, recoitMaillon: false, maillonRien: false,   // lot 11 : Maillon « Par Mail » par défaut
     desinscrit: false, deces: false, dateInscription: APP.d ? APP.d.aujourdhui : '',
     cotisation: APP.d ? APP.d.parametres.COTISATION_DEFAUT : ''
   });
   ADH.recherches.conjoint && ADH.recherches.conjoint.afficher();
   adhMajRegion();
   adhCasesFin();
+  adhMajMaillon();
   adhInitReglement(true);
   texteEl('adh-form-titre', 'Formulaire de saisie d\'un nouvel adhérent');
   texteEl('adh-form-badge', 'Nouvelle fiche');
@@ -390,6 +394,7 @@ function adhModifier(a) {
   ADH.recherches.conjoint.afficher();
   adhMajRegion();
   adhCasesFin();
+  adhMajMaillon();
   adhInitReglement(false);
   texteEl('adh-form-titre', 'Modifier ' + a.id + ' — ' + a.nom + ' ' + a.prenom);
   texteEl('adh-form-badge', CALC.situation(a) === 'Actif' ? 'Modification' : 'Fiche archivée');
@@ -770,5 +775,292 @@ function adhACompleter(a) {
   if (!a.adresse || !a.codePostal || !a.ville) r.push('Adresse incomplète');
   return r.length ? r : ['Fiche complète'];
 }
+
+/* =====================================================================
+   LE MAILLON (lot 11, 21/12/2026)
+   Fiche : « Comment souhaite recevoir le Maillon : Par Mail · Par Papier · Rien envoyer ».
+   Envoi du Maillon par mail (texte, image, PDF rangé dans Outil_Brunants/Maillon) et
+   listing de publipostage du Maillon papier (une ligne par foyer, exports Excel et CSV).
+   ===================================================================== */
+
+/** « Mail + Papier », « Mail », « Papier », « Rien envoyer » ou « Non renseigné ». */
+function adhModeMaillon(a) {
+  if (a.maillonRien) return 'Rien envoyer';
+  if (a.maillonMail && a.recoitMaillon) return 'Mail + Papier';
+  if (a.maillonMail) return 'Mail';
+  if (a.recoitMaillon) return 'Papier';
+  return 'Non renseigné';
+}
+
+/** Cases du Maillon dans la fiche : « Rien envoyer » exclut les deux autres ; aide sous les cases. */
+function adhMajMaillon(source) {
+  var f = adhForm();
+  var mail = f.querySelector('[data-champ="maillonMail"]'), papier = f.querySelector('[data-champ="recoitMaillon"]'), rien = f.querySelector('[data-champ="maillonRien"]');
+  if (source === rien && rien.checked) { mail.checked = false; papier.checked = false; }
+  if ((source === mail || source === papier) && source.checked) rien.checked = false;
+  var email = f.querySelector('[data-champ="email"]').value.trim();
+  var adresse = f.querySelector('[data-champ="adresse"]').value.trim() && f.querySelector('[data-champ="codePostal"]').value.trim();
+  var aide = [];
+  if (mail.checked && !email) aide.push('&#9888;&#65039; « Par Mail » coché mais pas d\'adresse e-mail : le Maillon par mail ne lui parviendra pas.');
+  if (papier.checked && !adresse) aide.push('&#9888;&#65039; « Par Papier » coché mais l\'adresse postale est incomplète.');
+  if (!mail.checked && !papier.checked && !rien.checked) aide.push('Aucune case cochée : cette personne ne recevra pas le Maillon.');
+  if (f.querySelector('[data-champ="neRienEnvoyer"]').checked && (mail.checked || papier.checked)) aide.push('« Ne plus rien envoyer » est coché : il l\'emporte, le Maillon ne part pas.');
+  var el = document.getElementById('adh-maillon-aide');
+  el.innerHTML = aide.join('<br>');
+  el.classList.toggle('alerte', aide.length > 0);
+}
+
+var MAI = { taille: 90 };
+function maiForm() { return document.getElementById('form-maillon'); }
+
+/** Adhérents actifs qui reçoivent le Maillon par mail (même règle que le serveur). */
+function maiDestinataires() {
+  return T('Adherents').filter(function (a) {
+    return !CALC.estArchive(a) && (!a.dateFin || a.dateFin >= APP.d.aujourdhui) && a.maillonMail && !a.maillonRien && !a.neRienEnvoyer && a.email && RE_EMAIL.test(String(a.email).trim());
+  });
+}
+
+function maiInit() {
+  var f = adhForm();
+  ['maillonMail', 'recoitMaillon', 'maillonRien', 'neRienEnvoyer'].forEach(function (k) {
+    f.querySelector('[data-champ="' + k + '"]').addEventListener('change', function () {
+      if (k === 'neRienEnvoyer' && this.checked) { f.querySelector('[data-champ="maillonRien"]').checked = true; adhMajMaillon(f.querySelector('[data-champ="maillonRien"]')); return; }
+      adhMajMaillon(this);
+    });
+  });
+  ['email', 'adresse', 'codePostal'].forEach(function (k) { f.querySelector('[data-champ="' + k + '"]').addEventListener('input', function () { adhMajMaillon(); }); });
+
+  document.getElementById('mai-nouveau').onclick = function () { maiNouveau(); };
+  document.getElementById('mai-apercu').onclick = maiApercu;
+  document.getElementById('mai-test').onclick = maiTest;
+  document.getElementById('mai-brouillon').onclick = maiBrouillon;
+  document.getElementById('mai-envoyer').onclick = maiEnvoyer;
+  document.getElementById('mai-img-choisir').onclick = function () { document.getElementById('mai-img-fichier').click(); };
+  document.getElementById('mai-pj-choisir').onclick = function () { document.getElementById('mai-pj-fichier').click(); };
+  document.getElementById('mai-img-fichier').addEventListener('change', function () { maiDeposer(this, 'imageMail', /^image\/(jpeg|png)$/, 5, 'une image JPG ou PNG'); });
+  document.getElementById('mai-pj-fichier').addEventListener('change', function () { maiDeposer(this, 'pieceJointe', /^application\/pdf$/, 20, 'un fichier PDF'); });
+
+  APP.listes.maillons = new Liste({
+    conteneur: 'liste-maillons',
+    colonnes: [
+      { cle: 'titre', titre: 'Maillon', rendu: function (m) { return '<strong>' + echapper(m.titre) + '</strong>' + (m.objet && m.objet !== m.titre ? '<small>Objet : ' + echapper(m.objet) + '</small>' : ''); } },
+      { cle: 'dateCreation', titre: 'Créé le', type: 'date', classe: 'nowrap' },
+      { cle: 'statut', titre: 'Statut', type: 'liste', rendu: function (m) {
+          var c = { 'Brouillon': 'badge-gray', 'Programmé': 'badge-blue', 'En cours': 'badge-amber', 'Terminé': 'badge-green', 'Arrêté': 'badge-red' }[m.statut] || 'badge-gray';
+          return '<span class="badge ' + c + '">' + echapper(m.statut || 'Brouillon') + '</span>'; } },
+      { cle: 'envoi', titre: 'Destinataires', classe: 'nowrap', valeur: function (m) {
+          if (m.mode === 'Liste de diffusion') return 'liste de diffusion';
+          return m.nbPrevus ? (m.nbEnvoyes || 0) + ' / ' + m.nbPrevus : '—'; } },
+      { cle: 'pieceJointe', titre: 'Pièce jointe', filtre: false, valeur: function (m) { return m.pieceJointe || ''; }, rendu: function (m) { return m.pieceJointe ? lienJustificatif(m.pieceJointe) : '<span class="texte-discret">—</span>'; } },
+      { cle: 'suivi', titre: 'Suivi de l\'envoi', classe: 'diff-commentaire' }
+    ],
+    lignes: function () { return T('Maillons').slice(); },
+    triDefaut: { cle: 'dateCreation', sens: -1 },
+    actions: [
+      { cle: 'arreter', libelle: '&#9208;&#65039;', titre: 'Arrêter l\'envoi (ou annuler la programmation)', visible: function (m) { return m.statut === 'En cours' || m.statut === 'Programmé'; }, fn: maiArreter },
+      { cle: 'reprendre', libelle: '&#9654;&#65039;', titre: 'Reprendre l\'envoi', visible: function (m) { return m.statut === 'Arrêté' && m.aEnvoyer; }, fn: maiReprendre },
+      { cle: 'copier', libelle: '&#128203;', titre: 'Reprendre ce texte pour un nouveau Maillon', fn: maiCopier }
+    ],
+    modifier: maiModifier,
+    supprimer: maiSupprimer,
+    compact: true, dense: true, sansAnnee: true,
+    exportNom: 'maillons', exportTitre: 'Envois du Maillon',
+    vide: 'Aucun Maillon envoyé ni en préparation.'
+  });
+
+  APP.listes.publipostage = new Liste({
+    conteneur: 'liste-publipostage',
+    colonnes: [
+      { cle: 'destinataire', titre: 'Destinataire', rendu: function (x) { return '<strong>' + echapper(x.destinataire) + '</strong>' + (x.incomplete ? ' <span class="badge badge-amber" title="Adresse, code postal ou ville manquant">&#9888;&#65039; adresse incomplète</span>' : ''); },
+        exporter: [
+          { titre: 'Destinataire', valeur: function (x) { return x.destinataire; } },
+          { titre: 'Civilité', valeur: function (x) { return x.civilite; } },
+          { titre: 'Nom', valeur: function (x) { return x.nom; } },
+          { titre: 'Prénom(s)', valeur: function (x) { return x.prenoms; } }
+        ] },
+      { cle: 'adresse', titre: 'Adresse', exporter: [
+          { titre: 'Adresse', valeur: function (x) { return x.adresse; } },
+          { titre: 'Complément d\'adresse', valeur: function (x) { return x.complement; } }
+        ], valeur: function (x) { return [x.adresse, x.complement].filter(Boolean).join(', '); } },
+      { cle: 'codePostal', titre: 'Code postal', classe: 'nowrap' },
+      { cle: 'ville', titre: 'Ville' },
+      { cle: 'nb', titre: 'Personnes', type: 'nombre', classe: 'center' },
+      { cle: 'ids', titre: 'N° adhérent(s)', classe: 'nowrap', valeur: function (x) { return x.ids.join(', '); } }
+    ],
+    lignes: maiFoyers,
+    filtres: [{ cle: 'etatAdresse', titre: 'Adresse', valeur: function (x) { return x.incomplete ? 'Incomplète' : 'Complète'; } }],
+    // pas de tri par défaut : les foyers arrivent déjà triés par nom (maiFoyers)
+    modifier: function (x) { adhModifier(parId('Adherents', x.ids[0])); },
+    compact: true, dense: true, sansAnnee: true,
+    exportNom: 'publipostage_maillon', exportTitre: 'Publipostage du Maillon papier',
+    vide: 'Aucun adhérent actif n\'a coché « Par Papier ».'
+  });
+  maiNouveau(true);
+}
+
+/** Foyers qui reçoivent le Maillon papier : un couple à la même adresse = une seule ligne (une enveloppe). */
+function maiFoyers() {
+  var cles = function (a) { return [a.adresse, a.complementAdresse, a.codePostal].map(function (x) { return sansAccents(String(x || '')).toLowerCase().replace(/[^a-z0-9]/g, ''); }).join('|'); };
+  var eligibles = T('Adherents').filter(function (a) { return !CALC.estArchive(a) && (!a.dateFin || a.dateFin >= APP.d.aujourdhui) && a.recoitMaillon && !a.maillonRien && !a.neRienEnvoyer; });
+  var parId0 = {}; eligibles.forEach(function (a) { parId0[a.id] = a; });
+  var faits = {}, foyers = [];
+  eligibles.slice().sort(function (a, b) { return (a.nom + a.prenom).localeCompare(b.nom + b.prenom); }).forEach(function (a) {
+    if (faits[a.id]) return;
+    faits[a.id] = true;
+    var c = actConjoint(a);
+    var membres = [a];
+    if (c && parId0[c.id] && !faits[c.id] && cles(c) === cles(a)) { membres.push(c); faits[c.id] = true; }
+    // monsieur d'abord pour « M. et Mme »
+    membres.sort(function (x, y) { return (x.civilite === 'M.' ? 0 : 1) - (y.civilite === 'M.' ? 0 : 1); });
+    var noms = membres.map(function (m) { return m.nom; });
+    var civ = function (m) { return m.civilite || (m.sexe === 'F' ? 'Mme' : (m.sexe === 'H' ? 'M.' : '')); };
+    var dest, nom, prenoms, civilite;
+    if (membres.length === 1) {
+      civilite = civ(a); nom = a.nom; prenoms = a.prenom || '';
+      dest = [civilite, prenoms, nom].filter(Boolean).join(' ');
+    } else if (noms[0] === noms[1]) {
+      civilite = membres.map(civ).filter(Boolean).join(' et '); nom = noms[0]; prenoms = membres.map(function (m) { return m.prenom; }).filter(Boolean).join(' et ');
+      dest = [civilite, nom].filter(Boolean).join(' ');
+    } else {
+      civilite = membres.map(civ).filter(Boolean).join(' et '); nom = noms.join(' et '); prenoms = membres.map(function (m) { return m.prenom; }).filter(Boolean).join(' et ');
+      dest = membres.map(function (m) { return [civ(m), m.prenom, m.nom].filter(Boolean).join(' '); }).join(' et ');
+    }
+    foyers.push({ id: membres.map(function (m) { return m.id; }).join('+'), ids: membres.map(function (m) { return m.id; }), destinataire: dest, civilite: civilite, nom: nom, prenoms: prenoms,
+      adresse: a.adresse || '', complement: a.complementAdresse || '', codePostal: a.codePostal || '', ville: a.ville || '', nb: membres.length,
+      incomplete: !(a.adresse && a.codePostal && a.ville) });
+  });
+  return foyers;
+}
+
+function maiRendre() {
+  var dest = maiDestinataires();
+  var adresses = {};
+  dest.forEach(function (a) { adresses[String(a.email).trim().toLowerCase()] = true; });
+  var nbAdr = Object.keys(adresses).length;
+  var sansMail = T('Adherents').filter(function (a) { return !CALC.estArchive(a) && a.maillonMail && !a.maillonRien && !a.neRienEnvoyer && !a.email; }).length;
+  var liste = APP.d.parametres.EMAIL_LISTE;
+  document.getElementById('mai-destinataires').innerHTML = '<strong>' + dest.length + ' adhérent(s)</strong> reçoivent le Maillon par mail (' + nbAdr + ' adresse(s) différente(s)).' +
+    (sansMail ? ' &#9888;&#65039; ' + sansMail + ' ont « Par Mail » coché mais pas d\'adresse e-mail : ils ne le recevront pas (liste des adhérents, filtre Maillon « Mail — sans e-mail » : compléter l\'e-mail ou cocher « Par Papier »).' : '') +
+    (APP.d.parametres.MODE_ENTRAINEMENT ? '<br><strong>Mode entraînement</strong> : les envois partent uniquement vers l\'adresse de test.' : '');
+  document.getElementById('mai-mode').innerHTML = liste
+    ? '&#128231; Envoi en <strong>un seul mail</strong> à la liste de diffusion <strong>' + echapper(liste) + '</strong> (Administration → Paramètres).'
+    : '&#128230; Envoi <strong>par lots</strong> : ' + Math.min(MAI.taille, nbAdr) + ' adresses au plus par lot, environ <strong>' + Math.max(1, Math.ceil(nbAdr / MAI.taille)) + ' jour(s)</strong> pour tout envoyer (limite de Gmail). L\'outil reprend tout seul.';
+  var enCours = T('Maillons').filter(function (m) { return m.statut === 'En cours' || m.statut === 'Programmé'; }).length;
+  texteEl('mai-badge', enCours ? enCours + ' envoi(s) en cours ou programmé(s)' : T('Maillons').length + ' Maillon(s)');
+  APP.listes.maillons.rafraichir();
+  APP.listes.publipostage.rafraichir();
+  var foy = APP.listes.publipostage.affichees || [];
+  texteEl('pub-badge', maiFoyers().length + ' envoi(s) postal(aux) · ' + T('Adherents').filter(function (a) { return !CALC.estArchive(a) && a.recoitMaillon && !a.maillonRien && !a.neRienEnvoyer; }).length + ' adhérent(s)');
+  var id = maiForm().querySelector('[data-champ="id"]').value;
+  if (id && (!parId('Maillons', id) || parId('Maillons', id).statut !== 'Brouillon')) maiNouveau(true);
+}
+
+function maiNouveau(silencieux) {
+  remplirFormulaire(maiForm(), { id: '', titre: '', objet: '', texte: '', imageMail: '', pieceJointe: '' });
+  document.getElementById('mai-date').value = '';
+  document.getElementById('mai-heure').value = '09:00';
+  maiBoutons(true);
+  if (!silencieux) maiForm().querySelector('[data-champ="titre"]').focus();
+}
+function maiBoutons(modifiable) {
+  ['mai-brouillon', 'mai-envoyer'].forEach(function (b) { document.getElementById(b).disabled = !modifiable; });
+}
+function maiModifier(m) {
+  if (m.statut !== 'Brouillon') { notifier('« ' + m.titre + ' » est ' + m.statut.toLowerCase() + ' : il ne peut plus être modifié. Utilisez 📋 pour reprendre son texte dans un nouveau Maillon.', 'info'); return; }
+  remplirFormulaire(maiForm(), m);
+  document.getElementById('mai-date').value = m.dateProgrammee || '';
+  document.getElementById('mai-heure').value = m.heureProgrammee || '09:00';
+  APP.listes.maillons.surligner(m.id);
+  document.getElementById('panneau-maillon').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function maiCopier(m) {
+  remplirFormulaire(maiForm(), { id: '', titre: '', objet: '', texte: m.texte || '', imageMail: '', pieceJointe: '' });
+  document.getElementById('mai-date').value = '';
+  notifier('Texte de « ' + m.titre + ' » repris : indiquez le nouveau numéro, l\'image et le PDF.', 'info');
+  document.getElementById('panneau-maillon').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  maiForm().querySelector('[data-champ="titre"]').focus();
+}
+
+function maiLire() {
+  var o = lireFormulaire(maiForm());
+  var e = [];
+  if (!String(o.titre || '').trim()) e.push({ cle: 'titre', message: 'Indiquez le numéro / titre du Maillon.' });
+  if (!String(o.texte || '').trim()) e.push({ cle: 'texte', message: 'Rédigez le texte du mail.' });
+  afficherErreurs(maiForm(), e);
+  return e.length ? null : o;
+}
+
+function maiDeposer(entree, champ, typeOk, mo, quoi) {
+  var fichier = entree.files && entree.files[0];
+  if (!fichier) return;
+  if (!typeOk.test(fichier.type)) { notifier('Choisissez ' + quoi + '.', 'erreur'); entree.value = ''; return; }
+  if (fichier.size > mo * 1024 * 1024) { notifier('Fichier trop lourd (' + Math.round(fichier.size / 1048576) + ' Mo) : ' + mo + ' Mo au plus.', 'erreur'); entree.value = ''; return; }
+  var lecteur = new FileReader();
+  lecteur.onload = function () {
+    var b64 = String(lecteur.result).split(',')[1] || '';
+    appelServeur('deposerFichierMaillon', [fichier.name, fichier.type, b64], { attente: 'Envoi du fichier dans le dossier Maillon du Drive…' })
+      .then(function (rep) { maiForm().querySelector('[data-champ="' + champ + '"]').value = rep.url; })
+      .catch(function () {})
+      .then(function () { entree.value = ''; });
+  };
+  lecteur.readAsDataURL(fichier);
+}
+
+function maiApercu() {
+  var o = maiLire();
+  if (!o) return;
+  var pj = o.pieceJointe ? '<div class="apercu-pj">&#128206; Pièce jointe : ' + lienJustificatif(o.pieceJointe) + '</div>' : '<div class="apercu-pj texte-discret">Pas de pièce jointe.</div>';
+  fenetreFormulaire({
+    titre: 'Aperçu du mail du Maillon',
+    champsHtml: '<div class="apercu-mail"><div class="apercu-entete"><div><strong>De :</strong> Les Brunants</div>' +
+      '<div><strong>À :</strong> ' + (APP.d.parametres.EMAIL_LISTE ? echapper(APP.d.parametres.EMAIL_LISTE) + ' (liste de diffusion)' : 'compte des Brunants · adhérents « Par Mail » en copie cachée (Cci)') + '</div>' +
+      '<div><strong>Objet :</strong> ' + echapper(o.objet || o.titre) + '</div></div>' +
+      '<div class="apercu-corps">' + echapper(o.texte).replace(/\n/g, '<br>') +
+      (o.imageMail ? '<div class="apercu-image">&#128444;&#65039; Ici, l\'image s\'affiche dans le mail (' + lienJustificatif(o.imageMail) + ')</div>' : '') + '</div>' + pj + '</div>',
+    bouton: 'M\'envoyer un test'
+  }).then(function (r) { if (r) maiTest(); });
+}
+function maiTest() {
+  var o = maiLire();
+  if (!o) return;
+  appelServeur('envoyerTestMaillon', [o], { attente: 'Envoi du mail de test à votre adresse…' }).catch(function () {});
+}
+function maiBrouillon() {
+  var o = maiLire();
+  if (!o) return;
+  appelServeur('enregistrerMaillon', [o], { attente: 'Enregistrement du brouillon…' })
+    .then(function (rep) { maiForm().querySelector('[data-champ="id"]').value = rep.id; APP.listes.maillons.surligner(rep.id); }).catch(function () {});
+}
+function maiEnvoyer() {
+  var o = maiLire();
+  if (!o) return;
+  var date = document.getElementById('mai-date').value, heure = document.getElementById('mai-heure').value || '09:00';
+  if (date && date + ' ' + heure <= APP.d.aujourdhui + ' 00:00') { notifier('La date d\'envoi est passée : laissez-la vide pour envoyer maintenant.', 'erreur'); return; }
+  var dest = maiDestinataires(), liste = APP.d.parametres.EMAIL_LISTE;
+  if (!liste && !dest.length) { notifier('Aucun adhérent ne reçoit le Maillon par mail (case « Par Mail » et adresse e-mail).', 'erreur'); return; }
+  if (!o.pieceJointe && !o.imageMail) { /* simple texte : permis, on le signale dans la confirmation */ }
+  var message = (date ? 'Programmer l\'envoi de « ' + o.titre + ' » le ' + fmtDate(date) + ' à ' + heure + ' ?' : 'Envoyer maintenant « ' + o.titre + ' » ?') + '\n' +
+    (liste ? 'Un seul mail, à la liste de diffusion ' + liste + '.' : dest.length + ' adhérent(s) « Par Mail », en copie cachée, par lots d\'au plus ' + MAI.taille + ' par jour (reprise automatique).') +
+    (o.pieceJointe ? '' : '\nAttention : aucun Maillon en pièce jointe.') +
+    (APP.d.parametres.MODE_ENTRAINEMENT ? '\nMode entraînement : seule l\'adresse de test recevra les mails.' : '');
+  confirmer(message, { titre: 'Envoyer le Maillon', bouton: date ? 'Programmer' : 'Envoyer' }).then(function (ok) {
+    if (!ok) return;
+    appelServeur('lancerEnvoiMaillon', [o, { date: date, heure: heure }], { attente: date ? 'Programmation de l\'envoi…' : 'Envoi du premier lot du Maillon…' })
+      .then(function (rep) { maiNouveau(true); APP.listes.maillons.surligner(rep.id); }).catch(function () {});
+  });
+}
+function maiArreter(m) {
+  confirmer(m.statut === 'Programmé' ? 'Annuler la programmation de « ' + m.titre + ' » ? Il redeviendra un brouillon modifiable.' :
+    'Arrêter l\'envoi de « ' + m.titre + ' » ? ' + (m.nbEnvoyes || 0) + ' adhérent(s) l\'ont déjà reçu ; vous pourrez reprendre l\'envoi plus tard.', { titre: 'Arrêter', bouton: 'Arrêter' })
+    .then(function (ok) { if (ok) appelServeur('arreterEnvoiMaillon', [m.id], { attente: 'Arrêt…' }).catch(function () {}); });
+}
+function maiReprendre(m) {
+  appelServeur('reprendreEnvoiMaillon', [m.id], { attente: 'Reprise de l\'envoi…' }).catch(function () {});
+}
+function maiSupprimer(m) {
+  if (Number(m.nbEnvoyes || 0) > 0 || m.statut === 'En cours' || m.statut === 'Terminé') { notifier('« ' + m.titre + ' » est déjà parti chez des adhérents : il reste dans l\'historique.', 'info'); return; }
+  confirmer('Supprimer « ' + m.titre + ' » ? (Le PDF et l\'image restent dans le dossier Maillon du Drive.)', { titre: 'Supprimer', bouton: 'Supprimer', danger: true })
+    .then(function (ok) { if (ok) appelServeur('supprimerMaillon', [m.id], { attente: 'Suppression…' }).then(function () { maiNouveau(true); }).catch(function () {}); });
+}
 </script>
-<!-- Fin du fichier Js_Adherents.html · empreinte 93859802 -->
+<!-- Fin du fichier Js_Adherents.html · empreinte ae39c8b9 -->

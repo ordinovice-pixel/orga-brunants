@@ -16,6 +16,7 @@ var NOM_DOSSIER_SAUVEGARDES = 'Sauvegardes';
 var NOM_DOSSIER_FICHES = 'Fiches_inscription';
 var NOM_DOSSIER_PIECES = 'Pieces_jointes';   // lot 8 : fiches et plaquettes jointes aux annonces
 var NOM_DOSSIER_ACTIVITES = 'Activites';   // lot 9 : un dossier par activité (fiche d'inscription, plaquette…)
+var NOM_DOSSIER_MAILLON = 'Maillon';   // lot 11 : numéros du Maillon (PDF) et images des mails
 var NB_LIGNES_PREPAREES = 1000;   // lignes formatées à l'avance dans chaque onglet
 
 /* =====================================================================
@@ -48,25 +49,25 @@ function doGet(e) {
  * ===================================================================== */
 // <empreintes> — tenu à jour par outils/empreintes.py : ne pas modifier à la main
 var EMPREINTES_FICHIERS_ = {
-  'Automatisations.gs': '74982b43',
-  'Donnees.gs': 'fe97908a',
-  'DonneesFictives.gs': 'd1793053',
+  'Automatisations.gs': '33c2f65e',
+  'Donnees.gs': '22ed87f9',
+  'DonneesFictives.gs': '9169b3c6',
   'Import.gs': 'af306b04',
-  'Index.html': '5df40b2f',
+  'Index.html': '28ad03c9',
   'Js_AG.html': '39c6980a',
   'Js_Activites.html': '9082f05c',
-  'Js_Adherents.html': '93859802',
-  'Js_Administration.html': 'ef485173',
+  'Js_Adherents.html': 'ae39c8b9',
+  'Js_Administration.html': 'bc583ea9',
   'Js_Budget.html': 'baeeb924',
   'Js_Calendrier.html': 'df1d12b7',
   'Js_Commun.html': 'e3bdd506',
-  'Js_Import.html': 'e70e02c9',
+  'Js_Import.html': '636a166e',
   'Js_NAS.html': 'c037944a',
   'Js_Prestataires.html': '42cd18f3',
   'Js_Procedures.html': 'fdff93f8',
   'Js_TableauDeBord.html': 'dd072aa2',
   'Logo.html': '2cc2bba9',
-  'Styles.html': '939ad1d3'
+  'Styles.html': '1a3eb6a4'
 };
 // </empreintes>
 
@@ -277,6 +278,7 @@ function setup() {
   marquerAnnoncesAnterieures_(ss, ctx, props, rapport);
   miseAJourLot9_(ss, ctx, props, rapport);
   miseAJourLot10_(ss, ctx, props, rapport);
+  miseAJourLot11_(ss, ctx, props, rapport);
   // lot 6b : un classeur qui a encore les anciennes catégories provisoires doit être réinitialisé
   var catsActuelles = lireTable_(ss, 'Categories', [], ctx);
   completerCategoriesBureau_(ss, ctx, catsActuelles, rapport);
@@ -785,6 +787,37 @@ function miseAJourLot9_(ss, ctx, props, rapport) {
 }
 
 /**
+ * Lot 11 (le Maillon, 21/12/2026), une seule fois : « Maillon par mail » coché pour tous les adhérents
+ * (actuels, archives comprises) ; « Maillon par papier » gardé tel quel ; « rien envoyer » décoché.
+ */
+function miseAJourLot11_(ss, ctx, props, rapport) {
+  if (props.getProperty('LOT11_MIGRE')) return;
+  var f = ss.getSheetByName('Adherents');
+  var v = f.getDataRange().getValues();
+  var carte = carteColonnes_(v[0], SCHEMA.Adherents);
+  var n = 0, papier = 0;
+  if (carte.maillonMail >= 0 && carte.maillonRien >= 0 && v.length > 1) {
+    var sauvegarde = null;
+    if (adherentsReels_(ss, ctx)) { try { sauvegarde = effectuerSauvegarde_('Avant mise à jour lot 11'); } catch (e) { /* la mise à jour se fait quand même */ } }
+    var colM = f.getRange(2, carte.maillonMail + 1, v.length - 1, 1).getValues();
+    var colR = f.getRange(2, carte.maillonRien + 1, v.length - 1, 1).getValues();
+    for (var i = 1; i < v.length; i++) {
+      if (!String(v[i][carte.id] || '').trim()) continue;
+      colM[i - 1][0] = 'Oui'; colR[i - 1][0] = 'Non'; n++;
+      if (carte.recoitMaillon >= 0 && VRAIS_.indexOf(sansAccents_(v[i][carte.recoitMaillon]).toLowerCase()) >= 0) papier++;
+    }
+    f.getRange(2, carte.maillonMail + 1, v.length - 1, 1).setValues(colM);
+    f.getRange(2, carte.maillonRien + 1, v.length - 1, 1).setValues(colR);
+    if (n) {
+      journaliser_(ss, 'Mise à jour', 'Adherents', '', 'Maillon : « Par Mail » coché pour ' + n + ' fiche(s), « Par Papier » gardé pour ' + papier + ' (lot 11)' +
+        (sauvegarde ? ' — sauvegarde préalable « ' + sauvegarde.nom + ' »' : ''));
+      rapport.push('Adhérents : Maillon « Par Mail » coché pour ' + n + ' fiche(s) ; « Par Papier » gardé pour ' + papier + ' fiche(s)' + (sauvegarde ? ' (sauvegarde faite juste avant).' : '.'));
+    }
+  }
+  props.setProperty('LOT11_MIGRE', new Date().toISOString());
+}
+
+/**
  * Lot 10 (réunion du 09/12/2026) :
  *  - budgets existants : colonne « Dépenses ou recettes » remplie avec « Dépenses » (les recettes prévues sont nouvelles) ;
  *  - une seule fois : aides mobil-home recalculées avec la règle du CR (premières semaines payées, couple de titulaires).
@@ -864,4 +897,4 @@ function assurerPrestataireAutre_(ss, ctx, rapport) {
   }]);
   rapport.push('Prestataires : entrée permanente « Autre » (' + ID_PRESTATAIRE_AUTRE + ') ajoutée.');
 }
-var EMPREINTE_CODE_GS = 'e530cc39';   // Fin du fichier Code.gs : rien après cette ligne.
+var EMPREINTE_CODE_GS = 'fc7d4c22';   // Fin du fichier Code.gs : rien après cette ligne.

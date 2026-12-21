@@ -447,9 +447,20 @@
               <div class="cases-ligne">
                 <label class="case"><input type="checkbox" data-champ="abonneFacebook"> Abonné à Facebook</label>
                 <label class="case"><input type="checkbox" data-champ="toutParMail"> Recevoir toutes les communications par mail</label>
-                <label class="case"><input type="checkbox" data-champ="recoitMaillon"> Souhaite recevoir le Maillon papier</label>
                 <label class="case"><input type="checkbox" data-champ="neRienEnvoyer"> Ne plus rien envoyer</label>
               </div>
+            </div>
+
+            <!-- lot 11 : le Maillon (21/12/2026) -->
+            <div class="form-group" id="adh-groupe-maillon">
+              <label class="form-label">Maillon</label>
+              <div class="cases-ligne">
+                <span class="maillon-question">Comment souhaite recevoir le Maillon :</span>
+                <label class="case"><input type="checkbox" data-champ="maillonMail"> Par Mail</label>
+                <label class="case"><input type="checkbox" data-champ="recoitMaillon"> Par Papier</label>
+                <label class="case"><input type="checkbox" data-champ="maillonRien"> Rien envoyer</label>
+              </div>
+              <div class="form-hint" id="adh-maillon-aide"></div>
             </div>
 
             <div class="form-group">
@@ -567,6 +578,74 @@
               <tbody id="ren-tbody"></tbody>
             </table>
           </div>
+        </div>
+      </div>
+
+      <!-- lot 11 : le Maillon par mail -->
+      <div class="panel" id="panneau-maillon">
+        <div class="panel-header">
+          <div class="panel-title">&#128240; Envoyer le Maillon par mail</div>
+          <span class="badge badge-blue" id="mai-badge"></span>
+        </div>
+        <div class="panel-body">
+          <div class="help-text" id="mai-destinataires"></div>
+          <form id="form-maillon" autocomplete="off" onsubmit="return false">
+            <input type="hidden" data-champ="id">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Numéro / titre <span class="required">*</span></label>
+                <input class="form-input" type="text" data-champ="titre" placeholder="ex. Le Maillon n° 112 — janvier 2027"></div>
+              <div class="form-group"><label class="form-label">Objet du mail</label>
+                <input class="form-input" type="text" data-champ="objet" placeholder="Vide = le numéro / titre">
+                <div class="form-hint">Ce que les adhérents voient dans leur boîte de réception.</div></div>
+            </div>
+            <div class="form-group"><label class="form-label">Texte du mail <span class="required">*</span></label>
+              <textarea class="form-textarea" rows="7" data-champ="texte" placeholder="Bonjour à toutes et à tous,&#10;&#10;Voici le nouveau numéro du Maillon…&#10;&#10;Bonne lecture,&#10;Le bureau des Brunants"></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Image dans le corps du mail (JPG ou PNG)</label>
+                <div class="pj-ligne">
+                  <input class="form-input" type="text" data-champ="imageMail" placeholder="Lien Google Drive, ou bouton à droite">
+                  <button type="button" class="btn btn-secondary btn-sm" id="mai-img-choisir">&#128444;&#65039; Choisir sur le PC</button>
+                  <input type="file" id="mai-img-fichier" class="hidden" accept=".jpg,.jpeg,.png">
+                </div>
+                <div class="form-hint">Souvent la couverture du Maillon : elle s'affiche sous le texte, sans ouvrir de pièce jointe. 5 Mo au plus.</div></div>
+              <div class="form-group"><label class="form-label">Le Maillon en pièce jointe (PDF)</label>
+                <div class="pj-ligne">
+                  <input class="form-input" type="text" data-champ="pieceJointe" placeholder="Lien Google Drive, ou bouton à droite">
+                  <button type="button" class="btn btn-secondary btn-sm" id="mai-pj-choisir">&#128206; Choisir sur le PC</button>
+                  <input type="file" id="mai-pj-fichier" class="hidden" accept=".pdf">
+                </div>
+                <div class="form-hint">Rangé automatiquement dans le dossier <strong>Maillon</strong> du Drive (Outil_Brunants/Maillon), s'il n'y est pas déjà. 20 Mo au plus.</div></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Envoi programmé le (facultatif)</label>
+                <div class="pj-ligne"><input class="form-input" type="date" id="mai-date"><input class="form-input" type="time" id="mai-heure" value="09:00" style="max-width:120px"></div>
+                <div class="form-hint">Vide = envoi dès que vous cliquez sur « Envoyer aux adhérents ».</div></div>
+              <div class="form-group"><div class="help-text" id="mai-mode"></div></div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="mai-nouveau">Nouveau Maillon</button>
+              <button type="button" class="btn btn-secondary" id="mai-apercu">&#128065;&#65039; Aperçu</button>
+              <button type="button" class="btn btn-secondary" id="mai-test">&#9993;&#65039; M'envoyer un test</button>
+              <button type="button" class="btn btn-secondary" id="mai-brouillon">&#128190; Enregistrer le brouillon</button>
+              <button type="button" class="btn btn-primary" id="mai-envoyer">&#128228; Envoyer aux adhérents</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel-body no-padding">
+          <div class="liste-aide">Les Maillons envoyés ou en préparation. Sans liste de diffusion, l'envoi se fait par lots (≈ 90 adhérents par jour, limite de Gmail) et reprend tout seul jusqu'au dernier destinataire.</div>
+          <div id="liste-maillons"></div>
+        </div>
+      </div>
+
+      <!-- lot 11 : publipostage du Maillon papier -->
+      <div class="panel" id="panneau-publipostage">
+        <div class="panel-header">
+          <div class="panel-title">&#128238; Maillon papier — listing pour le publipostage</div>
+          <span class="badge badge-blue" id="pub-badge"></span>
+        </div>
+        <div class="panel-body no-padding">
+          <div class="liste-aide">Une ligne par foyer (un couple à la même adresse = une seule enveloppe), pour les adhérents actifs qui ont coché <strong>« Par Papier »</strong>. Exportez en <strong>Excel</strong> ou en <strong>CSV</strong>, puis faites le publipostage (enveloppes, étiquettes) dans Word : Publipostage → Sélection des destinataires → Utiliser une liste existante.</div>
+          <div id="liste-publipostage"></div>
         </div>
       </div>
 
@@ -2277,4 +2356,4 @@
 <?!= include('Js_Import'); ?>
 </body>
 </html>
-<!-- Fin du fichier Index.html · empreinte 5df40b2f -->
+<!-- Fin du fichier Index.html · empreinte 28ad03c9 -->

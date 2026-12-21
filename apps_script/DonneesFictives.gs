@@ -281,7 +281,8 @@ function adherentsFictifs_() {
       dateInscription: dateInscription,
       cotisation: h.oui(0.84) ? 15 : h.choix([20, 20, 25, 30, 50]),
       abonneFacebook: h.oui(0.3),
-      recoitMaillon: h.oui(0.87),
+      recoitMaillon: h.oui(0.2),   // lot 11 : « Par Papier » (≈ 1 sur 5), « Par Mail » pour tous
+      maillonMail: true, maillonRien: false,
       rattacheA: conjointDe ? conjointDe.id : '',
       neRienEnvoyer: h.oui(0.03),
       deces: false, dateDeces: '', desinscrit: false, dateFin: '', motifFin: '', commentaire: '',
@@ -723,4 +724,4 @@ function echeancesFictives_(adherents, activites, inscriptions, recettes, depens
   });
   return lignes;
 }
-var EMPREINTE_DONNEESFICTIVES_GS = 'd1793053';   // Fin du fichier DonneesFictives.gs : rien après cette ligne.
+var EMPREINTE_DONNEESFICTIVES_GS = '9169b3c6';   // Fin du fichier DonneesFictives.gs : rien après cette ligne.

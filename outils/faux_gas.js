@@ -142,7 +142,11 @@
   };
   Dossier.prototype.getFiles = function () { return iterateur(this.fichiers()); };
   Dossier.prototype.getFilesByName = function (n) { return iterateur(this.fichiers().filter(function (f) { return f.nom === n; })); };
-  Dossier.prototype.createFile = function (blob) { return new Fichier(blob.getName(), blob.mime || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', [this.id], null); };
+  Dossier.prototype.createFile = function (blob) {
+    var f = new Fichier(blob.getName(), blob.mime || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', [this.id], null);
+    f.taille = blob.octets ? blob.octets.length : 0;   // lot 11 : taille du fichier (doublons du dossier Maillon)
+    return f;
+  };
 
   function Fichier(nom, mime, parents, classeur) {
     this.id = classeur ? classeur.id : nouvelId('fichier');
@@ -168,6 +172,7 @@
   Fichier.prototype.getMimeType = function () { return this.mime; };
   Fichier.prototype.getDateCreated = function () { return new Date(this.cree.getTime()); };
   Fichier.prototype.isTrashed = function () { return this.corbeille; };
+  Fichier.prototype.getSize = function () { return this.taille || 0; };
   Fichier.prototype.setTrashed = function (b) {
     if (FauxGAS.refuserSuppression) throw new Error('Accès refusé (simulation : fichier appartenant à un autre compte)');
     this.corbeille = b; return this;
@@ -414,7 +419,8 @@
         return r;
       }
       g.Utilities.newBlob = function (octets, mime, nom) {
-        var b = { octets: octets, mime: mime, nom: nom, setName: function (n) { b.nom = n; return b; }, getName: function () { return b.nom; } };
+        var b = { octets: octets, mime: mime, nom: nom, setName: function (n) { b.nom = n; return b; }, getName: function () { return b.nom; },
+                  getBytes: function () { return b.octets || []; }, getContentType: function () { return b.mime; } };   // lot 11
         return b;
       };
       /* Google Docs simulé : on enregistre paragraphes, images et tableaux pour les vérifier */

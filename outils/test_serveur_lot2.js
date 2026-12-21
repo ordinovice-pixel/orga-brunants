@@ -46,7 +46,8 @@ let r = appel('enregistrer', 'Adherents', { civilite: 'Mme', sexe: 'F', nom: 'Te
 const idNouv = r.id;
 let n = adh(r.donnees, idNouv);
 verif(idNouv === 'ADH-0233' && /Adhérent ADH-0233 créé/.test(r.message), r.message);
-verif(n.nom === 'TESTEUR' && n.region === 'Île-de-France' && n.cotisation === 15 && n.recoitMaillon === true, 'nom en majuscules, région calculée, cotisation 15 € et Maillon par défaut');
+verif(n.nom === 'TESTEUR' && n.region === 'Île-de-France' && n.cotisation === 15 && n.maillonMail === true && n.recoitMaillon === false,   // lot 11 : Maillon « Par Mail » par défaut
+   'nom en majuscules, région calculée, cotisation 15 € et Maillon par défaut');
 erreur(() => appel('enregistrer', 'Adherents', { sexe: 'F', nom: 'testeur', prenom: 'lucie', dateNaissance: '1955-04-02', type: 'Titulaire', dateInscription: auj }),
   /Doublon/, 'doublon nom + prénom + date de naissance refusé');
 erreur(() => appel('enregistrer', 'Adherents', { nom: 'X', prenom: 'Y', type: 'Titulaire', dateInscription: auj }), /Sexe/, 'sexe obligatoire');

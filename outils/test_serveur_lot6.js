@@ -127,7 +127,7 @@ erreur(() => appel('restaurerSauvegarde', G('classeur_().getId()')), /introuvabl
 const idVieille = avant5.id;
 verif(appel('chargerTout').tables.Adherents.some(a => a.anneeEntreeJMB), '(jeu fictif restauré : « Année entrée JMB » renseignée pour certains)');
 G(`(function(){ var f = SpreadsheetApp.openById('${idVieille}').getSheetByName('Adherents'); var e = f.getRange(1, 1, 1, f.getLastColumn()).getValues()[0];
-  f.getRange(1, e.indexOf('Année entrée JMB') + 1).setValue('Colonne inconnue'); f.getRange(1, e.indexOf('Souhaite recevoir le Maillon papier') + 1).setValue('Souhaite recevoir le Maillon'); })()`);
+  f.getRange(1, e.indexOf('Année entrée JMB') + 1).setValue('Colonne inconnue'); f.getRange(1, e.indexOf('Maillon par papier') + 1).setValue('Souhaite recevoir le Maillon'); })()`);
 const contenu = appel('verifierSauvegarde', idVieille).tables.find(x => x.table === 'Adherents').sauvegarde;
 r = appel('restaurerSauvegarde', idVieille);
 t = r.donnees.tables;
@@ -152,7 +152,7 @@ console.log('\n8. Mise à jour d\'une installation du lot 5');
   charger(path.join(__dirname, '..', 'apps_script'));
   vm.runInContext('setup()', c5);
   const apres = JSON.parse(JSON.stringify(c5.chargerTout()));
-  verif(apres.avertissements.length === 0 && /Lot (6|8|9|10)/.test(apres.version) && ['Adherents', 'Recettes', 'Echeances'].every(t => apres.tables[t].length === avant.tables[t].length),
+  verif(apres.avertissements.length === 0 && /Lot (6|8|9|10|11)/.test(apres.version) && ['Adherents', 'Recettes', 'Echeances'].every(t => apres.tables[t].length === avant.tables[t].length),
     'setup du lot 6 sur un classeur du lot 5 : données conservées, aucun avertissement (' + apres.version + ')');
   const l = JSON.parse(JSON.stringify(c5.listerSauvegardes())).sauvegardes;
   verif(l.length >= 1 && l.every(s => JSON.parse(JSON.stringify(c5.verifierSauvegarde(s.id))).manquants.length === 0), 'la sauvegarde faite avec le lot 5 est listée et vérifiable (+ celle d\'avant la mise à jour du lot 9)');

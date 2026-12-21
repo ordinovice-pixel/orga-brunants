@@ -1,6 +1,6 @@
 # 07 — Questions ouvertes
 
-Mise à jour : 12/12/2026
+Mise à jour : 21/12/2026
 
 Quand une question est tranchée, elle devient une décision dans `03-decisions.md` et est retirée d'ici.
 
@@ -10,6 +10,7 @@ Quand une question est tranchée, elle devient une décision dans `03-decisions.
 - **Q-77** · **Point des paiements** : fréquence (10 jours avant, choisi par Claude, DEC-106 ; autres possibilités : chaque semaine + 10 jours avant, ou à la demande seulement). · Jeff
 - **Q-78** · **Cases d'échéance disparues après un report** (point 16 du 24/11) : non reproduit dans les tests ; à revérifier le 09/12 sur le cas réel. · Jeff
 - **Q-79** · Téléphone de LA POSTE dans le fichier des prestataires (« 8050224024 ») : numéro à corriger dans la fiche. · Jeff
+- **Q-82** · **Groupe Google des adhérents** (liste de diffusion) : à créer avant le passage au réel pour envoyer le Maillon (et les annonces) en un seul mail ; sinon envoi par lots sur ≈ 3 jours (DEC-119). · Bureau, Guy
 - **Q-80** · **Recettes prévues** : les montants d'exemple du jeu d'entraînement (2026) sont inventés ; saisir les vrais avec Maryse (Budgets prévisionnels → « Recettes prévues »). · Jeff, Maryse
 - **Q-81** · **Passage en mode réel** et nettoyage de la base (CR du 09/12) : sur le feu vert du bureau ; ateliers, remboursements et états à imprimer restent à préciser. · Bureau
 - **Q-75** · Relire les descriptifs « Ce qu'elle recouvre » de **7.5 Intendance** et **7.8 Équipement du club** (rédigés par Claude, lot 8). · Jeff
@@ -36,7 +37,7 @@ Tranchés : Lot 9 → DEC-101 à DEC-108 (03/12 : « tout par mail » coché sur
 | N° | Sujet |
 |---|---|
 | Q-20 | Équipements et investissements (~20 000 € depuis 2020) : cumul, listing avec factures, ou rien |
-| Q-21 | **Règles du Maillon** : un seul envoi par foyer ; si les deux conjoints sont titulaires, prendre le prénom de madame ; si titulaire + sympathisant, prendre le titulaire (règles « à peaufiner », Gérard et Guy) |
+| Q-21 | **Règles du Maillon** (lot 11 : publipostage par foyer « M. et Mme NOM », DEC-120 ; reste à affiner si besoin) : un seul envoi par foyer ; si les deux conjoints sont titulaires, prendre le prénom de madame ; si titulaire + sympathisant, prendre le titulaire (règles « à peaufiner », Gérard et Guy) |
 | Q-22 | Plafond de 600 € de participation par personne : contrôle automatique dans la fiche activité ou simple mention ? |
 | Q-23 | Format de la formation du CA |
 | Q-24 | Volet RGPD : responsable du fichier, politique de conformité, durée de conservation des archives (plus pressant maintenant que les vrais adhérents sont dans l'outil) |

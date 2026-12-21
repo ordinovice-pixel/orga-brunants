@@ -211,7 +211,7 @@ with sync_playwright() as p:
 
     print('\n7 bis. Modèle Modele_import_adherents.xlsx')
     modele = (RACINE / 'Modele_import_adherents.xlsx').read_bytes()
-    for table, onglet, nb in (('Adherents', 'Adhérents', 30), ('Activites', 'Activités', 27)):   # lot 10 : + réponse souhaitée, image du mail ; lot 8 : + envoi, heure, relance, pièce jointe ; lot 9 : + notes internes, envoi à l'organisateur
+    for table, onglet, nb in (('Adherents', 'Adhérents', 32), ('Activites', 'Activités', 27)):   # lot 11 : + Maillon par mail, rien envoyer ; lot 10 : + réponse souhaitée, image du mail ; lot 8 : + envoi, heure, relance, pièce jointe ; lot 9 : + notes internes, envoi à l'organisateur
         page.select_option('#imp-table', table)
         page.set_input_files('#imp-fichier', files=[{'name': 'Modele_import_adherents.xlsx', 'mimeType': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'buffer': modele}])
         page.wait_for_function("document.getElementById('imp-onglet').options.length === 5")
@@ -230,7 +230,7 @@ with sync_playwright() as p:
     page.click('#sav-liste [data-sav="verifier"][data-i="0"]'); fin()
     ver = page.eval_on_selector_all('#sav-verification tbody tr', 'e => e.map(r => Array.from(r.cells).map(c => c.textContent))')
     pres = next(r for r in ver if r[0] == 'Prestataires')
-    verif(len(ver) == 10 and pres[1] == str(len(initial['Prestataires'])) and pres[2] == '3' and 'lisible' in txt('#sav-verification'), 'vérifier : 10 tables comparées (Prestataires ' + pres[1] + ' → ' + pres[2] + ')')
+    verif(len(ver) == 11 and pres[1] == str(len(initial['Prestataires'])) and pres[2] == '3' and 'lisible' in txt('#sav-verification'), 'vérifier : 11 tables comparées (Maillons : lot 11) (Prestataires ' + pres[1] + ' → ' + pres[2] + ')')
     page.screenshot(path=str(CAPTURES / 'l6_03_sauvegardes.png'), full_page=False)
     page.click('#sav-liste [data-sav="restaurer"][data-i="0"]')
     verif('remplacées par celles de la sauvegarde' in page.inner_text('.modale-texte'), 'confirmation de restauration explicite')

@@ -26,6 +26,7 @@ Le plus sûr est de tout saisir dans l'outil : il contrôle chaque valeur et met
 | Budgets | Le budget prévisionnel de dépenses : une ligne par année et par catégorie. | BUD-2026-01 | Budget & Compta |
 | Prestataires | Les entreprises avec lesquelles l'association travaille. « Autre » (PRE-000) est permanent. | PRE-001 | Rubrique Prestataires |
 | MobilHome | Une ligne par location de mobil-home (une semaine). | MH-0001 | Rubrique Activités (automatique) |
+| Maillons | Une ligne par numéro du Maillon envoyé par mail (ou en préparation), avec le suivi de l'envoi par lots (lot 11). | MAI-2026-001 | Rubrique Adhérents → Envoyer le Maillon par mail |
 | Parametres | Les réglages de l'outil | — | Administration → Paramètres |
 | Journal | La trace de toutes les opérations | — | Automatique |
 
@@ -57,7 +58,7 @@ Une ligne par adhérent, actif ou en archives (désinscrit ou décédé). Saisie
 | Cotisation (€) | Montant en € | Non (vide = paramètre COTISATION_DEFAUT) | Oui |
 | Abonné Facebook | Oui / Non | Non (vide = Non) | Oui |
 | Recevoir toutes les communications par mail | Oui / Non | Non (vide = Non) | Oui |
-| Souhaite recevoir le Maillon papier | Oui / Non | Non (vide = Oui) | Oui |
+| Maillon par papier (ancien titre : « Souhaite recevoir le Maillon papier ») | Oui / Non | Non (vide = Non) | Oui |
 | Rattaché à (ID conjoint) | ID d'un adhérent (ADH-…) | Non | Oui, avec un ID existant |
 | Ne plus rien envoyer | Oui / Non | Non (vide = Non) | Oui |
 | Décès | Oui / Non | Non (vide = Non) | Oui |
@@ -66,6 +67,9 @@ Une ligne par adhérent, actif ou en archives (désinscrit ou décédé). Saisie
 | Date de fin | Date JJ/MM/AAAA | Non | Oui |
 | Motif de fin | Liste : Déménagement, Non renouvellement, Décès, Santé, Autre | Non | Oui |
 | Commentaire | Texte | Non | Oui |
+| Cotisation offerte pour l'année (inscription en fin d'année) | Année (lot 10) | Non | Non : par l'outil |
+| Maillon par mail | Oui / Non (lot 11) | Non (vide = Oui) | Oui |
+| Maillon : rien envoyer | Oui / Non (lot 11) ; « Oui » décoche Mail et Papier | Non (vide = Non) | Oui |
 
 ## Activites
 
@@ -191,7 +195,7 @@ Les catégories et sous-catégories du bureau, avec « Ce qu'elle recouvre ». S
 
 ## Budgets
 
-Le budget prévisionnel de dépenses : une ligne par année et par catégorie. Saisie : Budget & Compta.
+Le budget prévisionnel : une ligne par année, par catégorie et par sens (dépenses ou, depuis le lot 10, recettes prévues). Saisie : Budget & Compta.
 
 | Colonne | Contenu | Obligatoire | À la main |
 | --- | --- | --- | --- |
@@ -199,6 +203,7 @@ Le budget prévisionnel de dépenses : une ligne par année et par catégorie. S
 | Année | Nombre de 2000 à 2100 | Oui | Oui |
 | Catégorie | Une catégorie existante | Oui | Oui |
 | Budget prévisionnel (€) | Montant en € | Oui | Oui |
+| Dépenses ou recettes | Liste : Dépenses, Recettes (lot 10) | Non (vide = Dépenses) | Oui |
 
 ## Prestataires
 
@@ -238,6 +243,23 @@ Une ligne par location de mobil-home (une semaine). Saisie : Rubrique Activités
 | ID camping (prestataire) | ID d'un prestataire (PRE-…) | Non | Non : par l'outil |
 | ID dépense générée | Texte | Non | Non : par l'outil |
 | ID recette générée | Texte | Non | Non : par l'outil |
+
+## Maillons
+
+Une ligne par numéro du Maillon envoyé par mail (lot 11). Saisie : rubrique Adhérents → « Envoyer le Maillon par mail ». **Ne pas modifier à la main** : les colonnes de suivi pilotent l'envoi par lots (≈ 90 adresses par jour, reprise automatique tous les quarts d'heure). Onglet facultatif dans les sauvegardes d'avant le lot 11.
+
+| Colonne | Contenu | Obligatoire | À la main |
+| --- | --- | --- | --- |
+| ID | Identifiant, ex. MAI-2026-001 | Oui | Jamais le modifier |
+| Numéro / titre | Texte, ex. « Le Maillon n° 112 — janvier 2027 » | Oui | Non : par l'outil |
+| Créé le | Date JJ/MM/AAAA | Oui | Non : par l'outil |
+| Objet du mail | Texte (vide = le titre) | Non | Non : par l'outil |
+| Texte du mail | Texte | Non | Non : par l'outil |
+| Image dans le corps du mail (lien Drive) | Lien vers une image JPG ou PNG du dossier Maillon | Non | Non : par l'outil |
+| Maillon en pièce jointe (lien Drive) | Lien vers le PDF du dossier Maillon | Non | Non : par l'outil |
+| Envoi programmé le / Heure d'envoi | Date et heure HH:MM | Non | Non : par l'outil |
+| Statut | Brouillon, Programmé, En cours, Terminé, Arrêté | Non | Non : par l'outil |
+| Mode d'envoi, Destinataires prévus, Déjà envoyés, Lots envoyés, Reste à envoyer, Déjà envoyés (ID), Suivi de l'envoi | Suivi tenu par l'outil | Non | Jamais |
 
 ## Parametres
 

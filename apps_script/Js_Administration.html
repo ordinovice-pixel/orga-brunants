@@ -49,8 +49,8 @@ enregistrerRubrique('administration', {
     document.getElementById('adm-reinitialiser').onclick = function () {
       var reels = APP.d.adherentsReels, presR = APP.d.prestatairesReels;
       confirmer((presR ? 'Vos ' + presR.nb + ' prestataires RÉELS sont conservés tels quels (les dépenses d\'entraînement leur sont rattachées).\n' : '') + (reels
-        ? 'Vos ' + reels.nb + ' adhérents RÉELS sont conservés tels quels, avec tout ce que vous avez complété dans leurs fiches.\nLes autres tables (activités, inscriptions, échéances, recettes, dépenses, budgets, prestataires, mobil-home, catégories) sont vidées puis rechargées avec le jeu d\'entraînement, sans inscriptions ni locations fictives.\nUne sauvegarde complète est faite juste avant. Les paramètres et le journal sont conservés.'
-        : 'Toutes les tables (adhérents, activités, inscriptions, échéances, recettes, dépenses, budgets, prestataires, mobil-home, catégories) vont être vidées puis rechargées avec le jeu d\'entraînement.\nUne sauvegarde complète est faite juste avant. Les paramètres et le journal sont conservés.'),
+        ? 'Vos ' + reels.nb + ' adhérents RÉELS sont conservés tels quels, avec tout ce que vous avez complété dans leurs fiches.\nLes autres tables (activités, inscriptions, échéances, recettes, dépenses, budgets, prestataires, mobil-home, envois du Maillon, catégories) sont vidées puis rechargées avec le jeu d\'entraînement, sans inscriptions ni locations fictives.\nUne sauvegarde complète est faite juste avant. Les paramètres et le journal sont conservés.'
+        : 'Toutes les tables (adhérents, activités, inscriptions, échéances, recettes, dépenses, budgets, prestataires, mobil-home, envois du Maillon, catégories) vont être vidées puis rechargées avec le jeu d\'entraînement.\nUne sauvegarde complète est faite juste avant. Les paramètres et le journal sont conservés.'),
         { titre: 'Réinitialiser les données d\'entraînement', bouton: 'Réinitialiser', danger: true, double: true })
         .then(function (ok) {
           if (ok) appelServeur('reinitialiserDonnees', [], { attente: 'Sauvegarde puis réinitialisation (environ une minute)…' }).catch(function () {});
@@ -285,4 +285,4 @@ function admSupprimerCategorie(c) {
     });
 }
 </script>
-<!-- Fin du fichier Js_Administration.html · empreinte ef485173 -->
+<!-- Fin du fichier Js_Administration.html · empreinte bc583ea9 -->

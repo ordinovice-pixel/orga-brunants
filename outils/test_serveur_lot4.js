@@ -211,7 +211,8 @@ console.log('\n11. Mise à jour d\'une installation du lot 3 (setup puis réinit
         t4.Prestataires.length === d.tables.Prestataires.length && r4.donnees.avertissements.length === 0,
     'après « Réinitialiser » : même jeu qu\'une installation neuve (' + t4.Echeances.length + ' échéances, ' + t4.MobilHome.length + ' locations avec camping), aucun avertissement');
   const colsA = vm.runInContext("classeur_().getSheetByName('Adherents').getRange(1, 1, 1, classeur_().getSheetByName('Adherents').getLastColumn()).getValues()[0]", c3);
-  verif(colsA.indexOf('Souhaite recevoir le Maillon papier') >= 0 && colsA.indexOf('Souhaite recevoir le Maillon') < 0 &&
+  verif(colsA.indexOf('Maillon par papier') >= 0 && colsA.indexOf('Souhaite recevoir le Maillon') < 0 &&   // lot 11 : « Maillon par papier »
+       
         ['Année entrée JMB', 'Date sortie JMB', 'Recevoir toutes les communications par mail'].every(x => colsA.indexOf(x) >= 0),
     'onglet Adherents : colonne Maillon renommée « … papier », colonnes JMB et « tout par mail » ajoutées');
   verif(a4.tables.Adherents.filter(a => a.recoitMaillon).length === a3.tables.Adherents.filter(a => a.recoitMaillon).length && t4.Adherents.some(a => a.anneeEntreeJMB) && t4.Adherents.some(a => a.toutParMail),

@@ -113,7 +113,9 @@
               <figure class="capture moyenne"><img src="captures/adh-offerte.webp" alt="Bloc règlement avec la case Cotisation offerte cette année cochée"></figure></li>
             <li><strong>Rattachement conjoint(e)</strong> : tapez le nom du conjoint et choisissez-le. Le lien « + conjoint : … » s'affiche ensuite sous le nom, dans les deux fiches.</li>
             <li><strong>Année entrée JMB, date sortie JMB.</strong></li>
-            <li><strong>Communications</strong> : Abonné à Facebook · <strong>Recevoir toutes les communications par mail</strong> (cochée par défaut ; elle se coche aussi toute seule quand on ajoute une adresse e-mail à une fiche qui n'en avait pas — on peut la décocher) · Souhaite recevoir le Maillon papier (coché par défaut) · Ne plus rien envoyer (la personne ne reçoit plus aucune notification).</li>
+            <li><strong>Communications</strong> : Abonné à Facebook · <strong>Recevoir toutes les communications par mail</strong> (cochée par défaut ; elle se coche aussi toute seule quand on ajoute une adresse e-mail à une fiche qui n'en avait pas — on peut la décocher) · Ne plus rien envoyer (la personne ne reçoit plus aucune notification, ni le Maillon).</li>
+            <li><strong>Maillon</strong> (lot 11) : « Comment souhaite recevoir le Maillon : » <strong>Par Mail</strong> (cochée par défaut) · <strong>Par Papier</strong> · <strong>Rien envoyer</strong>. Mail et Papier peuvent être cochés ensemble ; « Rien envoyer » décoche les deux autres. Une aide prévient si « Par Mail » est coché sans adresse e-mail, ou « Par Papier » sans adresse postale complète. Guy ajuste ces cases selon les demandes réelles.
+              <figure class="capture moyenne"><img src="captures/adh-maillon-fiche.webp" alt="Bloc Maillon de la fiche adhérent : Par Mail, Par Papier, Rien envoyer"></figure></li>
             <li><strong>Fin d'adhésion</strong> : cases Désinscrit / Décès (voir ci-dessous). <strong>Commentaire</strong> libre.</li>
           </ul></dd>
         <dt>Champs vides</dt><dd>Les cases vides montrent des croix (<span class="exemple">xxxxxx</span>) à la place d'exemples de noms ou d'adresses : rien n'est pré-rempli, il n'y a pas d'exemple à effacer par erreur.</dd>
@@ -148,7 +150,7 @@
       <dl class="grille">
         <dt>Ce qu'elle affiche</dt><dd>Une ligne par adhérent : N°, Nom (et conjoint), Prénom, Type, Adresse postale, Âge, Téléphone · E-mail (numéros écrits par paires : <strong>06 32 45 54 89</strong>), Cotisation, Participation Association (€), Désinscrit.</dd>
         <dt>Critères</dt><dd>Les mêmes personnes que l'<a href="#adh-effectif">effectif</a> : les adhérents d'aujourd'hui pour l'année en cours, ceux du 31 décembre pour une année passée. Les personnes parties ou décédées sont dans les <a href="#adh-archives">archives</a>. Triée par nom.</dd>
-        <dt>Filtres</dt><dd>Type · Région · Sexe · Maillon (papier ou non) · Communications par mail · Participation (participant ou non) · <a href="#adh-acompleter">À compléter</a>.</dd>
+        <dt>Filtres</dt><dd>Type · Région · Sexe · Maillon (Mail, Papier, Mail + Papier, Rien envoyer, et « Mail — sans e-mail » pour repérer ceux qui ne le recevront pas) · Communications par mail · Participation (participant ou non) · <a href="#adh-acompleter">À compléter</a>.</dd>
         <dt>Boutons</dt><dd><span class="bouton plein">+ Nouvel adhérent</span> · case <strong>Désinscrit</strong> · clic sur le <strong>montant de Participation</strong> → <a href="#adh-historique">historique</a> · ✎ · 🗑 · exports <strong>CSV, Excel, PDF</strong> : <strong>adresse, complément, code postal et ville</strong> dans des colonnes séparées, ainsi que téléphone, fixe et e-mail (pratique pour les étiquettes et le publipostage).</dd>
         <dt>À quoi elle sert</dt><dd>Retrouver un adhérent, préparer un envoi, sortir une liste pour un organisateur.</dd>
       </dl>
@@ -199,6 +201,40 @@
       <div class="encadre auto"><strong>Ce que l'outil fait tout seul</strong>Une recette <strong>8.2 Adhésion</strong> par personne, du montant de la cotisation de sa fiche, rattachée à l'adhérent, en une seule écriture. Une personne déjà à jour, aux archives, à 0 € ou dont la cotisation est offerte cette année est signalée et ignorée : pas de double saisie.</div>
       <div class="encadre info"><strong>Cotisation de l'année suivante payée en décembre</strong>(CR du 09/12/2026) Notez le paiement dans le commentaire de la fiche en décembre, puis cochez la personne dans le renouvellement de la nouvelle année en janvier.</div>
       <div class="encadre info">La recette est datée du jour du paiement : une cotisation 2027 payée en décembre 2026 compte dans le budget 2026. Un paramètre permet de la dater du 1er janvier de l'année cotisée (choix à faire avec la trésorière).</div>
+    </article>
+
+    <article class="fiche" id="adh-maillon-envoi" data-mots="maillon envoyer mail journal patrice pdf piece jointe image couverture dossier drive lots quota programmer brouillon test">
+      <h4>Envoyer le Maillon par mail <span class="ou">Patrice</span></h4>
+      <figure class="capture"><img src="captures/adh-maillon-envoi.webp" alt="Formulaire d'envoi du Maillon : titre, texte, image, PDF, programmation, boutons"></figure>
+      <dl class="grille">
+        <dt>À qui</dt><dd>Aux adhérents actifs qui ont coché <strong>« Par Mail »</strong> et ont une adresse e-mail (ni « Rien envoyer », ni « Ne plus rien envoyer »). Le nombre s'affiche en haut du panneau ; un couple qui partage la même adresse ne reçoit qu'un mail.</dd>
+        <dt>Ce qu'on remplit</dt><dd>
+          <ul class="serre">
+            <li><strong>Numéro / titre</strong> (ex. « Le Maillon n° 112 — janvier 2027 ») et <strong>Objet du mail</strong> (vide = le titre) ;</li>
+            <li><strong>Texte du mail</strong>, rédigé librement ;</li>
+            <li><strong>Image dans le corps du mail</strong> (souvent la couverture, JPG ou PNG) : elle s'affiche sous le texte ;</li>
+            <li><strong>Le Maillon en pièce jointe</strong> (PDF) : <span class="bouton">📎 Choisir sur le PC</span> le range dans le dossier <strong>Maillon</strong> du Drive (<em>Outil_Brunants/Maillon</em>) <strong>s'il n'y est pas déjà</strong> ; le même fichier choisi deux fois n'est pas copié deux fois ;</li>
+            <li><strong>Envoi programmé le</strong> (facultatif) : date et heure ; vide = envoi immédiat.</li>
+          </ul></dd>
+        <dt>Boutons</dt><dd><span class="bouton">👁️ Aperçu</span> · <span class="bouton">✉️ M'envoyer un test</span> (à votre adresse seulement) · <span class="bouton">💾 Enregistrer le brouillon</span> · <span class="bouton plein">📤 Envoyer aux adhérents</span> (confirmation avec le nombre de destinataires).</dd>
+        <dt>Comment il part</dt><dd>Le compte Gmail gratuit n'envoie qu'à <strong>environ 100 destinataires par jour</strong>. Deux cas :
+          <ul class="serre">
+            <li><strong>Liste de diffusion</strong> renseignée dans Administration → Paramètres : un seul mail, vers ce groupe Google ;</li>
+            <li>sinon, <strong>par lots</strong> : environ 90 adresses tout de suite, puis l'outil reprend tout seul (tous les quarts d'heure, dès que le quota le permet) jusqu'au dernier destinataire, en gardant quelques envois pour les annonces d'activités (paramètre « Maillon : envois gardés… », 10 par défaut). Pour 230 adresses, comptez 3 jours.</li>
+          </ul>
+          Adhérents en <strong>copie cachée</strong> ; « À » = le compte de l'association (copie dans « Messages envoyés »). En mode entraînement, seule l'adresse de test reçoit les mails.</dd>
+        <dt>Le suivi</dt><dd>La liste sous le formulaire garde chaque numéro : statut (Brouillon, Programmé, En cours, Terminé, Arrêté), envoyés / prévus, lien du PDF, suivi du dernier lot. Actions : <span class="bouton">⏸️</span> arrêter l'envoi (ou annuler la programmation) · <span class="bouton">▶️</span> reprendre · <span class="bouton">📋</span> reprendre le texte pour le numéro suivant · ✎ (brouillon seulement) · 🗑 (seulement s'il n'est parti chez personne). Une personne qui décoche « Par Mail » pendant l'envoi n'est plus servie.</dd>
+      </dl>
+    </article>
+
+    <article class="fiche" id="adh-publipostage" data-mots="maillon papier publipostage courrier enveloppes etiquettes foyer couple export excel csv word">
+      <h4>Maillon papier — listing pour le publipostage</h4>
+      <figure class="capture"><img src="captures/adh-publipostage.webp" alt="Listing de publipostage du Maillon papier, une ligne par foyer"></figure>
+      <dl class="grille">
+        <dt>Ce qu'il affiche</dt><dd>Les adhérents actifs qui ont coché <strong>« Par Papier »</strong>, <strong>une ligne par foyer</strong> : un couple à la même adresse = une seule enveloppe (« M. et Mme DUPONT »). Colonnes : Destinataire, Adresse, Code postal, Ville, Personnes, N° adhérent(s). Une adresse incomplète est signalée ⚠️ (filtre « Adresse »).</dd>
+        <dt>Exports</dt><dd><span class="bouton">📊 Excel</span> ou <span class="bouton">📥 CSV</span> : Destinataire, Civilité, Nom, Prénom(s), Adresse, Complément d'adresse, Code postal, Ville, Personnes, N° adhérent(s) — prêts pour le publipostage de Word (enveloppes, étiquettes).</dd>
+        <dt>Bon à savoir</dt><dd>✎ sur une ligne ouvre la fiche de l'adhérent. Les archives (décès, désinscriptions) et « Ne plus rien envoyer » n'y figurent jamais.</dd>
+      </dl>
     </article>
 
     <article class="fiche" id="adh-historique" data-mots="historique adherent activites suivies participation association cumul toutes les annees">
@@ -290,15 +326,29 @@
       <div class="encadre astuce">Tous les sympathisants ont payé ? Filtre « Sympathisants », puis <span class="bouton">☑ Cocher les personnes affichées</span> : un seul clic pour toute la liste.</div>
     </div>
 
-    <div class="tuto" id="tuto-maillon" data-mots="maillon papier envoi etiquettes courrier liste export excel publipostage">
-      <h4>Sortir la liste des envois du Maillon papier <span class="duree">1 min</span></h4>
+    <div class="tuto" id="tuto-maillon" data-mots="maillon papier envoi etiquettes courrier liste export excel csv publipostage word enveloppes">
+      <h4>Sortir la liste du Maillon papier pour le publipostage <span class="duree">2 min</span></h4>
       <ol class="etapes">
-        <li>Choisissez l'année en cours en haut de page.</li>
-        <li>Dans la liste des adhérents, filtre <strong>Maillon → Maillon papier</strong>.</li>
-        <li>Cliquez sur <span class="bouton">📊 Excel</span> (ou <span class="bouton">📥 CSV</span>) et ouvrez le fichier dans Excel : adresse, code postal et ville sont dans des colonnes séparées (étiquettes, publipostage…). Les personnes parties n'y sont pas.</li>
+        <li>Rubrique Adhérents, partie Listes : panneau <strong>« Maillon papier — listing pour le publipostage »</strong>.</li>
+        <li>Vérifiez les ⚠️ « adresse incomplète » (✎ ouvre la fiche pour compléter).</li>
+        <li>Cliquez sur <span class="bouton">📊 Excel</span> (ou <span class="bouton">📥 CSV</span>).</li>
+        <li>Dans Word : Publipostage → Démarrer → Enveloppes ou Étiquettes → Sélection des destinataires → Utiliser une liste existante → le fichier. Insérez les champs Destinataire, Adresse, Complément d'adresse, Code postal, Ville.</li>
       </ol>
-      <div class="encadre astuce">Même principe pour une liste d'e-mails : filtre <em>Communications par mail → Tout par mail</em>, puis export.</div>
+      <div class="resultat"><strong>Résultat :</strong> une enveloppe par foyer, pour les seuls adhérents « Par Papier ».</div>
     </div>
+
+    <div class="tuto" id="tuto-maillon-mail" data-mots="envoyer le maillon par mail patrice pdf couverture lots programmer test">
+      <h4>Envoyer le Maillon par mail <span class="duree">5 min</span></h4>
+      <ol class="etapes">
+        <li>Rubrique Adhérents, partie Listes : panneau <strong>« Envoyer le Maillon par mail »</strong>.</li>
+        <li>Numéro / titre, puis le texte du mail.</li>
+        <li><span class="bouton">🖼️ Choisir sur le PC</span> la couverture (image), <span class="bouton">📎 Choisir sur le PC</span> le Maillon en PDF : ils sont rangés dans le dossier Maillon du Drive.</li>
+        <li><span class="bouton">👁️ Aperçu</span>, puis <span class="bouton">✉️ M'envoyer un test</span> et regardez le mail reçu.</li>
+        <li><span class="bouton plein">📤 Envoyer aux adhérents</span> (ou choisissez d'abord une date et une heure pour le programmer), puis confirmez.</li>
+      </ol>
+      <div class="resultat"><strong>Résultat :</strong> le premier lot part aussitôt ; la liste des envois montre « En cours » et le nombre d'envoyés. L'outil termine tout seul les jours suivants.</div>
+    </div>
+  </div>
   </div>
   <p class="haut"><a href="#accueil">↑ Retour à l'accueil</a></p>
 </section>

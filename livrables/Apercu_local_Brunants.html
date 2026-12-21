@@ -322,6 +322,10 @@ body {
 #liste-diffusion thead th { white-space: normal; vertical-align: bottom; }
 .diff-bloc { border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px 0; margin: 0 0 10px; }
 .diff-bloc legend { font-weight: 600; padding: 0 6px; color: var(--primary); }
+/* lot 11 : le Maillon */
+.maillon-question { font-weight: 600; color: var(--primary); margin-right: 4px; }
+#adh-maillon-aide.alerte { color: #9A6B00; }
+#mai-destinataires, #mai-mode { margin-bottom: 12px; }
 .sous-titre-form { margin: 18px 0 8px; color: var(--primary); font-size: 16px; }
 .data-table th.triable { cursor: pointer; user-select: none; }
 .data-table th.triable:hover { background: #144766; }
@@ -856,7 +860,11 @@ tr.ligne-manquante td { background: #FDEDEC; }
   };
   Dossier.prototype.getFiles = function () { return iterateur(this.fichiers()); };
   Dossier.prototype.getFilesByName = function (n) { return iterateur(this.fichiers().filter(function (f) { return f.nom === n; })); };
-  Dossier.prototype.createFile = function (blob) { return new Fichier(blob.getName(), blob.mime || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', [this.id], null); };
+  Dossier.prototype.createFile = function (blob) {
+    var f = new Fichier(blob.getName(), blob.mime || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', [this.id], null);
+    f.taille = blob.octets ? blob.octets.length : 0;   // lot 11 : taille du fichier (doublons du dossier Maillon)
+    return f;
+  };
 
   function Fichier(nom, mime, parents, classeur) {
     this.id = classeur ? classeur.id : nouvelId('fichier');
@@ -882,6 +890,7 @@ tr.ligne-manquante td { background: #FDEDEC; }
   Fichier.prototype.getMimeType = function () { return this.mime; };
   Fichier.prototype.getDateCreated = function () { return new Date(this.cree.getTime()); };
   Fichier.prototype.isTrashed = function () { return this.corbeille; };
+  Fichier.prototype.getSize = function () { return this.taille || 0; };
   Fichier.prototype.setTrashed = function (b) {
     if (FauxGAS.refuserSuppression) throw new Error('Accès refusé (simulation : fichier appartenant à un autre compte)');
     this.corbeille = b; return this;
@@ -1128,7 +1137,8 @@ tr.ligne-manquante td { background: #FDEDEC; }
         return r;
       }
       g.Utilities.newBlob = function (octets, mime, nom) {
-        var b = { octets: octets, mime: mime, nom: nom, setName: function (n) { b.nom = n; return b; }, getName: function () { return b.nom; } };
+        var b = { octets: octets, mime: mime, nom: nom, setName: function (n) { b.nom = n; return b; }, getName: function () { return b.nom; },
+                  getBytes: function () { return b.octets || []; }, getContentType: function () { return b.mime; } };   // lot 11
         return b;
       };
       /* Google Docs simulé : on enregistre paragraphes, images et tableaux pour les vérifier */
@@ -1199,7 +1209,7 @@ var SERVEUR = (function () {
  * =====================================================================
  */
 
-var VERSION_OUTIL = 'Lot 10 — réunion du 09/12 : diffusion des plaquettes, recettes prévues, exports, mobil-home (décembre 2026)';
+var VERSION_OUTIL = 'Lot 11 — le Maillon : par mail, par papier, envoi et publipostage (décembre 2026)';
 
 /* ---------------------------------------------------------------------
  * Listes de valeurs autorisées (listes déroulantes)
@@ -1212,6 +1222,7 @@ var LISTES = {
   MOTIF_FIN: ['Déménagement', 'Non renouvellement', 'Décès', 'Santé', 'Autre'],
   STATUT_ACT: ['En préparation', 'Ouvert aux inscriptions', 'Complet', 'Terminé', 'Annulé'],
   STATUT_INS: ['Inscrit', 'Désinscrit'],
+  STATUT_MAILLON: ['Brouillon', 'Programmé', 'En cours', 'Terminé', 'Arrêté'],   // lot 11
   BUDGETE: ['Budgété', 'Hors budget'],
   ORIGINE_REC: ['Saisie manuelle', 'Automatique', 'Remboursement'],
   ORIGINE_DEP: ['Saisie manuelle', 'Automatique', 'Remboursement'],
@@ -1279,7 +1290,7 @@ var SCHEMA = {
       c_('cotisation', 'Cotisation (€)', 'montant', { defautParam: 'COTISATION_DEFAUT' }),
       c_('abonneFacebook', 'Abonné Facebook', 'oui_non', { defaut: false }),
       c_('toutParMail', 'Recevoir toutes les communications par mail', 'oui_non', { defaut: false }),
-      c_('recoitMaillon', 'Souhaite recevoir le Maillon papier', 'oui_non', { defaut: true, anciensTitres: ['Souhaite recevoir le Maillon'] }),
+      c_('recoitMaillon', 'Maillon par papier', 'oui_non', { defaut: false, anciensTitres: ['Souhaite recevoir le Maillon papier', 'Souhaite recevoir le Maillon'] }),   // lot 11 : « Par Papier »
       c_('rattacheA', 'Rattaché à (ID conjoint)', 'ref', { table: 'Adherents' }),
       c_('neRienEnvoyer', 'Ne plus rien envoyer', 'oui_non', { defaut: false }),
       c_('deces', 'Décès', 'oui_non', { defaut: false }),
@@ -1288,7 +1299,10 @@ var SCHEMA = {
       c_('dateFin', 'Date de fin', 'date'),
       c_('motifFin', 'Motif de fin', 'liste', { valeurs: LISTES.MOTIF_FIN }),
       c_('commentaire', 'Commentaire', 'texte'),
-      c_('cotisationOfferte', 'Cotisation offerte pour l\'année (inscription en fin d\'année)', 'nombre', { min: 2000, max: 2100, entier: true, serveur: true })   // lot 10
+      c_('cotisationOfferte', 'Cotisation offerte pour l\'année (inscription en fin d\'année)', 'nombre', { min: 2000, max: 2100, entier: true, serveur: true }),   // lot 10
+      // lot 11 : comment l'adhérent souhaite recevoir le Maillon (Par Mail / Par Papier / Rien envoyer)
+      c_('maillonMail', 'Maillon par mail', 'oui_non', { defaut: true }),
+      c_('maillonRien', 'Maillon : rien envoyer', 'oui_non', { defaut: false })
     ]
   },
 
@@ -1484,6 +1498,31 @@ var SCHEMA = {
       c_('conjointId', 'Conjoint qui part aussi (ID adhérent)', 'ref', { table: 'Adherents' }),
       c_('aideConjoint', 'Dont aide pour le conjoint (€)', 'montant')
     ]
+  },
+
+  // lot 11 : chaque numéro du Maillon envoyé par mail (texte, image, PDF, suivi de l'envoi par lots)
+  Maillons: {
+    libelle: 'Maillon', feminin: false, facultatif: true,   // facultatif : absent des sauvegardes d'avant le lot 11
+    id: { prefixe: 'MAI', champAnnee: 'dateCreation', chiffres: 3 },
+    champs: [
+      c_('id', 'ID', 'id'),
+      c_('titre', 'Numéro / titre', 'texte', { requis: true, lecture: true }),
+      c_('dateCreation', 'Créé le', 'date', { requis: true, lecture: true }),
+      c_('objet', 'Objet du mail', 'texte'),
+      c_('texte', 'Texte du mail', 'texte'),
+      c_('imageMail', 'Image dans le corps du mail (lien Drive)', 'texte'),
+      c_('pieceJointe', 'Maillon en pièce jointe (lien Drive)', 'texte'),
+      c_('dateProgrammee', 'Envoi programmé le', 'date'),
+      c_('heureProgrammee', "Heure d'envoi (HH:MM)", 'texte'),
+      c_('statut', 'Statut', 'liste', { valeurs: LISTES.STATUT_MAILLON, defaut: 'Brouillon', serveur: true }),
+      c_('mode', "Mode d'envoi", 'texte', { serveur: true }),
+      c_('nbPrevus', 'Destinataires prévus', 'nombre', { serveur: true }),
+      c_('nbEnvoyes', 'Déjà envoyés', 'nombre', { serveur: true }),
+      c_('aEnvoyer', 'Reste à envoyer (ID adhérents)', 'texte', { serveur: true }),
+      c_('envoyesIds', 'Déjà envoyés (ID adhérents)', 'texte', { serveur: true }),
+      c_('nbLots', 'Lots envoyés', 'nombre', { serveur: true }),
+      c_('suivi', "Suivi de l'envoi", 'texte', { serveur: true })
+    ]
   }
 };
 
@@ -1491,7 +1530,7 @@ var SCHEMA = {
 var TABLES_DONNEES = Object.keys(SCHEMA);
 
 /** Tables modifiables par la saisie générique (élargi à chaque lot). */
-var TABLES_EDITABLES = ['Categories', 'Adherents', 'Recettes', 'Depenses', 'Budgets', 'Prestataires', 'Activites'];
+var TABLES_EDITABLES = ['Categories', 'Adherents', 'Recettes', 'Depenses', 'Budgets', 'Prestataires', 'Activites'];   // Maillons : fonctions dédiées (lot 11)
 
 /* ---------------------------------------------------------------------
  * Paramètres (onglet Parametres : Clé | Paramètre | Valeur | Description)
@@ -1520,7 +1559,9 @@ var PARAMETRES_DEF = [
   { cle: 'COTISATION_ANNEE_COTISEE', libelle: "Cotisation payée d'avance : recette dans le budget de l'année cotisée", type: 'oui_non', defaut: false,
     description: "Non (par défaut) : la recette est datée du jour du paiement (une cotisation 2027 payée en décembre 2026 compte dans le budget 2026). Oui : elle est datée du 1er janvier de l'année cotisée (budget 2027), la date réelle restant en commentaire." },
   { cle: 'COTISATION_DATE_LIMITE', libelle: 'Date limite des cotisations (JJ/MM)', type: 'texte', defaut: '31/03',
-    description: "Passé cette date, le tableau de bord signale les cotisations de l'année non réglées." }
+    description: "Passé cette date, le tableau de bord signale les cotisations de l'année non réglées." },
+  { cle: 'MAILLON_MARGE_QUOTA', libelle: 'Maillon : envois gardés chaque jour pour les autres mails', type: 'nombre', defaut: 10,
+    description: "Le Maillon part par lots, dans la limite du quota quotidien de Gmail (≈ 100 destinataires par jour) : ce nombre d'envois reste disponible pour les annonces d'activités et les autres mails. Sans effet si une liste de diffusion est renseignée (envoi unique)." }
 ];
 
 var TITRES_PARAMETRES = ['Clé', 'Paramètre', 'Valeur', 'Description'];
@@ -2342,10 +2383,17 @@ function reglesMetier_(table, o, existants, ctx, mode) {
   if (table === 'Prestataires') {
     return o.id === ID_PRESTATAIRE_AUTRE ? ['L\'entrée « Autre » (' + ID_PRESTATAIRE_AUTRE + ') est permanente : elle ne peut pas être modifiée.'] : [];
   }
+  if (table === 'Maillons') {
+    if (o.statut && o.statut !== 'Brouillon') return ['Ce Maillon est déjà ' + (o.statut === 'Programmé' ? 'programmé' : 'en cours d\'envoi ou envoyé') + ' : il ne peut plus être modifié.'];
+    if (o.heureProgrammee && !heureNormalisee_(o.heureProgrammee)) return ['« Heure d\'envoi » : format HH:MM attendu (ex. 09:00).'];
+    return [];
+  }
   if (table !== 'Adherents') return [];
   var e = [];
   var auj = aujourdhuiIso_(ctx);
   if (o.nom) o.nom = String(o.nom).toUpperCase();
+  // lot 11 : « Rien envoyer » pour le Maillon décoche « Par Mail » et « Par Papier »
+  if (o.maillonRien === true) { o.maillonMail = false; o.recoitMaillon = false; }
 
   // Fin d'adhésion : décès ou désinscription
   if (o.motifFin === 'Décès' && !o.deces) { o.deces = true; if (!o.dateDeces) o.dateDeces = o.dateFin; }
@@ -2702,7 +2750,7 @@ function sousCategoriePour_(categories, table, categorie, sous) {
     return c.categorie === categorie && normaliserEntete_(c.sousCategorie) === normaliserEntete_(sous) && types.indexOf(c.type) >= 0;
   }) ? sous : '';
 }
-var EMPREINTE_DONNEES_GS = 'fe97908a';   // Fin du fichier Donnees.gs : rien après cette ligne.
+var EMPREINTE_DONNEES_GS = '22ed87f9';   // Fin du fichier Donnees.gs : rien après cette ligne.
 
 /**
  * =====================================================================
@@ -2722,6 +2770,7 @@ var NOM_DOSSIER_SAUVEGARDES = 'Sauvegardes';
 var NOM_DOSSIER_FICHES = 'Fiches_inscription';
 var NOM_DOSSIER_PIECES = 'Pieces_jointes';   // lot 8 : fiches et plaquettes jointes aux annonces
 var NOM_DOSSIER_ACTIVITES = 'Activites';   // lot 9 : un dossier par activité (fiche d'inscription, plaquette…)
+var NOM_DOSSIER_MAILLON = 'Maillon';   // lot 11 : numéros du Maillon (PDF) et images des mails
 var NB_LIGNES_PREPAREES = 1000;   // lignes formatées à l'avance dans chaque onglet
 
 /* =====================================================================
@@ -2754,25 +2803,25 @@ function doGet(e) {
  * ===================================================================== */
 // <empreintes> — tenu à jour par outils/empreintes.py : ne pas modifier à la main
 var EMPREINTES_FICHIERS_ = {
-  'Automatisations.gs': '74982b43',
-  'Donnees.gs': 'fe97908a',
-  'DonneesFictives.gs': 'd1793053',
+  'Automatisations.gs': '33c2f65e',
+  'Donnees.gs': '22ed87f9',
+  'DonneesFictives.gs': '9169b3c6',
   'Import.gs': 'af306b04',
-  'Index.html': '5df40b2f',
+  'Index.html': '28ad03c9',
   'Js_AG.html': '39c6980a',
   'Js_Activites.html': '9082f05c',
-  'Js_Adherents.html': '93859802',
-  'Js_Administration.html': 'ef485173',
+  'Js_Adherents.html': 'ae39c8b9',
+  'Js_Administration.html': 'bc583ea9',
   'Js_Budget.html': 'baeeb924',
   'Js_Calendrier.html': 'df1d12b7',
   'Js_Commun.html': 'e3bdd506',
-  'Js_Import.html': 'e70e02c9',
+  'Js_Import.html': '636a166e',
   'Js_NAS.html': 'c037944a',
   'Js_Prestataires.html': '42cd18f3',
   'Js_Procedures.html': 'fdff93f8',
   'Js_TableauDeBord.html': 'dd072aa2',
   'Logo.html': '2cc2bba9',
-  'Styles.html': '939ad1d3'
+  'Styles.html': '1a3eb6a4'
 };
 // </empreintes>
 
@@ -2983,6 +3032,7 @@ function setup() {
   marquerAnnoncesAnterieures_(ss, ctx, props, rapport);
   miseAJourLot9_(ss, ctx, props, rapport);
   miseAJourLot10_(ss, ctx, props, rapport);
+  miseAJourLot11_(ss, ctx, props, rapport);
   // lot 6b : un classeur qui a encore les anciennes catégories provisoires doit être réinitialisé
   var catsActuelles = lireTable_(ss, 'Categories', [], ctx);
   completerCategoriesBureau_(ss, ctx, catsActuelles, rapport);
@@ -3491,6 +3541,37 @@ function miseAJourLot9_(ss, ctx, props, rapport) {
 }
 
 /**
+ * Lot 11 (le Maillon, 21/12/2026), une seule fois : « Maillon par mail » coché pour tous les adhérents
+ * (actuels, archives comprises) ; « Maillon par papier » gardé tel quel ; « rien envoyer » décoché.
+ */
+function miseAJourLot11_(ss, ctx, props, rapport) {
+  if (props.getProperty('LOT11_MIGRE')) return;
+  var f = ss.getSheetByName('Adherents');
+  var v = f.getDataRange().getValues();
+  var carte = carteColonnes_(v[0], SCHEMA.Adherents);
+  var n = 0, papier = 0;
+  if (carte.maillonMail >= 0 && carte.maillonRien >= 0 && v.length > 1) {
+    var sauvegarde = null;
+    if (adherentsReels_(ss, ctx)) { try { sauvegarde = effectuerSauvegarde_('Avant mise à jour lot 11'); } catch (e) { /* la mise à jour se fait quand même */ } }
+    var colM = f.getRange(2, carte.maillonMail + 1, v.length - 1, 1).getValues();
+    var colR = f.getRange(2, carte.maillonRien + 1, v.length - 1, 1).getValues();
+    for (var i = 1; i < v.length; i++) {
+      if (!String(v[i][carte.id] || '').trim()) continue;
+      colM[i - 1][0] = 'Oui'; colR[i - 1][0] = 'Non'; n++;
+      if (carte.recoitMaillon >= 0 && VRAIS_.indexOf(sansAccents_(v[i][carte.recoitMaillon]).toLowerCase()) >= 0) papier++;
+    }
+    f.getRange(2, carte.maillonMail + 1, v.length - 1, 1).setValues(colM);
+    f.getRange(2, carte.maillonRien + 1, v.length - 1, 1).setValues(colR);
+    if (n) {
+      journaliser_(ss, 'Mise à jour', 'Adherents', '', 'Maillon : « Par Mail » coché pour ' + n + ' fiche(s), « Par Papier » gardé pour ' + papier + ' (lot 11)' +
+        (sauvegarde ? ' — sauvegarde préalable « ' + sauvegarde.nom + ' »' : ''));
+      rapport.push('Adhérents : Maillon « Par Mail » coché pour ' + n + ' fiche(s) ; « Par Papier » gardé pour ' + papier + ' fiche(s)' + (sauvegarde ? ' (sauvegarde faite juste avant).' : '.'));
+    }
+  }
+  props.setProperty('LOT11_MIGRE', new Date().toISOString());
+}
+
+/**
  * Lot 10 (réunion du 09/12/2026) :
  *  - budgets existants : colonne « Dépenses ou recettes » remplie avec « Dépenses » (les recettes prévues sont nouvelles) ;
  *  - une seule fois : aides mobil-home recalculées avec la règle du CR (premières semaines payées, couple de titulaires).
@@ -3570,7 +3651,7 @@ function assurerPrestataireAutre_(ss, ctx, rapport) {
   }]);
   rapport.push('Prestataires : entrée permanente « Autre » (' + ID_PRESTATAIRE_AUTRE + ') ajoutée.');
 }
-var EMPREINTE_CODE_GS = 'e530cc39';   // Fin du fichier Code.gs : rien après cette ligne.
+var EMPREINTE_CODE_GS = 'fc7d4c22';   // Fin du fichier Code.gs : rien après cette ligne.
 
 /**
  * =====================================================================
@@ -3855,7 +3936,8 @@ function adherentsFictifs_() {
       dateInscription: dateInscription,
       cotisation: h.oui(0.84) ? 15 : h.choix([20, 20, 25, 30, 50]),
       abonneFacebook: h.oui(0.3),
-      recoitMaillon: h.oui(0.87),
+      recoitMaillon: h.oui(0.2),   // lot 11 : « Par Papier » (≈ 1 sur 5), « Par Mail » pour tous
+      maillonMail: true, maillonRien: false,
       rattacheA: conjointDe ? conjointDe.id : '',
       neRienEnvoyer: h.oui(0.03),
       deces: false, dateDeces: '', desinscrit: false, dateFin: '', motifFin: '', commentaire: '',
@@ -4297,7 +4379,7 @@ function echeancesFictives_(adherents, activites, inscriptions, recettes, depens
   });
   return lignes;
 }
-var EMPREINTE_DONNEESFICTIVES_GS = 'd1793053';   // Fin du fichier DonneesFictives.gs : rien après cette ligne.
+var EMPREINTE_DONNEESFICTIVES_GS = '9169b3c6';   // Fin du fichier DonneesFictives.gs : rien après cette ligne.
 
 /**
  * =====================================================================
@@ -4502,7 +4584,7 @@ function verifierSauvegarde(id) {
   var manquants = [], total = 0;
   var tables = TABLES_DONNEES.map(function (t) {
     var b = lignesOnglet_(s.classeur, t), a = lignesOnglet_(ss, t);
-    if (!b) manquants.push(t); else total += b.lignes.length;
+    if (!b && !SCHEMA[t].facultatif) manquants.push(t); else if (b) total += b.lignes.length;   // lot 11 : onglet facultatif (Maillons)
     return { table: t, sauvegarde: b ? b.lignes.length : null, actuel: a ? a.lignes.length : 0 };
   });
   return {
@@ -4526,7 +4608,7 @@ function restaurerSauvegarde(id) {
     var s = ouvrirSauvegarde_(id);
     // 1. Lecture complète de la sauvegarde AVANT la sauvegarde de sécurité (la rotation pourrait la mettre à la corbeille)
     var source = {}, manquants = [];
-    TABLES_DONNEES.forEach(function (t) { source[t] = lignesOnglet_(s.classeur, t); if (!source[t]) manquants.push(t); });
+    TABLES_DONNEES.forEach(function (t) { source[t] = lignesOnglet_(s.classeur, t); if (!source[t] && !SCHEMA[t].facultatif) manquants.push(t); });
     if (manquants.length) throw new Error('Sauvegarde incomplète (onglet(s) ' + manquants.join(', ') + ' absent(s)) : restauration annulée, rien n\'a été modifié.');
     // 2. Sauvegarde de l'état actuel
     var securite = effectuerSauvegarde_('Avant restauration de « ' + s.nom + ' »');
@@ -4535,6 +4617,7 @@ function restaurerSauvegarde(id) {
     TABLES_DONNEES.forEach(function (t) {
       var f = ss.getSheetByName(t);
       var src = source[t];
+      if (!src) { bilan.push(t + ' inchangé (absent de la sauvegarde)'); return; }   // lot 11 : sauvegarde d'avant le lot 11
       var entetes = f.getRange(1, 1, 1, f.getLastColumn()).getValues()[0];
       var carteDest = carteColonnes_(entetes, SCHEMA[t]), carteSrc = carteColonnes_(src.entetes, SCHEMA[t]);
       var normesSrc = src.entetes.map(normaliserEntete_);
@@ -4988,13 +5071,16 @@ function pieceJointeBlob_(lien) {
 }
 
 /** Écrit quelques champs d'une activité (sans repasser par les contrôles du formulaire). */
-function majChampsActivite_(ss, ctx, id, valeurs) {
-  var f = ss.getSheetByName('Activites');
+function majChampsActivite_(ss, ctx, id, valeurs) { majChamps_(ss, ctx, 'Activites', id, valeurs); }
+
+/** Écrit directement des champs tenus par l'outil (sans repasser par les contrôles de saisie). */
+function majChamps_(ss, ctx, table, id, valeurs) {
+  var f = ss.getSheetByName(table);
   var v = f.getDataRange().getValues();
-  var carte = carteColonnes_(v[0], SCHEMA.Activites);
+  var carte = carteColonnes_(v[0], SCHEMA[table]);
   var ligne = ligneParId_(v, carte.id, id);
   if (ligne < 0) return;
-  SCHEMA.Activites.champs.forEach(function (ch) {
+  SCHEMA[table].champs.forEach(function (ch) {
     if (valeurs[ch.cle] !== undefined && carte[ch.cle] >= 0) f.getRange(ligne, carte[ch.cle] + 1).setValue(versCellule_(valeurs[ch.cle], ch));
   });
 }
@@ -5202,6 +5288,16 @@ function envoisProgrammes() {
       }
     });
   }
+  // lot 11 : le Maillon programmé, puis les lots suivants d'un Maillon en cours d'envoi
+  lireTable_(ss, 'Maillons', [], ctx).forEach(function (m) {
+    if (m.statut === 'Programmé' && momentMaillon_(m) <= maintenant) {
+      try { bilan.push(avecVerrou_(function () { var x = lireEnregistrement_(ss, ctx, 'Maillons', m.id); return x.statut === 'Programmé' ? demarrerEnvoiMaillon_(ss, ctx, x) : ''; })); }
+      catch (e) { majChamps_(ss, ctx, 'Maillons', m.id, { suivi: 'Échec ' + horodatageFr_(ctx) + ' : ' + e.message }); journaliser_(ss, 'Erreur', 'Maillons', m.id, 'Maillon programmé non envoyé : ' + e.message); }
+    } else if (m.statut === 'En cours') {
+      try { bilan.push(avecVerrou_(function () { var x = lireEnregistrement_(ss, ctx, 'Maillons', m.id); return x.statut === 'En cours' ? envoyerLotMaillon_(ss, ctx, x) : ''; })); }
+      catch (e) { majChamps_(ss, ctx, 'Maillons', m.id, { suivi: 'Échec ' + horodatageFr_(ctx) + ' : ' + e.message + ' (nouvel essai au prochain passage)' }); journaliser_(ss, 'Erreur', 'Maillons', m.id, 'Lot du Maillon non envoyé : ' + e.message); }
+    }
+  });
   return bilan.filter(Boolean);
 }
 
@@ -6127,7 +6223,261 @@ function envoyerRappelCotisations(annee, sujet, texte) {
   });
   return reponse_(msg);
 }
-var EMPREINTE_AUTOMATISATIONS_GS = '74982b43';   // Fin du fichier Automatisations.gs : rien après cette ligne.
+
+/* =====================================================================
+ *  LE MAILLON PAR MAIL (lot 11, 21/12/2026)
+ *  Patrice rédige le mail (texte + image dans le corps), joint le Maillon (PDF rangé dans
+ *  Outil_Brunants/Maillon, sans doublon) et l'envoie aux adhérents « Maillon par mail ».
+ *  Liste de diffusion renseignée : un seul envoi vers elle. Sinon : envoi par lots, dans la
+ *  limite du quota quotidien de Gmail, repris automatiquement tous les quarts d'heure.
+ * ===================================================================== */
+
+/** Dossier Outil_Brunants/Maillon (créé au besoin). */
+function dossierMaillon_() {
+  var props = PropertiesService.getScriptProperties();
+  var d = dossierMemorise_(props, 'ID_MAILLON');
+  if (d) return d;
+  var racine = dossierMemorise_(props, 'ID_DOSSIER');
+  if (!racine) throw new Error('Dossier Outil_Brunants introuvable : relancez setup().');
+  d = sousDossier_(racine, NOM_DOSSIER_MAILLON);
+  props.setProperty('ID_MAILLON', d.getId());
+  return d;
+}
+
+/**
+ * Fichier choisi sur le PC (le Maillon en PDF, ou l'image du mail) : rangé dans Outil_Brunants/Maillon
+ * seulement s'il n'y est pas déjà (même nom et même taille = le fichier existant est réutilisé).
+ * Même nom mais contenu différent (Maillon corrigé) : nouvelle version datée, l'ancienne est gardée.
+ */
+function deposerFichierMaillon(nom, typeMime, base64) {
+  if (!base64) throw new Error('Fichier vide.');
+  nom = String(nom || 'Maillon').replace(/[\\\/:*?"<>|]+/g, ' ').trim() || 'Maillon';
+  var blob = Utilities.newBlob(Utilities.base64Decode(base64), typeMime || 'application/octet-stream', nom);
+  var taille = blob.getBytes().length;
+  var dossier = dossierMaillon_();
+  var existant = null, memeNom = false;
+  var it = dossier.getFilesByName(nom);
+  while (it.hasNext()) {
+    var f = it.next();
+    if (f.isTrashed && f.isTrashed()) continue;
+    memeNom = true;
+    if (Number(f.getSize()) === taille) { existant = f; break; }
+  }
+  var ss = classeur_();
+  if (existant) {
+    journaliser_(ss, 'Maillon', 'Maillons', '', 'Fichier « ' + nom + ' » déjà présent dans Outil_Brunants/' + NOM_DOSSIER_MAILLON + ' : réutilisé');
+    return { ok: true, url: existant.getUrl(), nom: nom, existait: true,
+      message: '« ' + nom + ' » est déjà dans le dossier Maillon du Drive : le fichier existant est utilisé (pas de doublon).' };
+  }
+  if (memeNom) {
+    var point = nom.lastIndexOf('.');
+    var date = Utilities.formatDate(new Date(), contexte_(ss).tz, 'dd-MM-yyyy');
+    nom = (point > 0 ? nom.slice(0, point) : nom) + ' (version du ' + date + ')' + (point > 0 ? nom.slice(point) : '');
+    blob.setName(nom);
+  }
+  var fichier = dossier.createFile(blob);
+  journaliser_(ss, 'Maillon', 'Maillons', '', 'Fichier « ' + nom + ' » rangé dans Outil_Brunants/' + NOM_DOSSIER_MAILLON);
+  return { ok: true, url: fichier.getUrl(), nom: nom, existait: false,
+    message: '« ' + nom + ' » est rangé dans le dossier Maillon du Drive (Outil_Brunants/' + NOM_DOSSIER_MAILLON + ')' + (memeNom ? ' : un fichier du même nom existait, celui-ci est une nouvelle version.' : '.') };
+}
+
+/** Adhérents qui reçoivent le Maillon par mail aujourd'hui : actifs, « Par Mail », ni « Rien envoyer » ni « Ne plus rien envoyer », avec un e-mail. */
+function destinatairesMaillon_(ss, ctx) {
+  var auj = aujourdhuiIso_(ctx);
+  return lireTable_(ss, 'Adherents', [], ctx).filter(function (a) {
+    return !a.desinscrit && !a.deces && (!a.dateFin || a.dateFin >= auj) && a.maillonMail && !a.maillonRien && !a.neRienEnvoyer &&
+      a.email && EMAIL_RE_.test(String(a.email).trim());
+  });
+}
+
+/** Corps du mail : le texte rédigé, puis l'image (cid:maillon) si elle est choisie. */
+function corpsMaillon_(m, avecImage) {
+  return '<div style="font-family:Calibri,Arial;font-size:15px;color:#1C2833;line-height:1.5">' +
+    echapperHtml_(String(m.texte || '').trim()).replace(/\r?\n/g, '<br>') +
+    (avecImage ? '<br><br><img src="cid:maillon" alt="Le Maillon" style="max-width:100%;width:640px;height:auto;border:0">' : '') + '</div>';
+}
+
+/** Contrôle du contenu avant un test ou un envoi ; renvoie { pj, image }. */
+function contenuMaillon_(m) {
+  var e = [];
+  if (!String(m.titre || '').trim()) e.push('Le numéro / titre du Maillon est vide.');
+  if (!String(m.texte || '').trim()) e.push('Le texte du mail est vide : rédigez d\'abord le message.');
+  if (e.length) throw new Error(e.join('\n'));
+  var pj = null, image = null;
+  try { pj = pieceJointeBlob_(m.pieceJointe); } catch (x) { throw new Error(String(x.message).replace('pièce jointe', 'Maillon en pièce jointe')); }
+  image = imageMailBlob_(m.imageMail);
+  return { pj: pj, image: image };
+}
+
+function momentMaillon_(m) {
+  return m.dateProgrammee ? m.dateProgrammee + ' ' + (heureNormalisee_(m.heureProgrammee) || HEURE_ENVOI_DEFAUT) : '';
+}
+
+/** Enregistre (ou modifie) un Maillon en brouillon. */
+function enregistrerMaillon(obj) {
+  obj = Object.assign({}, obj || {});
+  SCHEMA.Maillons.champs.forEach(function (ch) { if (ch.serveur) delete obj[ch.cle]; });   // jamais depuis le formulaire
+  var res = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    if (!obj.id && !obj.dateCreation) obj.dateCreation = aujourdhuiIso_(ctx);
+    if (obj.id) obj.dateCreation = lireEnregistrement_(ss, ctx, 'Maillons', obj.id).dateCreation;
+    return ecrireEnregistrement_(ss, ctx, 'Maillons', obj, 'Saisie');
+  });
+  return reponse_(res.message, res.id);
+}
+
+/** Supprime un Maillon qui n'est encore parti chez personne (brouillon, programmé, arrêté avant le premier lot). */
+function supprimerMaillon(id) {
+  var res = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    var m = lireEnregistrement_(ss, ctx, 'Maillons', id);
+    if (Number(m.nbEnvoyes || 0) > 0 || m.statut === 'En cours' || m.statut === 'Terminé') {
+      throw new Error('« ' + m.titre + ' » est déjà parti chez des adhérents : il reste dans l\'historique des envois.');
+    }
+    supprimerParIds_(ss, 'Maillons', [id]);
+    journaliser_(ss, 'Suppression', 'Maillons', id, m.titre);
+    return 'Maillon « ' + m.titre + ' » supprimé.';
+  });
+  return reponse_(res, id);
+}
+
+/** « M'envoyer un test » : le mail tel que les adhérents le recevront, à l'adresse du compte connecté seulement. */
+function envoyerTestMaillon(obj) {
+  obj = obj || {};
+  var c = contenuMaillon_(obj);
+  var adresse = Session.getEffectiveUser().getEmail();
+  if (!adresse) throw new Error('Adresse du compte introuvable.');
+  if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Quota d\'envoi d\'e-mails atteint pour aujourd\'hui.');
+  var opts = { to: adresse, subject: '[TEST] ' + String(obj.objet || obj.titre), name: 'Les Brunants', htmlBody: corpsMaillon_(obj, !!c.image) };
+  if (c.pj) opts.attachments = [c.pj];
+  if (c.image) opts.inlineImages = { maillon: c.image };
+  MailApp.sendEmail(opts);
+  journaliser_(classeur_(), 'E-mail', 'Maillons', obj.id || '', 'Test du Maillon « ' + obj.titre + ' » envoyé à ' + adresse);
+  return { ok: true, message: 'Mail de test envoyé à ' + adresse + ' (vous seul).' };
+}
+
+/**
+ * « Envoyer aux adhérents » : maintenant, ou à la date et l'heure choisies (quand = { date, heure }).
+ * Le Maillon est enregistré tel qu'il est à l'écran juste avant.
+ */
+function lancerEnvoiMaillon(obj, quand) {
+  obj = obj || {}; quand = quand || {};
+  var id = enregistrerMaillon(obj).id;
+  var res = avecVerrou_(function () {
+    var ss = classeur_();
+    var ctx = contexte_(ss);
+    var m = lireEnregistrement_(ss, ctx, 'Maillons', id);
+    if (m.statut !== 'Brouillon') throw new Error('« ' + m.titre + ' » est déjà ' + m.statut.toLowerCase() + '.');
+    contenuMaillon_(m);
+    if (!ctx.params.EMAIL_LISTE && !destinatairesMaillon_(ss, ctx).length) throw new Error('Aucun adhérent ne reçoit le Maillon par mail (case « Par Mail » et adresse e-mail).');
+    var date = texteVersIso_(String(quand.date || ''));
+    if (date) {
+      var heure = heureNormalisee_(quand.heure) || HEURE_ENVOI_DEFAUT;
+      if (date + ' ' + heure <= maintenantIso_(ctx)) throw new Error('La date et l\'heure d\'envoi sont déjà passées : laissez la date vide pour envoyer maintenant.');
+      majChamps_(ss, ctx, 'Maillons', id, { statut: 'Programmé', dateProgrammee: date, heureProgrammee: heure, suivi: 'Programmé le ' + isoVersFr_(date) + ' à ' + heure });
+      journaliser_(ss, 'Maillon', 'Maillons', id, '« ' + m.titre + ' » programmé le ' + isoVersFr_(date) + ' à ' + heure);
+      return { id: id, message: '« ' + m.titre + ' » partira le ' + isoVersFr_(date) + ' à ' + heure + '.' };
+    }
+    return { id: id, message: demarrerEnvoiMaillon_(ss, ctx, m) };
+  });
+  return reponse_(res.message, res.id);
+}
+
+/** Premier envoi : liste de diffusion (un seul mail) ou liste des destinataires figée, puis premier lot. */
+function demarrerEnvoiMaillon_(ss, ctx, m) {
+  var c = contenuMaillon_(m);
+  var sujet = String(m.objet || m.titre);
+  var dest = destinatairesMaillon_(ss, ctx);
+  if (ctx.params.EMAIL_LISTE) {
+    var r = envoyerMail_([ctx.params.EMAIL_LISTE], sujet, corpsMaillon_(m, !!c.image), ss, c.pj ? [c.pj] : null, c.image ? { inlineImages: { maillon: c.image } } : {});
+    majChamps_(ss, ctx, 'Maillons', m.id, { statut: 'Terminé', mode: 'Liste de diffusion', nbPrevus: dest.length, nbEnvoyes: dest.length, aEnvoyer: '', envoyesIds: '',
+      suivi: 'Envoyé le ' + horodatageFr_(ctx) + ' à la liste de diffusion ' + ctx.params.EMAIL_LISTE + (ctx.params.MODE_ENTRAINEMENT ? ' (mode entraînement)' : '') });
+    journaliser_(ss, 'Maillon', 'Maillons', m.id, '« ' + m.titre + ' » envoyé à la liste de diffusion — ' + r.message);
+    return '« ' + m.titre + ' » envoyé à la liste de diffusion ' + ctx.params.EMAIL_LISTE + '. ' + r.message;
+  }
+  if (!dest.length) throw new Error('Aucun adhérent ne reçoit le Maillon par mail.');
+  var ids = dest.map(function (a) { return a.id; });
+  m.statut = 'En cours'; m.mode = 'Par lots'; m.nbPrevus = ids.length; m.nbEnvoyes = 0; m.nbLots = 0; m.aEnvoyer = ids.join(' '); m.envoyesIds = '';
+  majChamps_(ss, ctx, 'Maillons', m.id, { statut: m.statut, mode: m.mode, nbPrevus: m.nbPrevus, nbEnvoyes: 0, nbLots: 0, aEnvoyer: m.aEnvoyer, envoyesIds: '',
+    suivi: 'Envoi commencé le ' + horodatageFr_(ctx) + ' : ' + ids.length + ' destinataire(s)' });
+  journaliser_(ss, 'Maillon', 'Maillons', m.id, '« ' + m.titre + ' » : envoi commencé, ' + ids.length + ' destinataire(s)');
+  return envoyerLotMaillon_(ss, ctx, m);
+}
+
+/**
+ * Un lot : autant de destinataires que le quota du jour le permet (moins la marge gardée pour les autres mails).
+ * Une personne qui a décoché « Par Mail » (ou qui est partie) entre deux lots n'est plus servie ;
+ * une adresse déjà servie (couple avec la même adresse) n'est pas servie deux fois.
+ */
+function envoyerLotMaillon_(ss, ctx, m) {
+  var restants = String(m.aEnvoyer || '').split(/\s+/).filter(Boolean);
+  var envoyes = String(m.envoyesIds || '').split(/\s+/).filter(Boolean);
+  if (!restants.length) {
+    majChamps_(ss, ctx, 'Maillons', m.id, { statut: 'Terminé', suivi: 'Terminé le ' + horodatageFr_(ctx) + ' — ' + envoyes.length + ' destinataire(s)' });
+    return '« ' + m.titre + ' » : envoi terminé.';
+  }
+  var marge = Number(ctx.params.MAILLON_MARGE_QUOTA);
+  if (isNaN(marge) || marge < 0) marge = 10;
+  var place = Math.min(TAILLE_MAX_LOT_MAILLON, MailApp.getRemainingDailyQuota() - marge);
+  if (place < 1) {
+    majChamps_(ss, ctx, 'Maillons', m.id, { suivi: horodatageFr_(ctx) + ' — en attente du quota d\'envoi du jour : ' + envoyes.length + ' envoyé(s), ' + restants.length + ' restant(s). Reprise automatique.' });
+    return '';
+  }
+  var parId = {};
+  destinatairesMaillon_(ss, ctx).forEach(function (a) { parId[a.id] = a; });
+  var adressesFaites = {};
+  lireTable_(ss, 'Adherents', [], ctx).forEach(function (a) { if (envoyes.indexOf(a.id) >= 0 && a.email) adressesFaites[String(a.email).trim().toLowerCase()] = true; });
+  var lot = [], ecartes = 0, traites = [];
+  while (restants.length && lot.length < place) {
+    var idA = restants.shift();
+    traites.push(idA);
+    var a = parId[idA];
+    if (!a) { ecartes++; continue; }   // plus « Par Mail », parti, sans e-mail…
+    var mail = String(a.email).trim().toLowerCase();
+    if (adressesFaites[mail]) continue;   // même adresse que le conjoint : déjà servie
+    adressesFaites[mail] = true;
+    lot.push(String(a.email).trim());
+  }
+  var c = contenuMaillon_(m);
+  var r = lot.length ? envoyerMail_(lot, String(m.objet || m.titre), corpsMaillon_(m, !!c.image), ss, c.pj ? [c.pj] : null, c.image ? { inlineImages: { maillon: c.image } } : {}) : { message: '' };
+  envoyes = envoyes.concat(traites);
+  var fini = !restants.length;
+  var numLot = (Number(m.nbLots) || 0) + 1;
+  var trace = horodatageFr_(ctx) + ' — lot ' + numLot + ' : ' + lot.length + ' envoyé(s)' + (ecartes ? ', ' + ecartes + ' écarté(s) (plus « Par Mail »)' : '') +
+    (fini ? ' — terminé : ' + envoyes.length + ' destinataire(s) traités' : ', ' + restants.length + ' restant(s), reprise automatique') +
+    (ctx.params.MODE_ENTRAINEMENT ? ' (mode entraînement)' : '');
+  majChamps_(ss, ctx, 'Maillons', m.id, { statut: fini ? 'Terminé' : 'En cours', nbEnvoyes: envoyes.length, nbLots: numLot, aEnvoyer: restants.join(' '), envoyesIds: envoyes.join(' '), suivi: trace });
+  journaliser_(ss, 'Maillon', 'Maillons', m.id, '« ' + m.titre + ' » ' + trace + (r.message ? ' — ' + r.message : ''));
+  return '« ' + m.titre + ' » : ' + trace + '.';
+}
+var TAILLE_MAX_LOT_MAILLON = 90;   // destinataires au plus par lot (compte gratuit : ≈ 100 par jour)
+
+/** « Arrêter l'envoi » (programmé ou en cours) et « Reprendre l'envoi ». */
+function arreterEnvoiMaillon(id) {
+  var res = avecVerrou_(function () {
+    var ss = classeur_(), ctx = contexte_(ss);
+    var m = lireEnregistrement_(ss, ctx, 'Maillons', id);
+    if (['Programmé', 'En cours'].indexOf(m.statut) < 0) throw new Error('« ' + m.titre + ' » n\'est ni programmé ni en cours d\'envoi.');
+    majChamps_(ss, ctx, 'Maillons', id, { statut: m.statut === 'Programmé' ? 'Brouillon' : 'Arrêté', suivi: (m.statut === 'Programmé' ? 'Programmation annulée le ' : 'Envoi arrêté le ') + horodatageFr_(ctx) + (m.nbEnvoyes ? ' — ' + m.nbEnvoyes + ' déjà envoyé(s)' : '') });
+    journaliser_(ss, 'Maillon', 'Maillons', id, '« ' + m.titre + ' » : ' + (m.statut === 'Programmé' ? 'programmation annulée' : 'envoi arrêté'));
+    return m.statut === 'Programmé' ? '« ' + m.titre + ' » : programmation annulée, il redevient un brouillon.' : '« ' + m.titre + ' » : envoi arrêté (' + (m.nbEnvoyes || 0) + ' déjà envoyé(s)).';
+  });
+  return reponse_(res, id);
+}
+function reprendreEnvoiMaillon(id) {
+  var res = avecVerrou_(function () {
+    var ss = classeur_(), ctx = contexte_(ss);
+    var m = lireEnregistrement_(ss, ctx, 'Maillons', id);
+    if (m.statut !== 'Arrêté') throw new Error('« ' + m.titre + ' » n\'est pas arrêté.');
+    m.statut = 'En cours';
+    majChamps_(ss, ctx, 'Maillons', id, { statut: 'En cours' });
+    return envoyerLotMaillon_(ss, ctx, m);
+  });
+  return reponse_(res, id);
+}
+var EMPREINTE_AUTOMATISATIONS_GS = '33c2f65e';   // Fin du fichier Automatisations.gs : rien après cette ligne.
 
 /**
  * =====================================================================
@@ -6811,7 +7161,7 @@ function ecrireRapportAssistant_(test, table, entrees, stats, details, ctx) {
 var EMPREINTE_IMPORT_GS = 'af306b04';   // Fin du fichier Import.gs : rien après cette ligne.
 
   setup();
-  return { actifALaDate_: actifALaDate_, activitesFictives_: activitesFictives_, adherentsFictifs_: adherentsFictifs_, adherentsReels_: adherentsReels_, ajouterEnBloc_: ajouterEnBloc_, ajouterJours_: ajouterJours_, analyserImport_: analyserImport_, anneeCotisationValide_: anneeCotisationValide_, annonceReussie_: annonceReussie_, annoncerSiPrevu_: annoncerSiPrevu_, annulerPaiement: annulerPaiement, annulerRemboursement: annulerRemboursement, appliquerDatesEcheances_: appliquerDatesEcheances_, arrondi2_: arrondi2_, assurerLignes_: assurerLignes_, assurerPrestataireAutre_: assurerPrestataireAutre_, attribuerIdsParDate_: attribuerIdsParDate_, aujourdhuiIso_: aujourdhuiIso_, avecVerrou_: avecVerrou_, avertissement_: avertissement_, baseId_: baseId_, budgetsDeDepart_: budgetsDeDepart_, c_: c_, calculerChamps_: calculerChamps_, carteColonnes_: carteColonnes_, categorieCotisation_: categorieCotisation_, categoriesDeDepart_: categoriesDeDepart_, champsImport: champsImport, changementsActivite_: changementsActivite_, chargerDonneesDeDepart_: chargerDonneesDeDepart_, chargerTout: chargerTout, cheminDossier_: cheminDossier_, classeur_: classeur_, cloturerActivite: cloturerActivite, completerCategoriesBureau_: completerCategoriesBureau_, contexteEcheance_: contexteEcheance_, contexte_: contexte_, controleInstallation_: controleInstallation_, controlesLecture_: controlesLecture_, convertirLecture_: convertirLecture_, corpsAnnonce_: corpsAnnonce_, corpsPointPaiements_: corpsPointPaiements_, correspondancePrestataires_: correspondancePrestataires_, cotisationsReglees_: cotisationsReglees_, creerCopieTest_: creerCopieTest_, dateIso_: dateIso_, datesEcheancesActivite_: datesEcheancesActivite_, datesLimitesPaiement_: datesLimitesPaiement_, decalerIso_: decalerIso_, depensesFictives_: depensesFictives_, deposerPieceJointe: deposerPieceJointe, desinscrire: desinscrire, desinscrireActivite: desinscrireActivite, deuxChiffres_: deuxChiffres_, doGet: doGet, domainePrestataire_: domainePrestataire_, dossierActivite_: dossierActivite_, dossierFiches_: dossierFiches_, dossierMemorise_: dossierMemorise_, dossierSauvegardes_: dossierSauvegardes_, echapperHtml_: echapperHtml_, echeancesFictives_: echeancesFictives_, ecrireEnregistrement_: ecrireEnregistrement_, ecrireImport_: ecrireImport_, ecrireLignesDeDepart_: ecrireLignesDeDepart_, ecrireRapportAssistant_: ecrireRapportAssistant_, ecrireRapportImport_: ecrireRapportImport_, effectuerSauvegarde_: effectuerSauvegarde_, emailUtilisateur_: emailUtilisateur_, empreinte_: empreinte_, enregistrer: enregistrer, enregistrerActivite: enregistrerActivite, enregistrerAdherentEtCotisation: enregistrerAdherentEtCotisation, enregistrerBudgets: enregistrerBudgets, enregistrerLocation: enregistrerLocation, enregistrerParametres: enregistrerParametres, envoiFait_: envoiFait_, envoisProgrammes: envoisProgrammes, envoyerAnnonce_: envoyerAnnonce_, envoyerFicheOrganisateur_: envoyerFicheOrganisateur_, envoyerMailTest: envoyerMailTest, envoyerMail_: envoyerMail_, envoyerPointPaiements: envoyerPointPaiements, envoyerPointPaiements_: envoyerPointPaiements_, envoyerRappelCotisations: envoyerRappelCotisations, envoyerTestAnnonce: envoyerTestAnnonce, estCopieTest_: estCopieTest_, estDansDossier_: estDansDossier_, estVide_: estVide_, ficheInscription_: ficheInscription_, filtrerOnglet_: filtrerOnglet_, formaterId_: formaterId_, genererFicheInscription: genererFicheInscription, genererId_: genererId_, hasard_: hasard_, heureNormalisee_: heureNormalisee_, horodatageFr_: horodatageFr_, idDossierDrive_: idDossierDrive_, idDrive_: idDrive_, imageMailBlob_: imageMailBlob_, importerDonnees: importerDonnees, include: include, infosImport: infosImport, inscriptionsFictives_: inscriptionsFictives_, inscrireActivite: inscrireActivite, inscrireActivites: inscrireActivites, inscrireUn_: inscrireUn_, installerDeclencheurs_: installerDeclencheurs_, isoFictif_: isoFictif_, isoVersDate_: isoVersDate_, isoVersFr_: isoVersFr_, jeuDeDepart_: jeuDeDepart_, journaliser_: journaliser_, ligneParId_: ligneParId_, lignesOnglet_: lignesOnglet_, lireEnregistrement_: lireEnregistrement_, lireExistants_: lireExistants_, lireFichierImport_: lireFichierImport_, lireJournal_: lireJournal_, lireParametres_: lireParametres_, lireTable_: lireTable_, listerSauvegardes: listerSauvegardes, maintenantIso_: maintenantIso_, majChampsActivite_: majChampsActivite_, majDiffusion: majDiffusion, marquerAnnoncesAnterieures_: marquerAnnoncesAnterieures_, menuInfoCopieTest: menuInfoCopieTest, menuOuvrirOutil: menuOuvrirOutil, menuSauvegarder: menuSauvegarder, menuSetup: menuSetup, messageLigneAutomatique_: messageLigneAutomatique_, messageSommesDues_: messageSommesDues_, mettreEnFormeJournal_: mettreEnFormeJournal_, mettreEnFormeTable_: mettreEnFormeTable_, migrerBudgetsFictifsLot1_: migrerBudgetsFictifsLot1_, miseAJourLot10_: miseAJourLot10_, miseAJourLot9_: miseAJourLot9_, mobilHomeFictif_: mobilHomeFictif_, modifierEcheance: modifierEcheance, momentAnnonce_: momentAnnonce_, momentRelance_: momentRelance_, nbInscrits_: nbInscrits_, nomComplet_: nomComplet_, nomDossierActivite_: nomDossierActivite_, nomFiche_: nomFiche_, normaliserEntete_: normaliserEntete_, normaliserEntree_: normaliserEntree_, normaliserLigneImport_: normaliserLigneImport_, normaliserPourEmpreinte_: normaliserPourEmpreinte_, normaliserPrestataireImport_: normaliserPrestataireImport_, notifierActivite: notifierActivite, numeroMax_: numeroMax_, objetRecetteCotisation_: objetRecetteCotisation_, objetsDepuisLignes_: objetsDepuisLignes_, onOpen: onOpen, ongletSansDonnees_: ongletSansDonnees_, ouvrirSauvegarde_: ouvrirSauvegarde_, payerEcheance: payerEcheance, payerEcheances: payerEcheances, payerUne_: payerUne_, pieceJointeBlob_: pieceJointeBlob_, planifierEcheances_: planifierEcheances_, premierParent_: premierParent_, preparerEntetes_: preparerEntetes_, preparerParametres_: preparerParametres_, prestatairesFictifs_: prestatairesFictifs_, prestatairesReels_: prestatairesReels_, purgerSauvegardes_: purgerSauvegardes_, rangerPieceJointe_: rangerPieceJointe_, recalculerAides_: recalculerAides_, recalculerInscrits_: recalculerInscrits_, recapitulatifActivite_: recapitulatifActivite_, recettesFictives_: recettesFictives_, referencesPrestataires_: referencesPrestataires_, regionDepuisCp_: regionDepuisCp_, reglesMetier_: reglesMetier_, reglesMouvement_: reglesMouvement_, reinitialiserDonnees: reinitialiserDonnees, reinscrire: reinscrire, relierAuxNouveauxPrestataires_: relierAuxNouveauxPrestataires_, rembourserEcheance: rembourserEcheance, renouvelerAdhesions: renouvelerAdhesions, reponse_: reponse_, reporterActivite: reporterActivite, reporterRenommageCategorie_: reporterRenommageCategorie_, restaurerSauvegarde: restaurerSauvegarde, resumeEnregistrement_: resumeEnregistrement_, resumeLigneImport_: resumeLigneImport_, retirerMarqueFin_: retirerMarqueFin_, sansAccentsMail_: sansAccentsMail_, sansAccents_: sansAccents_, sauvegardeMensuelle: sauvegardeMensuelle, sauvegarderMaintenant: sauvegarderMaintenant, sauvegardesDisponibles_: sauvegardesDisponibles_, schemaPourInterface_: schemaPourInterface_, setup: setup, sommesDues_: sommesDues_, sousCategoriePour_: sousCategoriePour_, sousDossier_: sousDossier_, statsImport_: statsImport_, styliserEntetes_: styliserEntetes_, supprimer: supprimer, supprimerFeuillesParDefaut_: supprimerFeuillesParDefaut_, supprimerLocation: supprimerLocation, supprimerParIds_: supprimerParIds_, telFictif_: telFictif_, telLisible_: telLisible_, testerImportAdherents: testerImportAdherents, texteVersIso_: texteVersIso_, texteVersNombre_: texteVersNombre_, trouverFichierImport_: trouverFichierImport_, typesCompatibles_: typesCompatibles_, usagesEnregistrement_: usagesEnregistrement_, validerObjet_: validerObjet_, verifierFichiers: verifierFichiers, verifierImport: verifierImport, verifierReferences_: verifierReferences_, verifierSauvegarde: verifierSauvegarde, versCellule_: versCellule_, viderPourRemplacement_: viderPourRemplacement_ };
+  return { actifALaDate_: actifALaDate_, activitesFictives_: activitesFictives_, adherentsFictifs_: adherentsFictifs_, adherentsReels_: adherentsReels_, ajouterEnBloc_: ajouterEnBloc_, ajouterJours_: ajouterJours_, analyserImport_: analyserImport_, anneeCotisationValide_: anneeCotisationValide_, annonceReussie_: annonceReussie_, annoncerSiPrevu_: annoncerSiPrevu_, annulerPaiement: annulerPaiement, annulerRemboursement: annulerRemboursement, appliquerDatesEcheances_: appliquerDatesEcheances_, arreterEnvoiMaillon: arreterEnvoiMaillon, arrondi2_: arrondi2_, assurerLignes_: assurerLignes_, assurerPrestataireAutre_: assurerPrestataireAutre_, attribuerIdsParDate_: attribuerIdsParDate_, aujourdhuiIso_: aujourdhuiIso_, avecVerrou_: avecVerrou_, avertissement_: avertissement_, baseId_: baseId_, budgetsDeDepart_: budgetsDeDepart_, c_: c_, calculerChamps_: calculerChamps_, carteColonnes_: carteColonnes_, categorieCotisation_: categorieCotisation_, categoriesDeDepart_: categoriesDeDepart_, champsImport: champsImport, changementsActivite_: changementsActivite_, chargerDonneesDeDepart_: chargerDonneesDeDepart_, chargerTout: chargerTout, cheminDossier_: cheminDossier_, classeur_: classeur_, cloturerActivite: cloturerActivite, completerCategoriesBureau_: completerCategoriesBureau_, contenuMaillon_: contenuMaillon_, contexteEcheance_: contexteEcheance_, contexte_: contexte_, controleInstallation_: controleInstallation_, controlesLecture_: controlesLecture_, convertirLecture_: convertirLecture_, corpsAnnonce_: corpsAnnonce_, corpsMaillon_: corpsMaillon_, corpsPointPaiements_: corpsPointPaiements_, correspondancePrestataires_: correspondancePrestataires_, cotisationsReglees_: cotisationsReglees_, creerCopieTest_: creerCopieTest_, dateIso_: dateIso_, datesEcheancesActivite_: datesEcheancesActivite_, datesLimitesPaiement_: datesLimitesPaiement_, decalerIso_: decalerIso_, demarrerEnvoiMaillon_: demarrerEnvoiMaillon_, depensesFictives_: depensesFictives_, deposerFichierMaillon: deposerFichierMaillon, deposerPieceJointe: deposerPieceJointe, desinscrire: desinscrire, desinscrireActivite: desinscrireActivite, destinatairesMaillon_: destinatairesMaillon_, deuxChiffres_: deuxChiffres_, doGet: doGet, domainePrestataire_: domainePrestataire_, dossierActivite_: dossierActivite_, dossierFiches_: dossierFiches_, dossierMaillon_: dossierMaillon_, dossierMemorise_: dossierMemorise_, dossierSauvegardes_: dossierSauvegardes_, echapperHtml_: echapperHtml_, echeancesFictives_: echeancesFictives_, ecrireEnregistrement_: ecrireEnregistrement_, ecrireImport_: ecrireImport_, ecrireLignesDeDepart_: ecrireLignesDeDepart_, ecrireRapportAssistant_: ecrireRapportAssistant_, ecrireRapportImport_: ecrireRapportImport_, effectuerSauvegarde_: effectuerSauvegarde_, emailUtilisateur_: emailUtilisateur_, empreinte_: empreinte_, enregistrer: enregistrer, enregistrerActivite: enregistrerActivite, enregistrerAdherentEtCotisation: enregistrerAdherentEtCotisation, enregistrerBudgets: enregistrerBudgets, enregistrerLocation: enregistrerLocation, enregistrerMaillon: enregistrerMaillon, enregistrerParametres: enregistrerParametres, envoiFait_: envoiFait_, envoisProgrammes: envoisProgrammes, envoyerAnnonce_: envoyerAnnonce_, envoyerFicheOrganisateur_: envoyerFicheOrganisateur_, envoyerLotMaillon_: envoyerLotMaillon_, envoyerMailTest: envoyerMailTest, envoyerMail_: envoyerMail_, envoyerPointPaiements: envoyerPointPaiements, envoyerPointPaiements_: envoyerPointPaiements_, envoyerRappelCotisations: envoyerRappelCotisations, envoyerTestAnnonce: envoyerTestAnnonce, envoyerTestMaillon: envoyerTestMaillon, estCopieTest_: estCopieTest_, estDansDossier_: estDansDossier_, estVide_: estVide_, ficheInscription_: ficheInscription_, filtrerOnglet_: filtrerOnglet_, formaterId_: formaterId_, genererFicheInscription: genererFicheInscription, genererId_: genererId_, hasard_: hasard_, heureNormalisee_: heureNormalisee_, horodatageFr_: horodatageFr_, idDossierDrive_: idDossierDrive_, idDrive_: idDrive_, imageMailBlob_: imageMailBlob_, importerDonnees: importerDonnees, include: include, infosImport: infosImport, inscriptionsFictives_: inscriptionsFictives_, inscrireActivite: inscrireActivite, inscrireActivites: inscrireActivites, inscrireUn_: inscrireUn_, installerDeclencheurs_: installerDeclencheurs_, isoFictif_: isoFictif_, isoVersDate_: isoVersDate_, isoVersFr_: isoVersFr_, jeuDeDepart_: jeuDeDepart_, journaliser_: journaliser_, lancerEnvoiMaillon: lancerEnvoiMaillon, ligneParId_: ligneParId_, lignesOnglet_: lignesOnglet_, lireEnregistrement_: lireEnregistrement_, lireExistants_: lireExistants_, lireFichierImport_: lireFichierImport_, lireJournal_: lireJournal_, lireParametres_: lireParametres_, lireTable_: lireTable_, listerSauvegardes: listerSauvegardes, maintenantIso_: maintenantIso_, majChampsActivite_: majChampsActivite_, majChamps_: majChamps_, majDiffusion: majDiffusion, marquerAnnoncesAnterieures_: marquerAnnoncesAnterieures_, menuInfoCopieTest: menuInfoCopieTest, menuOuvrirOutil: menuOuvrirOutil, menuSauvegarder: menuSauvegarder, menuSetup: menuSetup, messageLigneAutomatique_: messageLigneAutomatique_, messageSommesDues_: messageSommesDues_, mettreEnFormeJournal_: mettreEnFormeJournal_, mettreEnFormeTable_: mettreEnFormeTable_, migrerBudgetsFictifsLot1_: migrerBudgetsFictifsLot1_, miseAJourLot10_: miseAJourLot10_, miseAJourLot11_: miseAJourLot11_, miseAJourLot9_: miseAJourLot9_, mobilHomeFictif_: mobilHomeFictif_, modifierEcheance: modifierEcheance, momentAnnonce_: momentAnnonce_, momentMaillon_: momentMaillon_, momentRelance_: momentRelance_, nbInscrits_: nbInscrits_, nomComplet_: nomComplet_, nomDossierActivite_: nomDossierActivite_, nomFiche_: nomFiche_, normaliserEntete_: normaliserEntete_, normaliserEntree_: normaliserEntree_, normaliserLigneImport_: normaliserLigneImport_, normaliserPourEmpreinte_: normaliserPourEmpreinte_, normaliserPrestataireImport_: normaliserPrestataireImport_, notifierActivite: notifierActivite, numeroMax_: numeroMax_, objetRecetteCotisation_: objetRecetteCotisation_, objetsDepuisLignes_: objetsDepuisLignes_, onOpen: onOpen, ongletSansDonnees_: ongletSansDonnees_, ouvrirSauvegarde_: ouvrirSauvegarde_, payerEcheance: payerEcheance, payerEcheances: payerEcheances, payerUne_: payerUne_, pieceJointeBlob_: pieceJointeBlob_, planifierEcheances_: planifierEcheances_, premierParent_: premierParent_, preparerEntetes_: preparerEntetes_, preparerParametres_: preparerParametres_, prestatairesFictifs_: prestatairesFictifs_, prestatairesReels_: prestatairesReels_, purgerSauvegardes_: purgerSauvegardes_, rangerPieceJointe_: rangerPieceJointe_, recalculerAides_: recalculerAides_, recalculerInscrits_: recalculerInscrits_, recapitulatifActivite_: recapitulatifActivite_, recettesFictives_: recettesFictives_, referencesPrestataires_: referencesPrestataires_, regionDepuisCp_: regionDepuisCp_, reglesMetier_: reglesMetier_, reglesMouvement_: reglesMouvement_, reinitialiserDonnees: reinitialiserDonnees, reinscrire: reinscrire, relierAuxNouveauxPrestataires_: relierAuxNouveauxPrestataires_, rembourserEcheance: rembourserEcheance, renouvelerAdhesions: renouvelerAdhesions, reponse_: reponse_, reporterActivite: reporterActivite, reporterRenommageCategorie_: reporterRenommageCategorie_, reprendreEnvoiMaillon: reprendreEnvoiMaillon, restaurerSauvegarde: restaurerSauvegarde, resumeEnregistrement_: resumeEnregistrement_, resumeLigneImport_: resumeLigneImport_, retirerMarqueFin_: retirerMarqueFin_, sansAccentsMail_: sansAccentsMail_, sansAccents_: sansAccents_, sauvegardeMensuelle: sauvegardeMensuelle, sauvegarderMaintenant: sauvegarderMaintenant, sauvegardesDisponibles_: sauvegardesDisponibles_, schemaPourInterface_: schemaPourInterface_, setup: setup, sommesDues_: sommesDues_, sousCategoriePour_: sousCategoriePour_, sousDossier_: sousDossier_, statsImport_: statsImport_, styliserEntetes_: styliserEntetes_, supprimer: supprimer, supprimerFeuillesParDefaut_: supprimerFeuillesParDefaut_, supprimerLocation: supprimerLocation, supprimerMaillon: supprimerMaillon, supprimerParIds_: supprimerParIds_, telFictif_: telFictif_, telLisible_: telLisible_, testerImportAdherents: testerImportAdherents, texteVersIso_: texteVersIso_, texteVersNombre_: texteVersNombre_, trouverFichierImport_: trouverFichierImport_, typesCompatibles_: typesCompatibles_, usagesEnregistrement_: usagesEnregistrement_, validerObjet_: validerObjet_, verifierFichiers: verifierFichiers, verifierImport: verifierImport, verifierReferences_: verifierReferences_, verifierSauvegarde: verifierSauvegarde, versCellule_: versCellule_, viderPourRemplacement_: viderPourRemplacement_ };
 })();
 
 /* google.script.run simulé : JSON uniquement, Date interdite, fonctions « _ » privées */
@@ -7304,9 +7654,20 @@ document.addEventListener('DOMContentLoaded', function () {
               <div class="cases-ligne">
                 <label class="case"><input type="checkbox" data-champ="abonneFacebook"> Abonné à Facebook</label>
                 <label class="case"><input type="checkbox" data-champ="toutParMail"> Recevoir toutes les communications par mail</label>
-                <label class="case"><input type="checkbox" data-champ="recoitMaillon"> Souhaite recevoir le Maillon papier</label>
                 <label class="case"><input type="checkbox" data-champ="neRienEnvoyer"> Ne plus rien envoyer</label>
               </div>
+            </div>
+
+            <!-- lot 11 : le Maillon (21/12/2026) -->
+            <div class="form-group" id="adh-groupe-maillon">
+              <label class="form-label">Maillon</label>
+              <div class="cases-ligne">
+                <span class="maillon-question">Comment souhaite recevoir le Maillon :</span>
+                <label class="case"><input type="checkbox" data-champ="maillonMail"> Par Mail</label>
+                <label class="case"><input type="checkbox" data-champ="recoitMaillon"> Par Papier</label>
+                <label class="case"><input type="checkbox" data-champ="maillonRien"> Rien envoyer</label>
+              </div>
+              <div class="form-hint" id="adh-maillon-aide"></div>
             </div>
 
             <div class="form-group">
@@ -7424,6 +7785,74 @@ document.addEventListener('DOMContentLoaded', function () {
               <tbody id="ren-tbody"></tbody>
             </table>
           </div>
+        </div>
+      </div>
+
+      <!-- lot 11 : le Maillon par mail -->
+      <div class="panel" id="panneau-maillon">
+        <div class="panel-header">
+          <div class="panel-title">&#128240; Envoyer le Maillon par mail</div>
+          <span class="badge badge-blue" id="mai-badge"></span>
+        </div>
+        <div class="panel-body">
+          <div class="help-text" id="mai-destinataires"></div>
+          <form id="form-maillon" autocomplete="off" onsubmit="return false">
+            <input type="hidden" data-champ="id">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Numéro / titre <span class="required">*</span></label>
+                <input class="form-input" type="text" data-champ="titre" placeholder="ex. Le Maillon n° 112 — janvier 2027"></div>
+              <div class="form-group"><label class="form-label">Objet du mail</label>
+                <input class="form-input" type="text" data-champ="objet" placeholder="Vide = le numéro / titre">
+                <div class="form-hint">Ce que les adhérents voient dans leur boîte de réception.</div></div>
+            </div>
+            <div class="form-group"><label class="form-label">Texte du mail <span class="required">*</span></label>
+              <textarea class="form-textarea" rows="7" data-champ="texte" placeholder="Bonjour à toutes et à tous,&#10;&#10;Voici le nouveau numéro du Maillon…&#10;&#10;Bonne lecture,&#10;Le bureau des Brunants"></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Image dans le corps du mail (JPG ou PNG)</label>
+                <div class="pj-ligne">
+                  <input class="form-input" type="text" data-champ="imageMail" placeholder="Lien Google Drive, ou bouton à droite">
+                  <button type="button" class="btn btn-secondary btn-sm" id="mai-img-choisir">&#128444;&#65039; Choisir sur le PC</button>
+                  <input type="file" id="mai-img-fichier" class="hidden" accept=".jpg,.jpeg,.png">
+                </div>
+                <div class="form-hint">Souvent la couverture du Maillon : elle s'affiche sous le texte, sans ouvrir de pièce jointe. 5 Mo au plus.</div></div>
+              <div class="form-group"><label class="form-label">Le Maillon en pièce jointe (PDF)</label>
+                <div class="pj-ligne">
+                  <input class="form-input" type="text" data-champ="pieceJointe" placeholder="Lien Google Drive, ou bouton à droite">
+                  <button type="button" class="btn btn-secondary btn-sm" id="mai-pj-choisir">&#128206; Choisir sur le PC</button>
+                  <input type="file" id="mai-pj-fichier" class="hidden" accept=".pdf">
+                </div>
+                <div class="form-hint">Rangé automatiquement dans le dossier <strong>Maillon</strong> du Drive (Outil_Brunants/Maillon), s'il n'y est pas déjà. 20 Mo au plus.</div></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Envoi programmé le (facultatif)</label>
+                <div class="pj-ligne"><input class="form-input" type="date" id="mai-date"><input class="form-input" type="time" id="mai-heure" value="09:00" style="max-width:120px"></div>
+                <div class="form-hint">Vide = envoi dès que vous cliquez sur « Envoyer aux adhérents ».</div></div>
+              <div class="form-group"><div class="help-text" id="mai-mode"></div></div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="mai-nouveau">Nouveau Maillon</button>
+              <button type="button" class="btn btn-secondary" id="mai-apercu">&#128065;&#65039; Aperçu</button>
+              <button type="button" class="btn btn-secondary" id="mai-test">&#9993;&#65039; M'envoyer un test</button>
+              <button type="button" class="btn btn-secondary" id="mai-brouillon">&#128190; Enregistrer le brouillon</button>
+              <button type="button" class="btn btn-primary" id="mai-envoyer">&#128228; Envoyer aux adhérents</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel-body no-padding">
+          <div class="liste-aide">Les Maillons envoyés ou en préparation. Sans liste de diffusion, l'envoi se fait par lots (≈ 90 adhérents par jour, limite de Gmail) et reprend tout seul jusqu'au dernier destinataire.</div>
+          <div id="liste-maillons"></div>
+        </div>
+      </div>
+
+      <!-- lot 11 : publipostage du Maillon papier -->
+      <div class="panel" id="panneau-publipostage">
+        <div class="panel-header">
+          <div class="panel-title">&#128238; Maillon papier — listing pour le publipostage</div>
+          <span class="badge badge-blue" id="pub-badge"></span>
+        </div>
+        <div class="panel-body no-padding">
+          <div class="liste-aide">Une ligne par foyer (un couple à la même adresse = une seule enveloppe), pour les adhérents actifs qui ont coché <strong>« Par Papier »</strong>. Exportez en <strong>Excel</strong> ou en <strong>CSV</strong>, puis faites le publipostage (enveloppes, étiquettes) dans Word : Publipostage → Sélection des destinataires → Utiliser une liste existante.</div>
+          <div id="liste-publipostage"></div>
         </div>
       </div>
 
@@ -10991,7 +11420,7 @@ enregistrerRubrique('chantier-1', {
         { cle: 'type', titre: 'Type' },
         { cle: 'region', titre: 'Région' },
         { cle: 'sexe', titre: 'Sexe' },
-        { cle: 'maillon', titre: 'Maillon', valeur: function (a) { return a.recoitMaillon ? 'Maillon papier' : 'Pas de Maillon papier'; } },
+        { cle: 'maillon', titre: 'Maillon', valeur: function (a) { var m = adhModeMaillon(a); return /Mail/.test(m) && !a.email ? m + ' — sans e-mail' : m; } },   // lot 11
         { cle: 'mail', titre: 'Communications par mail', valeur: function (a) { return a.toutParMail ? 'Tout par mail' : 'Pas tout par mail'; } },
         { cle: 'participe', titre: 'Participation', valeur: function (a) { return CALC.aParticipe(a.id, APP.annee) ? 'Participant' : 'Non-participant'; } },
         { cle: 'aCompleter', titre: 'À compléter', valeur: adhACompleter }
@@ -11044,6 +11473,7 @@ enregistrerRubrique('chantier-1', {
       vide: 'Aucun ancien adhérent dans les archives.'
     });
 
+    maiInit();   // lot 11 : le Maillon par mail et le publipostage du Maillon papier
     adhNouvelleFiche();
   },
 
@@ -11067,6 +11497,7 @@ enregistrerRubrique('chantier-1', {
     adhRendreHistorique();
     adhPreparerListesCotisation();
     adhRendreRenouvellement();
+    maiRendre();
   }
 });
 
@@ -11217,13 +11648,15 @@ function adhCotisationParDefaut() {
 function adhNouvelleFiche() {
   var f = adhForm();
   remplirFormulaire(f, {
-    id: '', type: 'Titulaire', recoitMaillon: true, toutParMail: true, abonneFacebook: false, neRienEnvoyer: false,   // lot 9 : « tout par mail » coché par défaut
+    id: '', type: 'Titulaire', toutParMail: true, abonneFacebook: false, neRienEnvoyer: false,   // lot 9 : « tout par mail » coché par défaut
+    maillonMail: true, recoitMaillon: false, maillonRien: false,   // lot 11 : Maillon « Par Mail » par défaut
     desinscrit: false, deces: false, dateInscription: APP.d ? APP.d.aujourdhui : '',
     cotisation: APP.d ? APP.d.parametres.COTISATION_DEFAUT : ''
   });
   ADH.recherches.conjoint && ADH.recherches.conjoint.afficher();
   adhMajRegion();
   adhCasesFin();
+  adhMajMaillon();
   adhInitReglement(true);
   texteEl('adh-form-titre', 'Formulaire de saisie d\'un nouvel adhérent');
   texteEl('adh-form-badge', 'Nouvelle fiche');
@@ -11237,6 +11670,7 @@ function adhModifier(a) {
   ADH.recherches.conjoint.afficher();
   adhMajRegion();
   adhCasesFin();
+  adhMajMaillon();
   adhInitReglement(false);
   texteEl('adh-form-titre', 'Modifier ' + a.id + ' — ' + a.nom + ' ' + a.prenom);
   texteEl('adh-form-badge', CALC.situation(a) === 'Actif' ? 'Modification' : 'Fiche archivée');
@@ -11616,6 +12050,293 @@ function adhACompleter(a) {
   if (!a.mobile && !a.telFixe) r.push('Sans téléphone');
   if (!a.adresse || !a.codePostal || !a.ville) r.push('Adresse incomplète');
   return r.length ? r : ['Fiche complète'];
+}
+
+/* =====================================================================
+   LE MAILLON (lot 11, 21/12/2026)
+   Fiche : « Comment souhaite recevoir le Maillon : Par Mail · Par Papier · Rien envoyer ».
+   Envoi du Maillon par mail (texte, image, PDF rangé dans Outil_Brunants/Maillon) et
+   listing de publipostage du Maillon papier (une ligne par foyer, exports Excel et CSV).
+   ===================================================================== */
+
+/** « Mail + Papier », « Mail », « Papier », « Rien envoyer » ou « Non renseigné ». */
+function adhModeMaillon(a) {
+  if (a.maillonRien) return 'Rien envoyer';
+  if (a.maillonMail && a.recoitMaillon) return 'Mail + Papier';
+  if (a.maillonMail) return 'Mail';
+  if (a.recoitMaillon) return 'Papier';
+  return 'Non renseigné';
+}
+
+/** Cases du Maillon dans la fiche : « Rien envoyer » exclut les deux autres ; aide sous les cases. */
+function adhMajMaillon(source) {
+  var f = adhForm();
+  var mail = f.querySelector('[data-champ="maillonMail"]'), papier = f.querySelector('[data-champ="recoitMaillon"]'), rien = f.querySelector('[data-champ="maillonRien"]');
+  if (source === rien && rien.checked) { mail.checked = false; papier.checked = false; }
+  if ((source === mail || source === papier) && source.checked) rien.checked = false;
+  var email = f.querySelector('[data-champ="email"]').value.trim();
+  var adresse = f.querySelector('[data-champ="adresse"]').value.trim() && f.querySelector('[data-champ="codePostal"]').value.trim();
+  var aide = [];
+  if (mail.checked && !email) aide.push('&#9888;&#65039; « Par Mail » coché mais pas d\'adresse e-mail : le Maillon par mail ne lui parviendra pas.');
+  if (papier.checked && !adresse) aide.push('&#9888;&#65039; « Par Papier » coché mais l\'adresse postale est incomplète.');
+  if (!mail.checked && !papier.checked && !rien.checked) aide.push('Aucune case cochée : cette personne ne recevra pas le Maillon.');
+  if (f.querySelector('[data-champ="neRienEnvoyer"]').checked && (mail.checked || papier.checked)) aide.push('« Ne plus rien envoyer » est coché : il l\'emporte, le Maillon ne part pas.');
+  var el = document.getElementById('adh-maillon-aide');
+  el.innerHTML = aide.join('<br>');
+  el.classList.toggle('alerte', aide.length > 0);
+}
+
+var MAI = { taille: 90 };
+function maiForm() { return document.getElementById('form-maillon'); }
+
+/** Adhérents actifs qui reçoivent le Maillon par mail (même règle que le serveur). */
+function maiDestinataires() {
+  return T('Adherents').filter(function (a) {
+    return !CALC.estArchive(a) && (!a.dateFin || a.dateFin >= APP.d.aujourdhui) && a.maillonMail && !a.maillonRien && !a.neRienEnvoyer && a.email && RE_EMAIL.test(String(a.email).trim());
+  });
+}
+
+function maiInit() {
+  var f = adhForm();
+  ['maillonMail', 'recoitMaillon', 'maillonRien', 'neRienEnvoyer'].forEach(function (k) {
+    f.querySelector('[data-champ="' + k + '"]').addEventListener('change', function () {
+      if (k === 'neRienEnvoyer' && this.checked) { f.querySelector('[data-champ="maillonRien"]').checked = true; adhMajMaillon(f.querySelector('[data-champ="maillonRien"]')); return; }
+      adhMajMaillon(this);
+    });
+  });
+  ['email', 'adresse', 'codePostal'].forEach(function (k) { f.querySelector('[data-champ="' + k + '"]').addEventListener('input', function () { adhMajMaillon(); }); });
+
+  document.getElementById('mai-nouveau').onclick = function () { maiNouveau(); };
+  document.getElementById('mai-apercu').onclick = maiApercu;
+  document.getElementById('mai-test').onclick = maiTest;
+  document.getElementById('mai-brouillon').onclick = maiBrouillon;
+  document.getElementById('mai-envoyer').onclick = maiEnvoyer;
+  document.getElementById('mai-img-choisir').onclick = function () { document.getElementById('mai-img-fichier').click(); };
+  document.getElementById('mai-pj-choisir').onclick = function () { document.getElementById('mai-pj-fichier').click(); };
+  document.getElementById('mai-img-fichier').addEventListener('change', function () { maiDeposer(this, 'imageMail', /^image\/(jpeg|png)$/, 5, 'une image JPG ou PNG'); });
+  document.getElementById('mai-pj-fichier').addEventListener('change', function () { maiDeposer(this, 'pieceJointe', /^application\/pdf$/, 20, 'un fichier PDF'); });
+
+  APP.listes.maillons = new Liste({
+    conteneur: 'liste-maillons',
+    colonnes: [
+      { cle: 'titre', titre: 'Maillon', rendu: function (m) { return '<strong>' + echapper(m.titre) + '</strong>' + (m.objet && m.objet !== m.titre ? '<small>Objet : ' + echapper(m.objet) + '</small>' : ''); } },
+      { cle: 'dateCreation', titre: 'Créé le', type: 'date', classe: 'nowrap' },
+      { cle: 'statut', titre: 'Statut', type: 'liste', rendu: function (m) {
+          var c = { 'Brouillon': 'badge-gray', 'Programmé': 'badge-blue', 'En cours': 'badge-amber', 'Terminé': 'badge-green', 'Arrêté': 'badge-red' }[m.statut] || 'badge-gray';
+          return '<span class="badge ' + c + '">' + echapper(m.statut || 'Brouillon') + '</span>'; } },
+      { cle: 'envoi', titre: 'Destinataires', classe: 'nowrap', valeur: function (m) {
+          if (m.mode === 'Liste de diffusion') return 'liste de diffusion';
+          return m.nbPrevus ? (m.nbEnvoyes || 0) + ' / ' + m.nbPrevus : '—'; } },
+      { cle: 'pieceJointe', titre: 'Pièce jointe', filtre: false, valeur: function (m) { return m.pieceJointe || ''; }, rendu: function (m) { return m.pieceJointe ? lienJustificatif(m.pieceJointe) : '<span class="texte-discret">—</span>'; } },
+      { cle: 'suivi', titre: 'Suivi de l\'envoi', classe: 'diff-commentaire' }
+    ],
+    lignes: function () { return T('Maillons').slice(); },
+    triDefaut: { cle: 'dateCreation', sens: -1 },
+    actions: [
+      { cle: 'arreter', libelle: '&#9208;&#65039;', titre: 'Arrêter l\'envoi (ou annuler la programmation)', visible: function (m) { return m.statut === 'En cours' || m.statut === 'Programmé'; }, fn: maiArreter },
+      { cle: 'reprendre', libelle: '&#9654;&#65039;', titre: 'Reprendre l\'envoi', visible: function (m) { return m.statut === 'Arrêté' && m.aEnvoyer; }, fn: maiReprendre },
+      { cle: 'copier', libelle: '&#128203;', titre: 'Reprendre ce texte pour un nouveau Maillon', fn: maiCopier }
+    ],
+    modifier: maiModifier,
+    supprimer: maiSupprimer,
+    compact: true, dense: true, sansAnnee: true,
+    exportNom: 'maillons', exportTitre: 'Envois du Maillon',
+    vide: 'Aucun Maillon envoyé ni en préparation.'
+  });
+
+  APP.listes.publipostage = new Liste({
+    conteneur: 'liste-publipostage',
+    colonnes: [
+      { cle: 'destinataire', titre: 'Destinataire', rendu: function (x) { return '<strong>' + echapper(x.destinataire) + '</strong>' + (x.incomplete ? ' <span class="badge badge-amber" title="Adresse, code postal ou ville manquant">&#9888;&#65039; adresse incomplète</span>' : ''); },
+        exporter: [
+          { titre: 'Destinataire', valeur: function (x) { return x.destinataire; } },
+          { titre: 'Civilité', valeur: function (x) { return x.civilite; } },
+          { titre: 'Nom', valeur: function (x) { return x.nom; } },
+          { titre: 'Prénom(s)', valeur: function (x) { return x.prenoms; } }
+        ] },
+      { cle: 'adresse', titre: 'Adresse', exporter: [
+          { titre: 'Adresse', valeur: function (x) { return x.adresse; } },
+          { titre: 'Complément d\'adresse', valeur: function (x) { return x.complement; } }
+        ], valeur: function (x) { return [x.adresse, x.complement].filter(Boolean).join(', '); } },
+      { cle: 'codePostal', titre: 'Code postal', classe: 'nowrap' },
+      { cle: 'ville', titre: 'Ville' },
+      { cle: 'nb', titre: 'Personnes', type: 'nombre', classe: 'center' },
+      { cle: 'ids', titre: 'N° adhérent(s)', classe: 'nowrap', valeur: function (x) { return x.ids.join(', '); } }
+    ],
+    lignes: maiFoyers,
+    filtres: [{ cle: 'etatAdresse', titre: 'Adresse', valeur: function (x) { return x.incomplete ? 'Incomplète' : 'Complète'; } }],
+    // pas de tri par défaut : les foyers arrivent déjà triés par nom (maiFoyers)
+    modifier: function (x) { adhModifier(parId('Adherents', x.ids[0])); },
+    compact: true, dense: true, sansAnnee: true,
+    exportNom: 'publipostage_maillon', exportTitre: 'Publipostage du Maillon papier',
+    vide: 'Aucun adhérent actif n\'a coché « Par Papier ».'
+  });
+  maiNouveau(true);
+}
+
+/** Foyers qui reçoivent le Maillon papier : un couple à la même adresse = une seule ligne (une enveloppe). */
+function maiFoyers() {
+  var cles = function (a) { return [a.adresse, a.complementAdresse, a.codePostal].map(function (x) { return sansAccents(String(x || '')).toLowerCase().replace(/[^a-z0-9]/g, ''); }).join('|'); };
+  var eligibles = T('Adherents').filter(function (a) { return !CALC.estArchive(a) && (!a.dateFin || a.dateFin >= APP.d.aujourdhui) && a.recoitMaillon && !a.maillonRien && !a.neRienEnvoyer; });
+  var parId0 = {}; eligibles.forEach(function (a) { parId0[a.id] = a; });
+  var faits = {}, foyers = [];
+  eligibles.slice().sort(function (a, b) { return (a.nom + a.prenom).localeCompare(b.nom + b.prenom); }).forEach(function (a) {
+    if (faits[a.id]) return;
+    faits[a.id] = true;
+    var c = actConjoint(a);
+    var membres = [a];
+    if (c && parId0[c.id] && !faits[c.id] && cles(c) === cles(a)) { membres.push(c); faits[c.id] = true; }
+    // monsieur d'abord pour « M. et Mme »
+    membres.sort(function (x, y) { return (x.civilite === 'M.' ? 0 : 1) - (y.civilite === 'M.' ? 0 : 1); });
+    var noms = membres.map(function (m) { return m.nom; });
+    var civ = function (m) { return m.civilite || (m.sexe === 'F' ? 'Mme' : (m.sexe === 'H' ? 'M.' : '')); };
+    var dest, nom, prenoms, civilite;
+    if (membres.length === 1) {
+      civilite = civ(a); nom = a.nom; prenoms = a.prenom || '';
+      dest = [civilite, prenoms, nom].filter(Boolean).join(' ');
+    } else if (noms[0] === noms[1]) {
+      civilite = membres.map(civ).filter(Boolean).join(' et '); nom = noms[0]; prenoms = membres.map(function (m) { return m.prenom; }).filter(Boolean).join(' et ');
+      dest = [civilite, nom].filter(Boolean).join(' ');
+    } else {
+      civilite = membres.map(civ).filter(Boolean).join(' et '); nom = noms.join(' et '); prenoms = membres.map(function (m) { return m.prenom; }).filter(Boolean).join(' et ');
+      dest = membres.map(function (m) { return [civ(m), m.prenom, m.nom].filter(Boolean).join(' '); }).join(' et ');
+    }
+    foyers.push({ id: membres.map(function (m) { return m.id; }).join('+'), ids: membres.map(function (m) { return m.id; }), destinataire: dest, civilite: civilite, nom: nom, prenoms: prenoms,
+      adresse: a.adresse || '', complement: a.complementAdresse || '', codePostal: a.codePostal || '', ville: a.ville || '', nb: membres.length,
+      incomplete: !(a.adresse && a.codePostal && a.ville) });
+  });
+  return foyers;
+}
+
+function maiRendre() {
+  var dest = maiDestinataires();
+  var adresses = {};
+  dest.forEach(function (a) { adresses[String(a.email).trim().toLowerCase()] = true; });
+  var nbAdr = Object.keys(adresses).length;
+  var sansMail = T('Adherents').filter(function (a) { return !CALC.estArchive(a) && a.maillonMail && !a.maillonRien && !a.neRienEnvoyer && !a.email; }).length;
+  var liste = APP.d.parametres.EMAIL_LISTE;
+  document.getElementById('mai-destinataires').innerHTML = '<strong>' + dest.length + ' adhérent(s)</strong> reçoivent le Maillon par mail (' + nbAdr + ' adresse(s) différente(s)).' +
+    (sansMail ? ' &#9888;&#65039; ' + sansMail + ' ont « Par Mail » coché mais pas d\'adresse e-mail : ils ne le recevront pas (liste des adhérents, filtre Maillon « Mail — sans e-mail » : compléter l\'e-mail ou cocher « Par Papier »).' : '') +
+    (APP.d.parametres.MODE_ENTRAINEMENT ? '<br><strong>Mode entraînement</strong> : les envois partent uniquement vers l\'adresse de test.' : '');
+  document.getElementById('mai-mode').innerHTML = liste
+    ? '&#128231; Envoi en <strong>un seul mail</strong> à la liste de diffusion <strong>' + echapper(liste) + '</strong> (Administration → Paramètres).'
+    : '&#128230; Envoi <strong>par lots</strong> : ' + Math.min(MAI.taille, nbAdr) + ' adresses au plus par lot, environ <strong>' + Math.max(1, Math.ceil(nbAdr / MAI.taille)) + ' jour(s)</strong> pour tout envoyer (limite de Gmail). L\'outil reprend tout seul.';
+  var enCours = T('Maillons').filter(function (m) { return m.statut === 'En cours' || m.statut === 'Programmé'; }).length;
+  texteEl('mai-badge', enCours ? enCours + ' envoi(s) en cours ou programmé(s)' : T('Maillons').length + ' Maillon(s)');
+  APP.listes.maillons.rafraichir();
+  APP.listes.publipostage.rafraichir();
+  var foy = APP.listes.publipostage.affichees || [];
+  texteEl('pub-badge', maiFoyers().length + ' envoi(s) postal(aux) · ' + T('Adherents').filter(function (a) { return !CALC.estArchive(a) && a.recoitMaillon && !a.maillonRien && !a.neRienEnvoyer; }).length + ' adhérent(s)');
+  var id = maiForm().querySelector('[data-champ="id"]').value;
+  if (id && (!parId('Maillons', id) || parId('Maillons', id).statut !== 'Brouillon')) maiNouveau(true);
+}
+
+function maiNouveau(silencieux) {
+  remplirFormulaire(maiForm(), { id: '', titre: '', objet: '', texte: '', imageMail: '', pieceJointe: '' });
+  document.getElementById('mai-date').value = '';
+  document.getElementById('mai-heure').value = '09:00';
+  maiBoutons(true);
+  if (!silencieux) maiForm().querySelector('[data-champ="titre"]').focus();
+}
+function maiBoutons(modifiable) {
+  ['mai-brouillon', 'mai-envoyer'].forEach(function (b) { document.getElementById(b).disabled = !modifiable; });
+}
+function maiModifier(m) {
+  if (m.statut !== 'Brouillon') { notifier('« ' + m.titre + ' » est ' + m.statut.toLowerCase() + ' : il ne peut plus être modifié. Utilisez 📋 pour reprendre son texte dans un nouveau Maillon.', 'info'); return; }
+  remplirFormulaire(maiForm(), m);
+  document.getElementById('mai-date').value = m.dateProgrammee || '';
+  document.getElementById('mai-heure').value = m.heureProgrammee || '09:00';
+  APP.listes.maillons.surligner(m.id);
+  document.getElementById('panneau-maillon').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function maiCopier(m) {
+  remplirFormulaire(maiForm(), { id: '', titre: '', objet: '', texte: m.texte || '', imageMail: '', pieceJointe: '' });
+  document.getElementById('mai-date').value = '';
+  notifier('Texte de « ' + m.titre + ' » repris : indiquez le nouveau numéro, l\'image et le PDF.', 'info');
+  document.getElementById('panneau-maillon').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  maiForm().querySelector('[data-champ="titre"]').focus();
+}
+
+function maiLire() {
+  var o = lireFormulaire(maiForm());
+  var e = [];
+  if (!String(o.titre || '').trim()) e.push({ cle: 'titre', message: 'Indiquez le numéro / titre du Maillon.' });
+  if (!String(o.texte || '').trim()) e.push({ cle: 'texte', message: 'Rédigez le texte du mail.' });
+  afficherErreurs(maiForm(), e);
+  return e.length ? null : o;
+}
+
+function maiDeposer(entree, champ, typeOk, mo, quoi) {
+  var fichier = entree.files && entree.files[0];
+  if (!fichier) return;
+  if (!typeOk.test(fichier.type)) { notifier('Choisissez ' + quoi + '.', 'erreur'); entree.value = ''; return; }
+  if (fichier.size > mo * 1024 * 1024) { notifier('Fichier trop lourd (' + Math.round(fichier.size / 1048576) + ' Mo) : ' + mo + ' Mo au plus.', 'erreur'); entree.value = ''; return; }
+  var lecteur = new FileReader();
+  lecteur.onload = function () {
+    var b64 = String(lecteur.result).split(',')[1] || '';
+    appelServeur('deposerFichierMaillon', [fichier.name, fichier.type, b64], { attente: 'Envoi du fichier dans le dossier Maillon du Drive…' })
+      .then(function (rep) { maiForm().querySelector('[data-champ="' + champ + '"]').value = rep.url; })
+      .catch(function () {})
+      .then(function () { entree.value = ''; });
+  };
+  lecteur.readAsDataURL(fichier);
+}
+
+function maiApercu() {
+  var o = maiLire();
+  if (!o) return;
+  var pj = o.pieceJointe ? '<div class="apercu-pj">&#128206; Pièce jointe : ' + lienJustificatif(o.pieceJointe) + '</div>' : '<div class="apercu-pj texte-discret">Pas de pièce jointe.</div>';
+  fenetreFormulaire({
+    titre: 'Aperçu du mail du Maillon',
+    champsHtml: '<div class="apercu-mail"><div class="apercu-entete"><div><strong>De :</strong> Les Brunants</div>' +
+      '<div><strong>À :</strong> ' + (APP.d.parametres.EMAIL_LISTE ? echapper(APP.d.parametres.EMAIL_LISTE) + ' (liste de diffusion)' : 'compte des Brunants · adhérents « Par Mail » en copie cachée (Cci)') + '</div>' +
+      '<div><strong>Objet :</strong> ' + echapper(o.objet || o.titre) + '</div></div>' +
+      '<div class="apercu-corps">' + echapper(o.texte).replace(/\n/g, '<br>') +
+      (o.imageMail ? '<div class="apercu-image">&#128444;&#65039; Ici, l\'image s\'affiche dans le mail (' + lienJustificatif(o.imageMail) + ')</div>' : '') + '</div>' + pj + '</div>',
+    bouton: 'M\'envoyer un test'
+  }).then(function (r) { if (r) maiTest(); });
+}
+function maiTest() {
+  var o = maiLire();
+  if (!o) return;
+  appelServeur('envoyerTestMaillon', [o], { attente: 'Envoi du mail de test à votre adresse…' }).catch(function () {});
+}
+function maiBrouillon() {
+  var o = maiLire();
+  if (!o) return;
+  appelServeur('enregistrerMaillon', [o], { attente: 'Enregistrement du brouillon…' })
+    .then(function (rep) { maiForm().querySelector('[data-champ="id"]').value = rep.id; APP.listes.maillons.surligner(rep.id); }).catch(function () {});
+}
+function maiEnvoyer() {
+  var o = maiLire();
+  if (!o) return;
+  var date = document.getElementById('mai-date').value, heure = document.getElementById('mai-heure').value || '09:00';
+  if (date && date + ' ' + heure <= APP.d.aujourdhui + ' 00:00') { notifier('La date d\'envoi est passée : laissez-la vide pour envoyer maintenant.', 'erreur'); return; }
+  var dest = maiDestinataires(), liste = APP.d.parametres.EMAIL_LISTE;
+  if (!liste && !dest.length) { notifier('Aucun adhérent ne reçoit le Maillon par mail (case « Par Mail » et adresse e-mail).', 'erreur'); return; }
+  if (!o.pieceJointe && !o.imageMail) { /* simple texte : permis, on le signale dans la confirmation */ }
+  var message = (date ? 'Programmer l\'envoi de « ' + o.titre + ' » le ' + fmtDate(date) + ' à ' + heure + ' ?' : 'Envoyer maintenant « ' + o.titre + ' » ?') + '\n' +
+    (liste ? 'Un seul mail, à la liste de diffusion ' + liste + '.' : dest.length + ' adhérent(s) « Par Mail », en copie cachée, par lots d\'au plus ' + MAI.taille + ' par jour (reprise automatique).') +
+    (o.pieceJointe ? '' : '\nAttention : aucun Maillon en pièce jointe.') +
+    (APP.d.parametres.MODE_ENTRAINEMENT ? '\nMode entraînement : seule l\'adresse de test recevra les mails.' : '');
+  confirmer(message, { titre: 'Envoyer le Maillon', bouton: date ? 'Programmer' : 'Envoyer' }).then(function (ok) {
+    if (!ok) return;
+    appelServeur('lancerEnvoiMaillon', [o, { date: date, heure: heure }], { attente: date ? 'Programmation de l\'envoi…' : 'Envoi du premier lot du Maillon…' })
+      .then(function (rep) { maiNouveau(true); APP.listes.maillons.surligner(rep.id); }).catch(function () {});
+  });
+}
+function maiArreter(m) {
+  confirmer(m.statut === 'Programmé' ? 'Annuler la programmation de « ' + m.titre + ' » ? Il redeviendra un brouillon modifiable.' :
+    'Arrêter l\'envoi de « ' + m.titre + ' » ? ' + (m.nbEnvoyes || 0) + ' adhérent(s) l\'ont déjà reçu ; vous pourrez reprendre l\'envoi plus tard.', { titre: 'Arrêter', bouton: 'Arrêter' })
+    .then(function (ok) { if (ok) appelServeur('arreterEnvoiMaillon', [m.id], { attente: 'Arrêt…' }).catch(function () {}); });
+}
+function maiReprendre(m) {
+  appelServeur('reprendreEnvoiMaillon', [m.id], { attente: 'Reprise de l\'envoi…' }).catch(function () {});
+}
+function maiSupprimer(m) {
+  if (Number(m.nbEnvoyes || 0) > 0 || m.statut === 'En cours' || m.statut === 'Terminé') { notifier('« ' + m.titre + ' » est déjà parti chez des adhérents : il reste dans l\'historique.', 'info'); return; }
+  confirmer('Supprimer « ' + m.titre + ' » ? (Le PDF et l\'image restent dans le dossier Maillon du Drive.)', { titre: 'Supprimer', bouton: 'Supprimer', danger: true })
+    .then(function (ok) { if (ok) appelServeur('supprimerMaillon', [m.id], { attente: 'Suppression…' }).then(function () { maiNouveau(true); }).catch(function () {}); });
 }
 </script>
 <script>
@@ -14063,8 +14784,8 @@ enregistrerRubrique('administration', {
     document.getElementById('adm-reinitialiser').onclick = function () {
       var reels = APP.d.adherentsReels, presR = APP.d.prestatairesReels;
       confirmer((presR ? 'Vos ' + presR.nb + ' prestataires RÉELS sont conservés tels quels (les dépenses d\'entraînement leur sont rattachées).\n' : '') + (reels
-        ? 'Vos ' + reels.nb + ' adhérents RÉELS sont conservés tels quels, avec tout ce que vous avez complété dans leurs fiches.\nLes autres tables (activités, inscriptions, échéances, recettes, dépenses, budgets, prestataires, mobil-home, catégories) sont vidées puis rechargées avec le jeu d\'entraînement, sans inscriptions ni locations fictives.\nUne sauvegarde complète est faite juste avant. Les paramètres et le journal sont conservés.'
-        : 'Toutes les tables (adhérents, activités, inscriptions, échéances, recettes, dépenses, budgets, prestataires, mobil-home, catégories) vont être vidées puis rechargées avec le jeu d\'entraînement.\nUne sauvegarde complète est faite juste avant. Les paramètres et le journal sont conservés.'),
+        ? 'Vos ' + reels.nb + ' adhérents RÉELS sont conservés tels quels, avec tout ce que vous avez complété dans leurs fiches.\nLes autres tables (activités, inscriptions, échéances, recettes, dépenses, budgets, prestataires, mobil-home, envois du Maillon, catégories) sont vidées puis rechargées avec le jeu d\'entraînement, sans inscriptions ni locations fictives.\nUne sauvegarde complète est faite juste avant. Les paramètres et le journal sont conservés.'
+        : 'Toutes les tables (adhérents, activités, inscriptions, échéances, recettes, dépenses, budgets, prestataires, mobil-home, envois du Maillon, catégories) vont être vidées puis rechargées avec le jeu d\'entraînement.\nUne sauvegarde complète est faite juste avant. Les paramètres et le journal sont conservés.'),
         { titre: 'Réinitialiser les données d\'entraînement', bouton: 'Réinitialiser', danger: true, double: true })
         .then(function (ok) {
           if (ok) appelServeur('reinitialiserDonnees', [], { attente: 'Sauvegarde puis réinitialisation (environ une minute)…' }).catch(function () {});
@@ -14331,7 +15052,7 @@ var IMP_SYNONYMES = {
   email: ['mail', 'courriel', 'adressemail', 'adresseemail', 'email1'], email2: ['email2', 'mail2'],
   dateInscription: ['dateentreebrunants', 'dateadhesion', 'adhesion', 'inscription', 'dateentree'],
   rattacheA: ['rattachea', 'conjoint', 'rattache'], commentaire: ['remarques', 'observations', 'notes', 'commentaires'],
-  recoitMaillon: ['maillon', 'maillonpapier'], toutParMail: ['toutparmail', 'communicationsparmail'],
+  recoitMaillon: ['maillon', 'maillonpapier', 'maillonparpapier', 'parpapier'], maillonMail: ['maillonparmail', 'maillonmail', 'parmail'], maillonRien: ['maillonrienenvoyer', 'maillonrien', 'rienenvoyer'], toutParMail: ['toutparmail', 'communicationsparmail'],
   raisonSociale: ['raisonsociale', 'entreprise', 'societe', 'nomentreprise', 'prestataire', 'prestataires'], activite: ['domaine', 'secteur', 'activite'],
   objet: ['objet', 'objetetidentifiant', 'objetidentifiant', 'objetouidentifiant'], telephone: ['tel', 'telephone', 'telfixe', 'telephonefixe'],
   portable: ['portable', 'mobile', 'gsm', 'telportable'], siteWeb: ['siteweb', 'site', 'siteinternet', 'web'],

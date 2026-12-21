@@ -41,7 +41,7 @@ const ss = G('FauxGAS.classeurLie');
 const onglets = ss.feuilles.map(f => f.nom);
 verif(ss.nom === 'Brunants_Donnees', 'classeur renommé Brunants_Donnees');
 verif(JSON.stringify(onglets) === JSON.stringify(['Adherents', 'Activites', 'Inscriptions', 'Echeances', 'Recettes', 'Depenses',
-  'Categories', 'Budgets', 'Prestataires', 'MobilHome', 'Parametres', 'Journal']), '12 onglets dans l\'ordre, « Feuille 1 » supprimée : ' + onglets.join(', '));
+  'Categories', 'Budgets', 'Prestataires', 'MobilHome', 'Maillons', 'Parametres', 'Journal']), '13 onglets dans l\'ordre (Maillons : lot 11), « Feuille 1 » supprimée : ' + onglets.join(', '));
 const props = G('FauxGAS.proprietes');
 const racine = G('DriveApp.getFolderById(FauxGAS.proprietes.ID_DOSSIER)');
 verif(racine.nom === 'Outil_Brunants', 'dossier Outil_Brunants créé');
@@ -123,7 +123,7 @@ verif(d.tables.Budgets.some(b => b.id === 'BUD-2027-02' && b.montant === 1200.5)
 verif(!d.tables.Budgets.some(b => b.id === 'BUD-2027-01'), 'année illisible : ligne ignorée');
 const a1 = d.tables.Adherents.find(a => a.id === 'ADH-0001');
 verif(a1 && a1.codePostal === '01000' && a1.region === 'Province' && a1.mobile === '0612345678', 'CP 1000 → 01000, région calculée, 0 du mobile restauré');
-verif(a1 && a1.dateNaissance === '' && a1.dateInscription === '2020-01-05' && a1.abonneFacebook === true && a1.recoitMaillon === true, 'date impossible vidée, date Sheets lue, « oui » → vrai, Maillon vide → Oui par défaut');
+verif(a1 && a1.dateNaissance === '' && a1.dateInscription === '2020-01-05' && a1.abonneFacebook === true && a1.recoitMaillon === false && a1.maillonMail === true, 'date impossible vidée, date Sheets lue, « oui » → vrai, Maillon vide → par mail (lot 11), pas par papier');
 verif(!d.tables.Adherents.some(a => a.id === 'ADH-0002'), 'adhérent avec date d\'inscription illisible ignoré');
 const av = d.avertissements;
 console.log('    Avertissements :'); av.forEach(a => console.log('      [' + a.niveau + '] ' + a.table + ' ligne ' + a.ligne + ' : ' + a.motif));

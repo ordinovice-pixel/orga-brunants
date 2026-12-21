@@ -19,7 +19,7 @@
  * =====================================================================
  */
 
-var VERSION_OUTIL = 'Lot 10 — réunion du 09/12 : diffusion des plaquettes, recettes prévues, exports, mobil-home (décembre 2026)';
+var VERSION_OUTIL = 'Lot 11 — le Maillon : par mail, par papier, envoi et publipostage (décembre 2026)';
 
 /* ---------------------------------------------------------------------
  * Listes de valeurs autorisées (listes déroulantes)
@@ -32,6 +32,7 @@ var LISTES = {
   MOTIF_FIN: ['Déménagement', 'Non renouvellement', 'Décès', 'Santé', 'Autre'],
   STATUT_ACT: ['En préparation', 'Ouvert aux inscriptions', 'Complet', 'Terminé', 'Annulé'],
   STATUT_INS: ['Inscrit', 'Désinscrit'],
+  STATUT_MAILLON: ['Brouillon', 'Programmé', 'En cours', 'Terminé', 'Arrêté'],   // lot 11
   BUDGETE: ['Budgété', 'Hors budget'],
   ORIGINE_REC: ['Saisie manuelle', 'Automatique', 'Remboursement'],
   ORIGINE_DEP: ['Saisie manuelle', 'Automatique', 'Remboursement'],
@@ -99,7 +100,7 @@ var SCHEMA = {
       c_('cotisation', 'Cotisation (€)', 'montant', { defautParam: 'COTISATION_DEFAUT' }),
       c_('abonneFacebook', 'Abonné Facebook', 'oui_non', { defaut: false }),
       c_('toutParMail', 'Recevoir toutes les communications par mail', 'oui_non', { defaut: false }),
-      c_('recoitMaillon', 'Souhaite recevoir le Maillon papier', 'oui_non', { defaut: true, anciensTitres: ['Souhaite recevoir le Maillon'] }),
+      c_('recoitMaillon', 'Maillon par papier', 'oui_non', { defaut: false, anciensTitres: ['Souhaite recevoir le Maillon papier', 'Souhaite recevoir le Maillon'] }),   // lot 11 : « Par Papier »
       c_('rattacheA', 'Rattaché à (ID conjoint)', 'ref', { table: 'Adherents' }),
       c_('neRienEnvoyer', 'Ne plus rien envoyer', 'oui_non', { defaut: false }),
       c_('deces', 'Décès', 'oui_non', { defaut: false }),
@@ -108,7 +109,10 @@ var SCHEMA = {
       c_('dateFin', 'Date de fin', 'date'),
       c_('motifFin', 'Motif de fin', 'liste', { valeurs: LISTES.MOTIF_FIN }),
       c_('commentaire', 'Commentaire', 'texte'),
-      c_('cotisationOfferte', 'Cotisation offerte pour l\'année (inscription en fin d\'année)', 'nombre', { min: 2000, max: 2100, entier: true, serveur: true })   // lot 10
+      c_('cotisationOfferte', 'Cotisation offerte pour l\'année (inscription en fin d\'année)', 'nombre', { min: 2000, max: 2100, entier: true, serveur: true }),   // lot 10
+      // lot 11 : comment l'adhérent souhaite recevoir le Maillon (Par Mail / Par Papier / Rien envoyer)
+      c_('maillonMail', 'Maillon par mail', 'oui_non', { defaut: true }),
+      c_('maillonRien', 'Maillon : rien envoyer', 'oui_non', { defaut: false })
     ]
   },
 
@@ -304,6 +308,31 @@ var SCHEMA = {
       c_('conjointId', 'Conjoint qui part aussi (ID adhérent)', 'ref', { table: 'Adherents' }),
       c_('aideConjoint', 'Dont aide pour le conjoint (€)', 'montant')
     ]
+  },
+
+  // lot 11 : chaque numéro du Maillon envoyé par mail (texte, image, PDF, suivi de l'envoi par lots)
+  Maillons: {
+    libelle: 'Maillon', feminin: false, facultatif: true,   // facultatif : absent des sauvegardes d'avant le lot 11
+    id: { prefixe: 'MAI', champAnnee: 'dateCreation', chiffres: 3 },
+    champs: [
+      c_('id', 'ID', 'id'),
+      c_('titre', 'Numéro / titre', 'texte', { requis: true, lecture: true }),
+      c_('dateCreation', 'Créé le', 'date', { requis: true, lecture: true }),
+      c_('objet', 'Objet du mail', 'texte'),
+      c_('texte', 'Texte du mail', 'texte'),
+      c_('imageMail', 'Image dans le corps du mail (lien Drive)', 'texte'),
+      c_('pieceJointe', 'Maillon en pièce jointe (lien Drive)', 'texte'),
+      c_('dateProgrammee', 'Envoi programmé le', 'date'),
+      c_('heureProgrammee', "Heure d'envoi (HH:MM)", 'texte'),
+      c_('statut', 'Statut', 'liste', { valeurs: LISTES.STATUT_MAILLON, defaut: 'Brouillon', serveur: true }),
+      c_('mode', "Mode d'envoi", 'texte', { serveur: true }),
+      c_('nbPrevus', 'Destinataires prévus', 'nombre', { serveur: true }),
+      c_('nbEnvoyes', 'Déjà envoyés', 'nombre', { serveur: true }),
+      c_('aEnvoyer', 'Reste à envoyer (ID adhérents)', 'texte', { serveur: true }),
+      c_('envoyesIds', 'Déjà envoyés (ID adhérents)', 'texte', { serveur: true }),
+      c_('nbLots', 'Lots envoyés', 'nombre', { serveur: true }),
+      c_('suivi', "Suivi de l'envoi", 'texte', { serveur: true })
+    ]
   }
 };
 
@@ -311,7 +340,7 @@ var SCHEMA = {
 var TABLES_DONNEES = Object.keys(SCHEMA);
 
 /** Tables modifiables par la saisie générique (élargi à chaque lot). */
-var TABLES_EDITABLES = ['Categories', 'Adherents', 'Recettes', 'Depenses', 'Budgets', 'Prestataires', 'Activites'];
+var TABLES_EDITABLES = ['Categories', 'Adherents', 'Recettes', 'Depenses', 'Budgets', 'Prestataires', 'Activites'];   // Maillons : fonctions dédiées (lot 11)
 
 /* ---------------------------------------------------------------------
  * Paramètres (onglet Parametres : Clé | Paramètre | Valeur | Description)
@@ -340,7 +369,9 @@ var PARAMETRES_DEF = [
   { cle: 'COTISATION_ANNEE_COTISEE', libelle: "Cotisation payée d'avance : recette dans le budget de l'année cotisée", type: 'oui_non', defaut: false,
     description: "Non (par défaut) : la recette est datée du jour du paiement (une cotisation 2027 payée en décembre 2026 compte dans le budget 2026). Oui : elle est datée du 1er janvier de l'année cotisée (budget 2027), la date réelle restant en commentaire." },
   { cle: 'COTISATION_DATE_LIMITE', libelle: 'Date limite des cotisations (JJ/MM)', type: 'texte', defaut: '31/03',
-    description: "Passé cette date, le tableau de bord signale les cotisations de l'année non réglées." }
+    description: "Passé cette date, le tableau de bord signale les cotisations de l'année non réglées." },
+  { cle: 'MAILLON_MARGE_QUOTA', libelle: 'Maillon : envois gardés chaque jour pour les autres mails', type: 'nombre', defaut: 10,
+    description: "Le Maillon part par lots, dans la limite du quota quotidien de Gmail (≈ 100 destinataires par jour) : ce nombre d'envois reste disponible pour les annonces d'activités et les autres mails. Sans effet si une liste de diffusion est renseignée (envoi unique)." }
 ];
 
 var TITRES_PARAMETRES = ['Clé', 'Paramètre', 'Valeur', 'Description'];
@@ -1162,10 +1193,17 @@ function reglesMetier_(table, o, existants, ctx, mode) {
   if (table === 'Prestataires') {
     return o.id === ID_PRESTATAIRE_AUTRE ? ['L\'entrée « Autre » (' + ID_PRESTATAIRE_AUTRE + ') est permanente : elle ne peut pas être modifiée.'] : [];
   }
+  if (table === 'Maillons') {
+    if (o.statut && o.statut !== 'Brouillon') return ['Ce Maillon est déjà ' + (o.statut === 'Programmé' ? 'programmé' : 'en cours d\'envoi ou envoyé') + ' : il ne peut plus être modifié.'];
+    if (o.heureProgrammee && !heureNormalisee_(o.heureProgrammee)) return ['« Heure d\'envoi » : format HH:MM attendu (ex. 09:00).'];
+    return [];
+  }
   if (table !== 'Adherents') return [];
   var e = [];
   var auj = aujourdhuiIso_(ctx);
   if (o.nom) o.nom = String(o.nom).toUpperCase();
+  // lot 11 : « Rien envoyer » pour le Maillon décoche « Par Mail » et « Par Papier »
+  if (o.maillonRien === true) { o.maillonMail = false; o.recoitMaillon = false; }
 
   // Fin d'adhésion : décès ou désinscription
   if (o.motifFin === 'Décès' && !o.deces) { o.deces = true; if (!o.dateDeces) o.dateDeces = o.dateFin; }
@@ -1522,4 +1560,4 @@ function sousCategoriePour_(categories, table, categorie, sous) {
     return c.categorie === categorie && normaliserEntete_(c.sousCategorie) === normaliserEntete_(sous) && types.indexOf(c.type) >= 0;
   }) ? sous : '';
 }
-var EMPREINTE_DONNEES_GS = 'fe97908a';   // Fin du fichier Donnees.gs : rien après cette ligne.
+var EMPREINTE_DONNEES_GS = '22ed87f9';   // Fin du fichier Donnees.gs : rien après cette ligne.
