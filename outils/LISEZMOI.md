@@ -31,7 +31,8 @@ tar xzf chart.js-4.4.1.tgz -C cj && tar xzf chartjs-plugin-datalabels-2.2.0.tgz 
 |---|---|
 | `construire_apercu.py` | `Apercu_local_Brunants.html` : le vrai code + le simulateur dans une seule page, pour une démonstration hors ligne |
 | `construire_assistant_installation.py` | `Assistant_installation.html` : les 21 fichiers, un bouton « Copier » chacun |
-| `construire_assistant_mise_a_jour.py <lot> <dossier de référence> [lot précédent]` | `Assistant_mise_a_jour_Lot<lot>.html` : seulement les fichiers modifiés depuis la référence |
+| `construire_assistant_mise_a_jour.py <lot> <dossier de référence> [lot précédent]` | `Assistant_mise_a_jour_Lot<lot>.html` : seulement les fichiers modifiés depuis la référence ; on teste le collage d'abord, « Fait » ne se coche qu'après un test réussi (règle de Jeff, 21/12/2026) |
+| `test_assistant_mise_a_jour.py <assistant>` | Contrôle de l'assistant de mise à jour : aucune case « Fait » cochée d'avance ni à la main, « Vérifier le collage » sur chaque carte (à lancer avant chaque livraison) |
 | `construire_modele_import.py` | `Modele_import_adherents.xlsx` : un onglet par table importable + aide |
 | `empreintes.py` | Marques de fin et empreintes des fichiers de `apps_script/` (contrôle du copier-coller au lancement de `setup`) ; appelé par les autres générateurs, `--verifier` pour un simple contrôle |
 

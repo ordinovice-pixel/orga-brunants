@@ -38,7 +38,9 @@
   button.copier { font:inherit; font-size:15px; font-weight:700; padding:9px 16px; border:none; border-radius:6px; background:var(--primary); color:#fff; cursor:pointer; white-space:nowrap; }
   button.copier:hover { background:#144766; }
   button.copier.ok { background:var(--green); }
-  label.fait { font-size:15px; display:flex; gap:6px; align-items:center; cursor:pointer; white-space:nowrap; }
+  label.fait { font-size:15px; display:flex; gap:6px; align-items:center; cursor:help; white-space:nowrap; }
+  label.fait input:disabled { cursor:help; }
+  .carte.fait label.fait { color:var(--green); font-weight:700; }
   label.fait input { width:18px; height:18px; }
   code { background:#F2F3F4; padding:1px 6px; border-radius:4px; font-family:Consolas,monospace; font-size:15px; }
   kbd { background:#fff; border:1px solid #BFC5CA; border-bottom-width:2px; border-radius:4px; padding:0 5px; font-family:inherit; font-size:14px; }
@@ -70,8 +72,9 @@
     <ol style="margin:6px 0 0">
       <li><b>📋 Copier le contenu</b> ici ;</li>
       <li>dans Apps Script, cliquez sur le fichier du même nom, puis <b>cliquez dans la zone de code</b> (le curseur doit clignoter dans le code : un clic sur le nom du fichier ne suffit pas) ; <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd> ;</li>
-      <li><b>contrôle</b> : toujours dans le code, <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, puis collez dans <b>🔎 Vérifier le collage</b> de la carte. L'assistant compare avec l'original, ligne par ligne, et coche <b>Fait</b> si tout est identique.</li>
+      <li><b>contrôle</b> : toujours dans le code, <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, puis collez dans <b>🔎 Vérifier le collage</b> de la carte (il s'ouvre tout seul après « Copier le contenu »). L'assistant compare avec l'original, ligne par ligne.</li>
     </ol>
+    <div style="margin-top:6px"><b>La case « Fait » ne se coche pas à la main</b> : elle reste décochée tant que le collage n'a pas été testé, et se coche <b>toute seule</b> quand le contrôle répond « ✔ Identique à l'original ». Si un nouveau test trouve une différence, elle se décoche.</div>
     <div style="margin-top:6px">Contrôle rapide : <kbd>Ctrl</kbd>+<kbd>Fin</kbd> dans le fichier ; la dernière ligne doit être celle indiquée sur la carte (elle porte le <b>nom du fichier</b> et son empreinte). Et de toute façon, <b>setup vérifie tous les fichiers avant de démarrer</b> : s'il en manque un, s'il est incomplet, collé à la place d'un autre ou resté dans une ancienne version, il s'arrête sans rien modifier et donne la liste des fichiers à recopier.</div></div>
   <div class="progression"><strong id="compteur">0 / 9</strong><div class="barre"><div id="barre"></div></div><span class="info">fichiers remplacés</span></div>
   <div id="liste"></div>
@@ -98,7 +101,8 @@
 <script>
 (function () {
   var fichiers = JSON.parse(document.getElementById('donnees').textContent);
-  var CLE = 'brunants-mise-a-jour-lot11';
+  // la case « Fait » n'est cochée que par un contrôle réussi (jamais à la main) : clé propre à cette règle
+  var CLE = 'brunants-mise-a-jour-lot11-verifie';
   var faits = {};
   try { faits = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { faits = {}; }
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(faits)); } catch (e) {} }
@@ -111,7 +115,7 @@
       '<div class="info">' + f.lignes + ' ligne(s) · ' + f.taille + ' Ko</div>' +
       '<div class="fin-attendue">Dernière ligne (<kbd>Ctrl</kbd>+<kbd>Fin</kbd>) : <code></code></div></div>' +
       '<div class="actions"><button class="copier" type="button">📋 Copier le contenu</button>' +
-      '<label class="fait"><input type="checkbox"> Fait</label></div>' +
+      '<label class="fait" title="Se coche toute seule quand « Vérifier le collage » répond « Identique à l\'original »"><input type="checkbox" disabled> Fait</label></div>' +
       '<div class="consigne">' + f.consigne + '</div>' +
       '<details class="verif"><summary>🔎 Vérifier le collage</summary>' +
       '<div>Dans Apps Script, dans le code de <b></b> : <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, puis collez ci-dessous (<kbd>Ctrl</kbd>+<kbd>V</kbd>).</div>' +
@@ -130,11 +134,12 @@
     var bouton = c.querySelector('button'), coche = c.querySelector('input');
     coche.checked = !!faits[f.fichier];
     c.classList.toggle('fait', coche.checked);
-    coche.addEventListener('change', function () { faits[f.fichier] = coche.checked; sauver(); c.classList.toggle('fait', coche.checked); maj(); });
+    // pas de coche à la main : seul le contrôle du collage coche ou décoche « Fait »
     bouton.addEventListener('click', function () {
       copier(f.contenu).then(function () {
         bouton.textContent = '✔ Copié — collez dans ' + f.affiche; bouton.classList.add('ok');
         setTimeout(function () { bouton.textContent = '📋 Copier le contenu'; bouton.classList.remove('ok'); }, 4000);
+        c.querySelector('details.verif').open = true;   // étape suivante : tester le collage
       }, function () { alert('La copie automatique a échoué. Ouvrez ' + f.fichier + ' (dossier apps_script) avec le Bloc-notes, puis Ctrl+A et Ctrl+C.'); });
     });
     liste.appendChild(c);
