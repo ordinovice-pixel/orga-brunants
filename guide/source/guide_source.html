@@ -144,6 +144,13 @@ kbd, .bouton { display: inline-block; font: inherit; font-size: 14.5px; font-wei
 .encadre.astuce { background: var(--astuce); border-left: 4px solid #F1C40F; } .encadre.astuce::before { content: '💡'; }
 .encadre.attention { background: var(--attention); border-left: 4px solid var(--red); } .encadre.attention::before { content: '⚠️'; }
 .encadre.auto { background: var(--auto); border-left: 4px solid var(--green); } .encadre.auto::before { content: '🔁'; }
+table.comparatif { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 14px; }
+table.comparatif th { background: var(--primary, #1A5276); color: #fff; text-align: left; padding: 6px 8px; font-weight: 600; }
+table.comparatif td { border-bottom: 1px solid #D5D8DC; padding: 6px 8px; vertical-align: top; }
+table.comparatif tbody tr:nth-child(even) td { background: rgba(0,0,0,0.025); }
+table.comparatif td:first-child { font-weight: 600; }
+h5.sous-partie { font-size: 15px; color: var(--primary, #1A5276); margin: 18px 0 6px; }
+@media (max-width: 640px) { table.comparatif { font-size: 12.5px; } table.comparatif th, table.comparatif td { padding: 4px; } }
 .encadre.info { background: var(--info); border-left: 4px solid var(--secondary); } .encadre.info::before { content: 'ℹ️'; }
 .encadre > strong:first-child { display: block; }
 
@@ -337,6 +344,7 @@ footer.pied { text-align: center; color: var(--mid); font-size: 14px; padding: 2
         <li><a href="#tuto-desinscrire">enregistrer le départ d'un adhérent</a></li>
         <li><a href="#tuto-deces">enregistrer un décès</a></li>
         <li><a href="#adh-reinscrire">faire revenir un ancien adhérent</a></li>
+        <li><a href="#adh-maillon-explications">comprendre l'envoi du Maillon (groupe ou lots)</a></li>
         <li><a href="#tuto-maillon-mail">envoyer le Maillon par mail</a></li>
         <li><a href="#tuto-maillon">sortir la liste du Maillon papier (publipostage)</a></li>
         <li><a href="#adh-historique">voir les activités suivies par un adhérent</a></li>

@@ -1,6 +1,6 @@
 # 08 — Leçons apprises et procédures
 
-Mise à jour : 14/11/2026
+Mise à jour : 21/12/2026
 
 ## Procédure : mettre à jour l'outil après un nouveau lot
 
@@ -63,3 +63,4 @@ Mise à jour : 14/11/2026
 - Si le contrôle bloquait à tort (calcul d'empreinte différent chez Google), issue de secours : Paramètres du projet → Propriétés du script → `CONTROLE_FICHIERS` = `desactive`, puis prévenir Claude.
 - **Tests qui dépendent du jour** (12/12) : en décembre, « aujourd'hui + 20 jours » tombe l'année suivante. Les scripts de captures et de tests créent leurs activités d'exemple dans l'année affichée (au plus tard le 30/12) et calculent la date de report à partir de la date de l'activité, pas du jour.
 - **Changer une règle de gestion déjà en service** (aides mobil-home, 12/12) : la décision remplacée est barrée et renvoie vers la nouvelle ; `setup` recalcule une fois les données existantes (propriété `LOT10_MIGRE`) ; les anciens tests qui encodaient l'ancienne règle sont réécrits, pas supprimés.
+- **À chaque lot, guide et memory bank** (rappel de Jeff, 21/12) : mettre à jour le guide de l'utilisateur (fiches, tutos, captures, glossaire, « Je veux… », recherche) et la memory bank du projet (02 à 08, puis synchronisation des documents du projet). Pour une fonction qui envoie des mails ou dépend d'un réglage (quota, liste de diffusion), le guide explique **ce qui se passe** du point de vue de la personne qui s'en sert (étapes, ce que reçoit l'adhérent, cas « groupe » / « lots »), pas seulement les boutons.

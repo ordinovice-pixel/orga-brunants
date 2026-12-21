@@ -48,7 +48,7 @@
     adhesions: ['renouvellement', 'adhesion'],
     // 05/12
     budgete: ['cout budgete', 'budget prevu global'],
-    groupe: ['cocher les paiements de plusieurs inscrits', 'saisie groupee'],
+    groupe: ['cocher les paiements de plusieurs inscrits', 'saisie groupee', 'liste de diffusion', 'groupe google'],
     depenses: ['payé par les adhérents', 'depenses'],
     // lot 9
     cloturer: ['cloture', 'terminee', 'recapitulatif'],
@@ -142,6 +142,8 @@
     sauvegarde: ['sauvegarder', 'copie'],
     maillon: ['maillon papier', 'envoyer le maillon par mail', 'publipostage'],
     publipostage: ['maillon papier', 'publipostage'],
+    lots: ['envoi par lots'],
+    quota: ['envoi par lots', 'liste de diffusion'],
     conjoint: ['conjoint'],
     epoux: ['conjoint'],
     epouse: ['conjoint'],

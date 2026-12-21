@@ -203,6 +203,64 @@
       <div class="encadre info">La recette est datée du jour du paiement : une cotisation 2027 payée en décembre 2026 compte dans le budget 2026. Un paramètre permet de la dater du 1er janvier de l'année cotisée (choix à faire avec la trésorière).</div>
     </article>
 
+    <article class="fiche" id="adh-maillon-explications" data-mots="maillon comment ca marche envoi groupe google liste de diffusion lots quota 100 jours patrice drive dossier maillon copie piece jointe image corps du mail destinataires couple cci questions">
+      <h4>Le Maillon : comment ça marche <span class="ou">à lire par Patrice et Guy</span></h4>
+      <p>Depuis le lot 11, l'outil gère tout le Maillon : <strong>qui le reçoit et comment</strong> (Guy, dans les fiches), <strong>l'envoi par mail</strong> (Patrice) et <strong>la liste des enveloppes</strong> pour le Maillon papier.</p>
+
+      <h5 class="sous-partie">1. Qui reçoit quoi</h5>
+      <table class="comparatif">
+        <thead><tr><th>Cases cochées dans la fiche</th><th>Maillon par mail</th><th>Maillon papier</th></tr></thead>
+        <tbody>
+          <tr><td>Par Mail</td><td>✔ (s'il y a une adresse e-mail)</td><td>—</td></tr>
+          <tr><td>Par Papier</td><td>—</td><td>✔ (dans le listing de publipostage)</td></tr>
+          <tr><td>Par Mail + Par Papier</td><td>✔</td><td>✔</td></tr>
+          <tr><td>Rien envoyer</td><td>—</td><td>—</td></tr>
+          <tr><td>« Ne plus rien envoyer » (Communications)</td><td>— (l'emporte sur tout)</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <p>Les adhérents partis (archives : décès, désinscription) ne reçoivent jamais le Maillon. À la mise à jour du lot 11, <strong>tout le monde a été mis « Par Mail »</strong> et ceux qui recevaient le papier l'ont gardé : Guy ajuste ensuite selon les demandes. Une personne « Par Mail » <strong>sans adresse e-mail</strong> ne reçoit rien : filtre Maillon « Mail — sans e-mail » de la liste des adhérents, pour compléter l'e-mail ou cocher « Par Papier ».</p>
+
+      <h5 class="sous-partie">2. Ce qui se passe quand Patrice envoie le Maillon</h5>
+      <ol class="etapes">
+        <li><strong>Il rédige le mail dans l'outil</strong> : numéro / titre, objet (ce que les adhérents voient dans leur boîte), texte libre. Le texte est gardé tel quel, avec ses retours à la ligne.</li>
+        <li><strong>Il choisit l'image du corps du mail</strong> (la couverture, en JPG ou PNG) : elle s'affichera <strong>sous le texte, directement dans le mail</strong>, sans que l'adhérent ait à ouvrir quoi que ce soit.</li>
+        <li><strong>Il choisit le Maillon en PDF</strong> : il sera <strong>joint au mail</strong> (pièce jointe), pour être lu, enregistré ou imprimé.</li>
+        <li><strong>Copie sur le Drive, automatique</strong> : au moment où il choisit l'image et le PDF sur son PC, l'outil les <strong>range dans le dossier « Maillon » du Drive des Brunants</strong> (<em>Outil_Brunants/Maillon</em>, créé la première fois). Si le même fichier y est déjà, il <strong>n'est pas recopié</strong> : l'outil le dit et utilise celui qui existe. Si c'est le même nom mais un contenu différent (Maillon corrigé), l'outil garde les deux et date la nouvelle version (« Maillon 112 (version du 21-12-2026).pdf »). Le dossier Maillon devient ainsi l'archive de tous les numéros.</li>
+        <li><strong>Il vérifie</strong> : <span class="bouton">👁️ Aperçu</span> montre le mail à l'écran ; <span class="bouton">✉️ M'envoyer un test</span> l'envoie <strong>à lui seul</strong>, pour le voir comme un adhérent le verra (texte, image, PDF). Il peut aussi <span class="bouton">💾 Enregistrer le brouillon</span> et finir plus tard.</li>
+        <li><strong>Il clique sur <span class="bouton plein">📤 Envoyer aux adhérents</span></strong> (ou choisit d'abord une date et une heure pour le programmer). Une fenêtre résume : combien d'adhérents, comment il part (groupe ou lots), présence du PDF. Il confirme.</li>
+        <li><strong>La liste des destinataires est arrêtée à cet instant</strong> : les adhérents « Par Mail » avec une adresse e-mail, ce jour-là.</li>
+        <li><strong>L'envoi part</strong>, selon le cas « groupe » ou « lots » expliqué ci-dessous, et la ligne du Maillon apparaît dans la liste des envois avec son état.</li>
+      </ol>
+      <div class="encadre info"><strong>Ce que reçoit l'adhérent</strong>Un mail de « Les Brunants », avec l'objet choisi, le texte, l'image de la couverture sous le texte et le Maillon en PDF joint. Les adhérents sont en <strong>copie cachée</strong> : personne ne voit les adresses des autres. Le champ « À » est l'adresse de l'association, si bien qu'une copie de chaque envoi reste dans « Messages envoyés » de Gmail.</div>
+
+      <h5 class="sous-partie">3. Envoi par groupe ou envoi par lots : pourquoi, et la différence</h5>
+      <p>Le compte Gmail <strong>gratuit</strong> des Brunants ne peut écrire qu'à <strong>environ 100 destinataires par jour</strong> (limite fixée par Google). Or près de 230 adhérents reçoivent le Maillon par mail. L'outil sait faire de deux façons :</p>
+      <table class="comparatif">
+        <thead><tr><th></th><th>📧 Par groupe Google (liste de diffusion)</th><th>📦 Par lots (sans groupe)</th></tr></thead>
+        <tbody>
+          <tr><td>Quand ?</td><td>Si l'adresse d'un groupe est renseignée dans <a href="#adm-bureau">Administration → Paramètres</a> (« Adresse de la liste de diffusion »)</td><td>Si cette adresse est vide (c'est le cas aujourd'hui)</td></tr>
+          <tr><td>Comment il part</td><td><strong>Un seul mail</strong>, envoyé au groupe ; Google le redistribue à tous les membres</td><td>Environ <strong>90 adresses tout de suite</strong>, puis l'outil reprend <strong>tout seul</strong>, tous les quarts d'heure, dès que Gmail le permet, jusqu'au dernier destinataire</td></tr>
+          <tr><td>Délai</td><td>Tout le monde le reçoit <strong>le même jour</strong></td><td>Environ <strong>3 jours</strong> pour 230 adresses (90 par jour)</td></tr>
+          <tr><td>Qui le reçoit</td><td>Les <strong>membres du groupe</strong> : les cases « Par Mail » ne trient plus, c'est la composition du groupe qui compte (à tenir à jour par le bureau)</td><td>Exactement les adhérents <strong>« Par Mail »</strong> avec une adresse e-mail ; une personne qui décoche « Par Mail » pendant l'envoi n'est plus servie</td></tr>
+          <tr><td>Les autres mails</td><td>Aucun effet</td><td>L'outil garde chaque jour 10 envois pour les annonces d'activités (paramètre « Maillon : envois gardés… »)</td></tr>
+          <tr><td>À faire</td><td>Créer le groupe Google et y inscrire les adhérents « Par Mail » (une fois), puis le tenir à jour</td><td>Rien : il suffit de laisser faire</td></tr>
+        </tbody>
+      </table>
+      <div class="encadre astuce"><strong>Lequel choisir ?</strong>Les lots fonctionnent dès maintenant, sans rien préparer : c'est le mode par défaut. Le groupe Google est plus rapide (tout le monde le même jour) et laisse tout le quota de Gmail aux autres mails ; il demande de créer le groupe et de le tenir à jour en même temps que les cases des fiches. Le bureau peut passer de l'un à l'autre à tout moment, depuis les paramètres.</div>
+      <p><strong>Pendant un envoi par lots</strong>, la liste des envois montre « <strong>En cours</strong> », le nombre d'envoyés sur le nombre prévu (ex. 90 / 183) et le suivi du dernier lot (« lot 2 : 89 envoyé(s), 5 restant(s), reprise automatique »). Quand le quota du jour est épuisé, le suivi indique « en attente du quota » : il n'y a rien à faire, la suite part toute seule. Quand tout est parti : « <strong>Terminé</strong> ». L'envoi tourne chez Google : <strong>l'ordinateur de Patrice peut être éteint</strong>.</p>
+
+      <h5 class="sous-partie">4. Questions fréquentes</h5>
+      <dl class="grille">
+        <dt>Un couple a la même adresse e-mail</dt><dd>Il ne reçoit qu'un mail.</dd>
+        <dt>Un adhérent arrive pendant l'envoi</dt><dd>Il n'est pas dans la liste arrêtée au départ : il recevra le numéro suivant (ou transférez-lui le mail depuis « Messages envoyés »).</dd>
+        <dt>Une erreur dans le PDF, déjà parti</dt><dd>Un mail envoyé ne se rattrape pas. Si l'envoi est en lots, <span class="bouton">⏸️</span> arrête ce qui reste ; envoyez ensuite un nouveau Maillon (📋 reprend le texte) avec le PDF corrigé.</dd>
+        <dt>Annuler un envoi programmé</dt><dd><span class="bouton">⏸️</span> : il redevient un brouillon modifiable.</dd>
+        <dt>Mode entraînement</dt><dd>Chaque lot part <strong>uniquement vers l'adresse de test</strong>, avec en tête la liste des adresses qui l'auraient reçu en vrai : on peut tout essayer sans rien envoyer aux adhérents.</dd>
+        <dt>Taille du PDF</dt><dd>20 Mo au plus (Gmail refuse au-delà de 25 Mo de pièces jointes).</dd>
+        <dt>Le Maillon papier</dt><dd>Il n'est pas envoyé par l'outil : le <a href="#adh-publipostage">listing de publipostage</a> donne les enveloppes à préparer (une par foyer).</dd>
+      </dl>
+    </article>
+
     <article class="fiche" id="adh-maillon-envoi" data-mots="maillon envoyer mail journal patrice pdf piece jointe image couverture dossier drive lots quota programmer brouillon test">
       <h4>Envoyer le Maillon par mail <span class="ou">Patrice</span></h4>
       <figure class="capture"><img src="captures/adh-maillon-envoi.webp" alt="Formulaire d'envoi du Maillon : titre, texte, image, PDF, programmation, boutons"></figure>
@@ -222,6 +280,7 @@
             <li><strong>Liste de diffusion</strong> renseignée dans Administration → Paramètres : un seul mail, vers ce groupe Google ;</li>
             <li>sinon, <strong>par lots</strong> : environ 90 adresses tout de suite, puis l'outil reprend tout seul (tous les quarts d'heure, dès que le quota le permet) jusqu'au dernier destinataire, en gardant quelques envois pour les annonces d'activités (paramètre « Maillon : envois gardés… », 10 par défaut). Pour 230 adresses, comptez 3 jours.</li>
           </ul>
+          Le détail (et quand choisir l'un ou l'autre) : <a href="#adh-maillon-explications">Le Maillon : comment ça marche</a>.
           Adhérents en <strong>copie cachée</strong> ; « À » = le compte de l'association (copie dans « Messages envoyés »). En mode entraînement, seule l'adresse de test reçoit les mails.</dd>
         <dt>Le suivi</dt><dd>La liste sous le formulaire garde chaque numéro : statut (Brouillon, Programmé, En cours, Terminé, Arrêté), envoyés / prévus, lien du PDF, suivi du dernier lot. Actions : <span class="bouton">⏸️</span> arrêter l'envoi (ou annuler la programmation) · <span class="bouton">▶️</span> reprendre · <span class="bouton">📋</span> reprendre le texte pour le numéro suivant · ✎ (brouillon seulement) · 🗑 (seulement s'il n'est parti chez personne). Une personne qui décoche « Par Mail » pendant l'envoi n'est plus servie.</dd>
       </dl>

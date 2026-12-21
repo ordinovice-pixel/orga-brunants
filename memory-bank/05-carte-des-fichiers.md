@@ -114,7 +114,7 @@ Historique des ZIP : `Outil_Brunants_Lot1.zip` → `…Lot2.zip` (6 fichiers mod
 | `guide/source/guide_source.html` | Squelette : styles, volet vert, accueil (« Je veux… », index), Les bases |
 | `guide/source/rub_1_tdb.html` … `rub_5_fin.html` | Une rubrique par fichier (Prestataires, Calendrier, À venir, Administration et Glossaire dans `rub_5_fin`) |
 | `guide/source/guide.js` | Navigation, index automatique, recherche libre (accents ignorés, synonymes dans `SYN`) |
-| `guide/outils/captures_guide.py` | Les 71 captures, prises dans `Apercu_local_Brunants.html` (données fictives) en rejouant les 10 exercices |
+| `guide/outils/captures_guide.py` | Les captures (89 au lot 11), prises dans `Apercu_local_Brunants.html` (données fictives) en rejouant les 10 exercices |
 | `guide/outils/construire_guide.py` | Assemble le fichier unique, contrôle ancres et liens |
 | `guide/outils/verifier_guide.py` | Erreurs JS, 18 recherches types, ancres, affichage téléphone |
 | `guide/LISEZMOI_Guide.md` | Contenu et commandes de régénération après un nouveau lot |
