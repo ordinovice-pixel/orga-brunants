@@ -1,6 +1,6 @@
 # 07 — Questions ouvertes
 
-Mise à jour : 21/12/2026
+Mise à jour : 27/12/2026
 
 Quand une question est tranchée, elle devient une décision dans `03-decisions.md` et est retirée d'ici.
 
@@ -11,8 +11,9 @@ Quand une question est tranchée, elle devient une décision dans `03-decisions.
 - **Q-78** · **Cases d'échéance disparues après un report** (point 16 du 24/11) : non reproduit dans les tests ; à revérifier le 09/12 sur le cas réel. · Jeff
 - **Q-79** · Téléphone de LA POSTE dans le fichier des prestataires (« 8050224024 ») : numéro à corriger dans la fiche. · Jeff
 - **Q-82** · **Groupe Google des adhérents** (liste de diffusion) : à créer avant le passage au réel pour envoyer le Maillon (et les annonces) en un seul mail ; sinon envoi par lots sur ≈ 3 jours (DEC-119). · Bureau, Guy
-- **Q-80** · **Recettes prévues** : les montants d'exemple du jeu d'entraînement (2026) sont inventés ; saisir les vrais avec Maryse (Budgets prévisionnels → « Recettes prévues »). · Jeff, Maryse
-- **Q-81** · **Passage en mode réel** et nettoyage de la base (CR du 09/12) : sur le feu vert du bureau ; ateliers, remboursements et états à imprimer restent à préciser. · Bureau
+- **Q-80** · **Recettes prévues** : les montants d'exemple ont été retirés à la mise en service ; saisir les vrais avec Maryse (Budgets prévisionnels → « Recettes prévues »). · Jeff, Maryse
+- **Q-81** · **Passage en mode réel** : base vidée par la mise en service (lot 12, DEC-121) ; reste à passer « Mode entraînement » à Non (Jeff, quand le bureau est prêt). Ateliers, remboursements et états à imprimer restent à préciser. · Jeff, bureau
+- **Q-83** · **Après la mise en service** : saisir les vrais budgets 2027 et recettes prévues (Maryse), les activités 2027, les cotisations ; nettoyer le Drive (`LISEZMOI_Lot12.md`, point 6) ; supprimer à terme les sauvegardes de la période de test (sauf les deux permanentes). · Jeff, bureau
 - **Q-75** · Relire les descriptifs « Ce qu'elle recouvre » de **7.5 Intendance** et **7.8 Équipement du club** (rédigés par Claude, lot 8). · Jeff
 
 Tranchés : Lot 9 → DEC-101 à DEC-108 (03/12 : « tout par mail » coché sur toutes les fiches avec e-mail). Lot 8 → DEC-091 à DEC-099 (choix du 11/11 : bouton de report, liste = effectif, relance aux non-inscrits, vue du calendrier gardée). Lot 6 : Q-64 → DEC-088, Q-65 → DEC-085 (choix 1, toutes les tables), Q-66 → DEC-089 (vrais adhérents importés dès maintenant, en mode entraînement). Lot 6b : Q-67 à Q-69 → DEC-087. Dépôt GitHub : DEC-090.
@@ -41,7 +42,7 @@ Tranchés : Lot 9 → DEC-101 à DEC-108 (03/12 : « tout par mail » coché sur
 | Q-22 | Plafond de 600 € de participation par personne : contrôle automatique dans la fiche activité ou simple mention ? |
 | Q-23 | Format de la formation du CA |
 | Q-24 | Volet RGPD : responsable du fichier, politique de conformité, durée de conservation des archives (plus pressant maintenant que les vrais adhérents sont dans l'outil) |
-| Q-25 | Passage complet en mode réel : **base vierge (hors adhérents) au 1er janvier, voire au 25 décembre** ; refaire l'ensemble des tests avant le 31/12 ; séance avec Maryse et Patrice le 09/12 |
+| ~~Q-25~~ | ~~Passage complet en mode réel : base vierge (hors adhérents) au 1er janvier, voire au 25 décembre~~ → mise en service du 27/12 (lot 12, DEC-121) ; reste le mode entraînement à couper (Q-81) |
 
 ## D. Import des vraies données
 

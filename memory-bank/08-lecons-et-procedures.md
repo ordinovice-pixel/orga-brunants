@@ -1,6 +1,6 @@
 # 08 — Leçons apprises et procédures
 
-Mise à jour : 21/12/2026
+Mise à jour : 27/12/2026
 
 ## Procédure : mettre à jour l'outil après un nouveau lot
 
@@ -13,6 +13,14 @@ Mise à jour : 21/12/2026
 6. Recharger l'outil (`F5`) ; le bas de la barre latérale affiche le numéro du lot.
 7. Si le LISEZMOI le demande : Administration → Réinitialiser les données d'entraînement.
 8. Faire les tests du `LISEZMOI_LotN.md`.
+
+## Procédure : mise en service et retour en arrière (lot 12, DEC-121 à DEC-123)
+
+1. **Mise en service** (une fois) : 💾 Sauvegarder maintenant → recopier les 4 fichiers du lot 12 → `setup` → nouvelle version du déploiement (**noter son numéro**) → `verifierMiseEnService` (simulation, aucun ⛔) → `miseEnService` → ⟳ Actualiser → contrôles de `LISEZMOI_Lot12.md`.
+2. **Retour des données** : Administration → Sauvegardes → `…_MISE_EN_SERVICE` (état de départ) ou la dernière sauvegarde ordinaire → Restaurer. `…_FIN_DES_TESTS` sert seulement à consulter l'ancien état.
+3. **Retour du code publié** : Gérer les déploiements → ✏️ → Version notée → Déployer. Puis recopier le code de l'éditeur, car les déclencheurs utilisent le code enregistré, pas la version publiée.
+4. **Réinstallation complète** : `livrables/Version_operationnelle_2026-12-27/Assistant_installation.html` (ou branche `version-operationnelle-2026-12-27`), **dans le même projet Apps Script**. La propriété `MISE_EN_SERVICE` y est gardée, donc aucune donnée fictive n'est rechargée.
+5. **Ne jamais supprimer** la propriété du script `MISE_EN_SERVICE`. Sans elle, `setup` rechargerait des données d'entraînement dans les onglets vides.
 
 ## Pièges déjà rencontrés
 
@@ -66,3 +74,5 @@ Mise à jour : 21/12/2026
 - **Changer une règle de gestion déjà en service** (aides mobil-home, 12/12) : la décision remplacée est barrée et renvoie vers la nouvelle ; `setup` recalcule une fois les données existantes (propriété `LOT10_MIGRE`) ; les anciens tests qui encodaient l'ancienne règle sont réécrits, pas supprimés.
 - **À chaque lot, guide et memory bank** (rappel de Jeff, 21/12) : mettre à jour le guide de l'utilisateur (fiches, tutos, captures, glossaire, « Je veux… », recherche) et la memory bank du projet (02 à 08, puis synchronisation des documents du projet). Pour une fonction qui envoie des mails ou dépend d'un réglage (quota, liste de diffusion), le guide explique **ce qui se passe** du point de vue de la personne qui s'en sert (étapes, ce que reçoit l'adhérent, cas « groupe » / « lots »), pas seulement les boutons.
 - **Assistant de mise à jour, même modèle à chaque lot** (21/12) : Jeff a trouvé la v11 « pas construite comme les autres ». Elle sortait pourtant du même générateur que la v10 (seuls le titre, le nombre de fichiers et les textes de début et de fin changeaient). La demande réelle : pouvoir tester le collage avant, et ne jamais trouver « Fait » coché sans test. Le générateur (`construire_assistant_mise_a_jour.py`) l'impose maintenant pour tous les lots, et `test_assistant_mise_a_jour.py` le vérifie. Ne jamais livrer un assistant construit à la main ou par un autre script.
+- **Base vierge sans changer l'interface** (27/12) : la mise en service est une fonction de l'éditeur, comme `setup`, avec une simulation d'abord. On garde l'interface intacte, on évite un bouton dangereux dans l'outil et on suit la même routine qu'une mise à jour. Toute opération irréversible sur les vraies données suit ce schéma : simulation → sauvegarde nommée et permanente → opération → sauvegarde de l'état obtenu → verrou (propriété) contre une seconde exécution et contre le rechargement de données fictives.
+- **Après la mise en service, la recopie de données fictives est un risque permanent** : tout chemin qui chargeait le jeu d'entraînement (`setup`, réinitialisation, import des prestataires) doit d'abord tester `miseEnServiceFaite_()`. Un nouveau chemin de ce genre doit faire de même, avec un test dans `test_serveur_lot12.js`.

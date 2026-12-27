@@ -19,7 +19,7 @@
  * =====================================================================
  */
 
-var VERSION_OUTIL = 'Lot 11 — le Maillon : par mail, par papier, envoi et publipostage (décembre 2026)';
+var VERSION_OUTIL = 'Lot 12 — version opérationnelle : mise en service, données de test retirées (décembre 2026)';
 
 /* ---------------------------------------------------------------------
  * Listes de valeurs autorisées (listes déroulantes)
@@ -1560,4 +1560,4 @@ function sousCategoriePour_(categories, table, categorie, sous) {
     return c.categorie === categorie && normaliserEntete_(c.sousCategorie) === normaliserEntete_(sous) && types.indexOf(c.type) >= 0;
   }) ? sous : '';
 }
-var EMPREINTE_DONNEES_GS = '22ed87f9';   // Fin du fichier Donnees.gs : rien après cette ligne.
+var EMPREINTE_DONNEES_GS = 'b4e5736c';   // Fin du fichier Donnees.gs : rien après cette ligne.

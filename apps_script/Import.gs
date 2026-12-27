@@ -604,7 +604,7 @@ function importerDonnees(table, lignes, mode, decalage) {
     });
     // lot 9 : en mode entraînement, les dépenses fictives suivent les nouveaux prestataires (même domaine)
     var anciensPres = null, refsPres = null;
-    if (table === 'Prestataires' && mode !== 'ajouter' && ctxCible.params.MODE_ENTRAINEMENT) {
+    if (table === 'Prestataires' && mode !== 'ajouter' && ctxCible.params.MODE_ENTRAINEMENT && !miseEnServiceFaite_()) {   // lot 12 : jamais sur de vraies dépenses
       anciensPres = lireTable_(cible, 'Prestataires', [], ctxCible);
       refsPres = referencesPrestataires_(cible, ctxCible);
     }
@@ -677,4 +677,4 @@ function ecrireRapportAssistant_(test, table, entrees, stats, details, ctx) {
     f.setColumnWidth(4, 560);
   } catch (e) { /* mise en forme facultative */ }
 }
-var EMPREINTE_IMPORT_GS = 'af306b04';   // Fin du fichier Import.gs : rien après cette ligne.
+var EMPREINTE_IMPORT_GS = 'fd7d0595';   // Fin du fichier Import.gs : rien après cette ligne.

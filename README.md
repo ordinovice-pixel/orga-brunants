@@ -4,7 +4,7 @@ Application web de gestion pour l'association **Les Brunants** (environ 230 adh�
 
 | | |
 |---|---|
-| **Version** | Lot 11 — décembre 2026, en mode entraînement avec les vrais adhérents et les vrais prestataires |
+| **Version** | Lot 12 — **version opérationnelle** (mise en service le 27/12/2026 : données de test retirées, vrais adhérents et vrais prestataires conservés) |
 | **Utilisateurs** | Le bureau (président, trésorière, coordinateur) |
 | **Technologie** | Google Apps Script + Google Sheets, HTML / CSS / JavaScript, Chart.js, SheetJS |
 | **Coût de fonctionnement** | 0 € (compte Google gratuit de l'association) |
@@ -183,6 +183,7 @@ Ce que l'IA a apporté : la vitesse (7 lots et 3 lots de retouches en deux semai
 | Lot 9b / 9c | 05/12/2026 | 9b : contrôle des fichiers HTML en texte brut. 9c : coût budgété automatique (budget ÷ places), sommes globales adhérents / association, payé · dépenses, déjà réglé l'année précédente, paiements de plusieurs inscrits en une fois |
 | Lot 9d | 08/12/2026 | Cotisations : règlement saisi avec la nouvelle fiche (recette 8.2 créée en même temps), renouvellement groupé des adhésions, indicateur des cotisations réglées, rappel par mail |
 | Lot 11 | 21/12/2026 | Le Maillon : fiche « Par Mail / Par Papier / Rien envoyer », envoi du Maillon par mail (texte, image, PDF rangé dans le dossier Maillon, liste de diffusion ou lots quotidiens), listing de publipostage par foyer (Excel, CSV) |
+| Lot 12 | 27/12/2026 | **Mise en service** : fonctions `verifierMiseEnService` (simulation) et `miseEnService` (une fois) lancées depuis l'éditeur ; données de test retirées, adhérents / prestataires / catégories / paramètres conservés à l'identique, journal remis à zéro, deux sauvegardes permanentes (fin des tests, état de départ), plus aucune donnée d'entraînement rechargée. Aucun écran modifié. Archive `livrables/Version_operationnelle_2026-12-27` et branche `version-operationnelle-2026-12-27` pour revenir en arrière |
 | Lot 10 | 12/12/2026 | Réunion du 09/12 : synthèse « Diffusion des plaquettes » liée aux envois programmés, fiche d'inscription envoyée avec l'annonce et remplacée, image dans le mail, pas de relance si complet, exports Excel et PDF, recettes prévues et solde en cours, 8.4, mobil-home (semaines payées, couple), cotisation offerte |
 
 Le détail de chaque lot est dans [`livrables/LISEZMOI_LotN.md`](livrables/) et dans [`memory-bank/06-journal-evolutions.md`](memory-bank/06-journal-evolutions.md).
@@ -198,7 +199,7 @@ Le détail de chaque lot est dans [`livrables/LISEZMOI_LotN.md`](livrables/) et 
 
 | Dossier | Contenu |
 |---|---|
-| [`apps_script/`](apps_script/LISEZMOI.md) | Les 21 fichiers de l'outil (version lot 11) |
+| [`apps_script/`](apps_script/LISEZMOI.md) | Les 21 fichiers de l'outil (version opérationnelle, lot 12) |
 | [`outils/`](outils/LISEZMOI.md) | Simulateur Google, tests serveur et navigateur, générateurs des livrables, versions de référence |
 | [`livrables/`](livrables/LISEZMOI.md) | Assistants d'installation et de mise à jour, LISEZMOI de chaque lot, aperçu local, modèle d'import, guide d'utilisation |
 | [`guide/`](guide/LISEZMOI_Guide.md) | Sources et scripts de régénération du guide d'utilisation |

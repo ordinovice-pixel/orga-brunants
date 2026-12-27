@@ -181,6 +181,8 @@ ol.etapes > li::before { content: counter(e); position: absolute; left: 0; top: 
 .hero .resultats { max-height: 65vh; }   /* lot 8 : les résultats ne sont plus coupés par le bandeau vert */
 .hero h1 { color: #fff; font-size: 34px; margin: 0 0 8px; }
 .hero p { font-size: 18px; margin: 0 0 18px; max-width: 720px; opacity: .95; }
+.hero p.version-op { font-size: 15.5px; background: rgba(255,255,255,.14); border-left: 4px solid #F9D26B; border-radius: 8px; padding: 8px 12px; max-width: none; }
+.hero p.version-op a { color: #fff; text-decoration: underline; }
 .hero .recherche { max-width: none; margin: 0; }
 .hero .recherche input { font-size: 18px; padding: 14px 44px 14px 46px; border-color: transparent; background: #fff; }
 .hero .exemples { margin-top: 10px; font-size: 14.5px; opacity: .95; }
@@ -290,7 +292,7 @@ footer.pied { text-align: center; color: var(--mid); font-size: 14px; padding: 2
     <div class="groupe">Aide</div>
     <a class="nav" href="#glossaire" data-cible="glossaire">📖 Glossaire</a>
   </nav>
-  <div class="volet-pied">Guide correspondant au lot 11<br>Mis à jour le 21/12/2026</div>
+  <div class="volet-pied">Version opérationnelle · lot 12<br>Mis à jour le 27/12/2026</div>
 </aside>
 <div class="voile" id="voile"></div>
 
@@ -312,6 +314,7 @@ footer.pied { text-align: center; color: var(--mid); font-size: 14px; padding: 2
 <section class="rubrique" id="accueil" data-rubrique="Accueil">
   <div class="hero">
     <h1>Bienvenue dans le guide de l'outil</h1>
+    <p class="version-op"><strong>Version opérationnelle</strong> : depuis la mise en service du 27/12/2026, les données de l'outil sont les vraies données de l'association (les données de test ont été retirées). Voir <a href="#bases-entrainement">ce qui a changé</a>.</p>
     <p>Ce guide explique, rubrique par rubrique, ce que montre chaque écran, comment les chiffres sont calculés et comment faire les tâches courantes. Tapez ce que vous cherchez, ou choisissez une tâche ci-dessous.</p>
     <div class="recherche" id="recherche-accueil">
       <span class="loupe">🔍</span>
@@ -414,7 +417,7 @@ footer.pied { text-align: center; color: var(--mid); font-size: 14px; padding: 2
       <li><strong>L'année</strong> affichée partout dans l'outil (voir ci-dessous).</li>
       <li><strong>⟳ Actualiser</strong> : relit les données (voir ci-dessous).</li>
       <li><strong>💾 Sauvegarder maintenant</strong> : copie de sécurité de toutes les données.</li>
-      <li><strong>Le bandeau orange « MODE ENTRAÎNEMENT »</strong> : aucun e-mail ne part vers les adhérents.</li>
+      <li><strong>Le bandeau orange « MODE ENTRAÎNEMENT »</strong>, s'il est affiché : aucun e-mail ne part vers les adhérents (voir <a href="#bases-entrainement">version opérationnelle</a>).</li>
       <li><strong>La pastille</strong> à côté d'« Adhérents » : nombre de titulaires / sympathisants de l'année.</li>
       <li><strong>Les zones de couleur</strong> : chaque rubrique commence par les indicateurs.</li>
     </ol>
@@ -518,15 +521,16 @@ footer.pied { text-align: center; color: var(--mid); font-size: 14px; padding: 2
     <p>En cas de problème, la personne qui gère l'outil peut <strong>restaurer</strong> une sauvegarde (rubrique Administration).</p>
   </div>
 
-  <div class="fiche base" id="bases-entrainement" data-mots="mode entrainement bandeau fictif reel vrai test email essai">
-    <h4>Le mode entraînement : ce qui est réel, ce qui est fictif</h4>
-    <p>Tant que le bandeau orange <strong>MODE ENTRAÎNEMENT</strong> est affiché :</p>
+  <div class="fiche base" id="bases-entrainement" data-mots="version operationnelle mise en service mode entrainement bandeau fictif reel vrai test email essai donnees de test">
+    <h4>Version opérationnelle : des données réelles</h4>
+    <p>La période de test s'est terminée le <strong>27/12/2026</strong> par la <a href="#adm-mise-en-service">mise en service</a> :</p>
     <ul class="serre">
-      <li><strong>aucun e-mail ne part vers un adhérent</strong> : tous les messages vont à l'adresse de test indiquée dans le bandeau ;</li>
-      <li>les <strong>activités, recettes, dépenses, budgets et prestataires</strong> sont <strong>fictifs</strong> : vous pouvez tout essayer ;</li>
-      <li>les <strong>fiches adhérents sont les vraies</strong> (importées du fichier de l'association).</li>
+      <li>les <strong>données de test ont été retirées</strong> : activités, inscriptions, échéances, recettes, dépenses, budgets, locations de mobil-home et Maillons d'essai ;</li>
+      <li>les <strong>fiches adhérents</strong>, la <strong>liste des prestataires</strong>, les <strong>catégories</strong> du budget et les réglages sont restés tels quels ;</li>
+      <li><strong>tout ce que vous saisissez maintenant est réel</strong> : c'est la comptabilité et le suivi de l'association.</li>
     </ul>
-    <div class="encadre attention"><strong>Une modification de fiche adhérent est réelle</strong>Corriger une adresse ou un e-mail est utile et sera conservé. En revanche, ne supprimez pas une vraie fiche pour vous entraîner : créez une fiche d'essai (par exemple « EXERCICE Paul », comme dans les tutos) et supprimez-la à la fin.</div>
+    <p>Tant que le bandeau orange <strong>MODE ENTRAÎNEMENT</strong> reste affiché, <strong>aucun e-mail ne part vers un adhérent</strong> : tous les messages vont à l'adresse de test indiquée dans le bandeau. Quand la personne qui gère l'outil passe le réglage « Mode entraînement » à Non (Administration → Paramètres), le bandeau disparaît et les e-mails partent vraiment aux adhérents.</p>
+    <div class="encadre attention"><strong>Pour essayer, créez une ligne d'essai</strong>Il n'y a plus de données fictives : pour vous exercer, créez une fiche ou une activité au nom clair (par exemple « EXERCICE Paul », comme dans les tutos) et supprimez-la à la fin. Ne modifiez pas une vraie ligne pour vous entraîner. Les copies d'écran de ce guide montrent, elles, des données fictives.</div>
   </div>
   <p class="haut"><a href="#accueil">↑ Retour à l'accueil</a></p>
 </section>
@@ -534,7 +538,7 @@ footer.pied { text-align: center; color: var(--mid); font-size: 14px; padding: 2
 <!--SUITE-->
 
 </main>
-<footer class="pied">Guide d'utilisation de l'outil de gestion « Les Brunants » · correspondant au lot 11 · mis à jour le 21/12/2026 · OrdiNovice</footer>
+<footer class="pied">Guide d'utilisation de l'outil de gestion « Les Brunants » · version opérationnelle (lot 12, mise en service) · mis à jour le 27/12/2026 · OrdiNovice</footer>
 </div>
 </div>
 

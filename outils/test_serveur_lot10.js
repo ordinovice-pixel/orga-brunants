@@ -46,7 +46,7 @@ const auj = d.aujourdhui;
 const an = Number(auj.slice(0, 4));
 
 console.log('\n1. Installation du lot 10');
-verif(/Lot (10|11)/.test(d.version), 'version : ' + d.version);
+verif(/Lot (10|11|12)/.test(d.version), 'version : ' + d.version);
 verif(['Réponse souhaitée avant le (date, « immédiate » ou « sans »)', 'Image dans le corps du mail (lien Drive)', 'Plaquette envoyée par un autre moyen le',
   'Relance faite par un autre moyen le', 'Plaquette mise sur le Drive', 'Plaquette publiée sur Facebook', 'Commentaire de diffusion', 'Diffusion mise à jour le']
   .every(t => entetes('Activites').includes(t)), 'onglet Activites : colonnes de la synthèse de diffusion, réponse souhaitée, image du mail');
@@ -261,7 +261,7 @@ console.log('\n9. Mise à jour d\'un classeur du lot 9d');
   charger(c9, ICI);
   const rap = vm.runInContext('setup()', c9);
   const ap = JSON.parse(JSON.stringify(c9.chargerTout()));
-  verif(ap.avertissements.length === 0 && /Lot (10|11)/.test(ap.version), 'setup du lot 10 sur un classeur du lot 9d : aucun avertissement');
+  verif(ap.avertissements.length === 0 && /Lot (10|11|12)/.test(ap.version), 'setup du lot 10 sur un classeur du lot 9d : aucun avertissement');
   verif(ap.tables.Categories.length === av.tables.Categories.length + 1 && /8\.4 Placements et intérêts/.test(rap), 'catégorie 8.4 ajoutée sans réinitialisation');
   verif(ap.tables.Budgets.length === av.tables.Budgets.length && ap.tables.Budgets.every(b => b.sens === 'Dépenses'), 'budgets existants conservés et marqués « Dépenses »');
   verif(['Adherents', 'Recettes', 'Depenses', 'Activites', 'Inscriptions'].every(t => ap.tables[t].length === av.tables[t].length), 'données conservées');

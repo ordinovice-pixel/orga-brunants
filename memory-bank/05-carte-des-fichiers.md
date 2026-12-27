@@ -1,6 +1,6 @@
 # 05 — Carte des fichiers
 
-Mise à jour : 21/12/2026
+Mise à jour : 27/12/2026
 
 But : savoir **quel fichier fait quoi** sans parcourir les dossiers. À compléter à chaque création de fichier.
 
@@ -14,20 +14,20 @@ Dépôt privé **https://github.com/ordinovice-pixel/orga-brunants** (compte per
 | `.gitignore` | Exclusions : confidentiel, données personnelles réelles, fichiers lourds, journaux et temporaires |
 | `memory-bank/` | Cette memory bank (copie identique aux documents du projet claude.ai) |
 | `docs/` | Cahier des charges opérationnel, compte rendu du 11/08, `Description_des_tables.md` (générée depuis le schéma), `Presentation_vitrine.md` (cas client **anonymisé**, DEC-090), `captures/` (24 captures de l'outil + 6 du guide, adhérents aux noms inventés, galerie `captures/LISEZMOI.md`) |
-| `apps_script/` | **Code de l'outil, version lot 8** (21 fichiers) + `LISEZMOI.md` (rôle de chaque fichier) |
-| `outils/` | Simulateur, tests serveur et interface, générateurs, versions de référence `reference_lot3` … `reference_lot11`, `empreintes.py` (marques de fin, DEC-100) + `LISEZMOI.md` |
-| `livrables/` | LISEZMOI des lots 1 à 8 (le lot 8 avec checklist et changements pour le bureau), assistant d'installation, assistant de mise à jour du lot 8, aperçu local, modèle d'import, `guide/` (guide illustré) |
+| `apps_script/` | **Code de l'outil, version opérationnelle lot 12** (21 fichiers) + `LISEZMOI.md` (rôle de chaque fichier) |
+| `outils/` | Simulateur, tests serveur et interface, générateurs, versions de référence `reference_lot3` … `reference_lot12`, `test_serveur_lot12.js` (mise en service), `test_assistant_mise_a_jour.py`, `empreintes.py` (marques de fin, DEC-100) + `LISEZMOI.md` |
+| `livrables/` | `LISEZMOI_Lot12.md` (**mise en service** : procédure, contrôles, retour en arrière, nettoyage du Drive), `Assistant_mise_a_jour_Lot12.html` (4 fichiers), `Version_operationnelle_2026-12-27/` (archive de la version mise en service : 21 fichiers + procédure de retour) ; LISEZMOI des lots 1 à 8 (le lot 8 avec checklist et changements pour le bureau), assistant d'installation, assistant de mise à jour du lot 8, aperçu local, modèle d'import, `guide/` (guide illustré) |
 
 Depuis le 02/11/2026, **le dépôt est la version de référence du code** (même contenu que `Outil_Brunants_Lot8.zip`). Pour reprendre le développement : cloner le dépôt.
 
 ## 1. Code Apps Script (21 fichiers, dossier `apps_script/` du dépôt)
 
-> **Version de référence : dossier `apps_script/` du dépôt GitHub** (lot 8, `VERSION_OUTIL` « Lot 8 — annonces programmées, report d'activité, effectif en temps réel (novembre 2026) »). Copie identique : `Outil_Brunants_Lot8.zip`.
+> **Version de référence : dossier `apps_script/` du dépôt GitHub**, version opérationnelle lot 12 (`VERSION_OUTIL` « Lot 12 — version opérationnelle : mise en service, données de test retirées (décembre 2026) »), archivée dans `livrables/Version_operationnelle_2026-12-27` et la branche `version-operationnelle-2026-12-27`. Historique : (lot 8, `VERSION_OUTIL` « Lot 8 — annonces programmées, report d'activité, effectif en temps réel (novembre 2026) »). Copie identique : `Outil_Brunants_Lot8.zip`.
 
 | Fichier | Rôle | Si on cherche… |
 |---|---|---|
 | `appsscript.json` | Manifeste : V8, fuseau Europe/Paris, mode d'exécution de l'application web, autorisations | une autorisation Google, le fuseau |
-| `Code.gs` | `doGet()` (affiche l'outil), `include()`, **`setup()`** (installation, onglets, dossiers, déclencheur), menu « Brunants » du classeur | l'installation, la création des dossiers |
+| `Code.gs` | `doGet()` (affiche l'outil), `include()`, **`setup()`** (installation, onglets, dossiers, déclencheur), menu « Brunants » du classeur ; **lot 12** : `verifierMiseEnService`, `miseEnService`, `miseEnServiceFaite_` (propriété `MISE_EN_SERVICE`) | l'installation, la création des dossiers, la mise en service |
 | `Donnees.gs` | **Description des 12 onglets** (colonnes, validations), lecture robuste, écriture sous verrou, journal, paramètres | une colonne, une liste déroulante, une ligne ignorée |
 | `DonneesFictives.gs` | Jeu d'entraînement : catégories du bureau, budgets, adhérents fictifs, activités, inscriptions, mobil-home ; réinitialisation (n'écrase pas les adhérents réels, DEC-089) | les données de test |
 | `Automatisations.gs` | Paiement → recette, remboursement, échéances, mobil-home, fiche d'inscription, e-mails (Cci), **annonces programmées et relances** (`envoisProgrammes`), pièce jointe (`deposerPieceJointe`), **report** (`reporterActivite`), sauvegardes | une automatisation |

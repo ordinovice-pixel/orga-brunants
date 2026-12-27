@@ -49,10 +49,10 @@ function doGet(e) {
  * ===================================================================== */
 // <empreintes> — tenu à jour par outils/empreintes.py : ne pas modifier à la main
 var EMPREINTES_FICHIERS_ = {
-  'Automatisations.gs': '33c2f65e',
-  'Donnees.gs': '22ed87f9',
+  'Automatisations.gs': 'dc433a15',
+  'Donnees.gs': 'b4e5736c',
   'DonneesFictives.gs': '9169b3c6',
-  'Import.gs': 'af306b04',
+  'Import.gs': 'fd7d0595',
   'Index.html': '28ad03c9',
   'Js_AG.html': '39c6980a',
   'Js_Activites.html': '9082f05c',
@@ -633,6 +633,18 @@ function ecrireLignesDeDepart_(ss, ctx, table, objets) {
 
 /** Charge le jeu de départ dans les onglets encore vides (voir DonneesFictives.gs). */
 function chargerDonneesDeDepart_(ss, ctx, rapport) {
+  // Lot 12 : outil en service → plus jamais de données d'entraînement, même dans un onglet vide
+  // (seulement les catégories du bureau si l'onglet a été vidé, et l'entrée « Autre » des prestataires).
+  var enService = miseEnServiceFaite_();
+  if (enService) {
+    if (ongletSansDonnees_(ss, ctx, 'Categories')) {
+      var nc = ecrireLignesDeDepart_(ss, ctx, 'Categories', categoriesDeDepart_());
+      rapport.push('Categories : onglet vide, ' + nc + ' catégorie(s) du bureau rechargée(s).');
+    }
+    assurerPrestataireAutre_(ss, ctx, rapport);
+    rapport.push('Outil en service depuis le ' + enService.dateFr + ' : aucune donnée d\'entraînement chargée.');
+    return;
+  }
   var jeu = jeuDeDepart_();
   // lot 9 : vrais prestataires dans l'outil → on ne recharge pas les prestataires fictifs ;
   // les dépenses et locations d'entraînement sont rattachées aux vrais prestataires du même domaine.
@@ -897,4 +909,126 @@ function assurerPrestataireAutre_(ss, ctx, rapport) {
   }]);
   rapport.push('Prestataires : entrée permanente « Autre » (' + ID_PRESTATAIRE_AUTRE + ') ajoutée.');
 }
-var EMPREINTE_CODE_GS = 'fc7d4c22';   // Fin du fichier Code.gs : rien après cette ligne.
+/* =====================================================================
+ *  MISE EN SERVICE (lot 12, 27/12/2026)
+ *  Fin de la période de test : on retire les données d'entraînement en gardant
+ *  le fichier des adhérents, la liste des prestataires et les catégories du bureau.
+ *  Deux fonctions à lancer depuis l'éditeur Apps Script (comme setup) :
+ *   - verifierMiseEnService : simulation, ne modifie rien ;
+ *   - miseEnService : sauvegarde « données de test », vidage, journal remis à zéro,
+ *     sauvegarde « état de départ ». Une seule fois par classeur.
+ *  Les deux sauvegardes portent un nom à part et ne sont jamais supprimées par la rotation.
+ *  Le mode entraînement n'est pas modifié (choix de Jeff le 27/12/2026).
+ * ===================================================================== */
+
+/** Tables conservées telles quelles à la mise en service. */
+var TABLES_CONSERVEES_MISE_EN_SERVICE = ['Adherents', 'Prestataires', 'Categories'];
+
+/** { date, dateFr, par, sauvegardeTest, sauvegardeDepart } si la mise en service est faite, sinon null. */
+function miseEnServiceFaite_() {
+  var p = PropertiesService.getScriptProperties().getProperty('MISE_EN_SERVICE');
+  if (!p) return null;
+  var info = {};
+  try { info = JSON.parse(p); } catch (e) { info = { date: p }; }
+  var d = String(info.date || '');
+  info.dateFr = /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : d;
+  return info;
+}
+
+/** Ce que ferait la mise en service (aucune modification). */
+function etatMiseEnService_(ss, ctx) {
+  var faite = miseEnServiceFaite_();
+  var aVider = [], conservees = [], bloquants = [], remarques = [];
+  TABLES_DONNEES.forEach(function (t) {
+    var l = lignesOnglet_(ss, t);
+    var n = l ? l.lignes.length : 0;
+    if (TABLES_CONSERVEES_MISE_EN_SERVICE.indexOf(t) >= 0) conservees.push({ table: t, n: n });
+    else aVider.push({ table: t, n: n });
+  });
+  var adh = lireTable_(ss, 'Adherents', [], ctx);
+  var reels = adherentsReels_(ss, ctx), presReels = prestatairesReels_(ss, ctx);
+  if (!adh.length) bloquants.push('L\'onglet Adherents est vide : importez d\'abord le fichier des adhérents.');
+  else if (!reels) bloquants.push('Les adhérents du classeur ne sont pas les vrais adhérents (aucun import, ou seulement des adresses fictives en example.com) : mise en service refusée.');
+  if (!presReels) remarques.push('Prestataires : la liste n\'est pas reconnue comme la vraie liste importée (lot 9). Elle sera conservée telle quelle ; vérifiez-la dans la rubrique Prestataires.');
+  var fictifs = adh.filter(function (a) {
+    var mails = [a.email, a.email2].filter(function (e) { return e; });
+    return mails.length && mails.every(function (e) { return /@example\.(com|net|org)$/i.test(e); });
+  });
+  if (fictifs.length) remarques.push(fictifs.length + ' adhérent(s) n\'ont qu\'une adresse fictive en example.com/.net/.org (' +
+    fictifs.slice(0, 5).map(function (a) { return a.id + ' ' + String(a.nom || '').toUpperCase() + ' ' + (a.prenom || ''); }).join(', ') +
+    (fictifs.length > 5 ? '…' : '') + ') : le fichier des adhérents n\'est pas modifié, supprimez-les à la main s\'ils viennent des essais.');
+  if (faite) bloquants.push('La mise en service a déjà été faite le ' + faite.dateFr + ' : elle ne se fait qu\'une fois.');
+  return { faite: faite, aVider: aVider, conservees: conservees, bloquants: bloquants, remarques: remarques,
+    nbAdherents: adh.length, nbPrestataires: presReels ? presReels.nb : lireTable_(ss, 'Prestataires', [], ctx).length,
+    modeEntrainement: !!ctx.params.MODE_ENTRAINEMENT };
+}
+
+/** Texte du compte rendu (simulation ou mise en service). */
+function texteEtatMiseEnService_(e) {
+  var t = [];
+  t.push('Conservé tel quel : ' + e.conservees.map(function (x) { return x.table + ' (' + x.n + ' ligne(s))'; }).join(', ') +
+    ', ainsi que les paramètres (mode entraînement : ' + (e.modeEntrainement ? 'Oui' : 'Non') + ', inchangé).');
+  t.push('Données de test à retirer : ' + e.aVider.map(function (x) { return x.table + ' (' + x.n + ')'; }).join(', ') + '.');
+  t.push('Journal : remis à zéro (l\'ancien journal reste dans la sauvegarde « données de test »).');
+  e.remarques.forEach(function (r) { t.push('Remarque : ' + r); });
+  e.bloquants.forEach(function (b) { t.push('⛔ ' + b); });
+  return t;
+}
+
+/** Simulation : à lancer depuis l'éditeur Apps Script, ne modifie rien. */
+function verifierMiseEnService() {
+  controleInstallation_(true);
+  var ss = classeur_();
+  var e = etatMiseEnService_(ss, contexte_(ss));
+  var texte = 'SIMULATION — rien n\'a été modifié.\n- ' + texteEtatMiseEnService_(e).join('\n- ') +
+    (e.bloquants.length ? '\n\nLa mise en service ne peut pas être lancée en l\'état.' : '\n\nTout est prêt : choisissez « miseEnService » dans la liste, puis ▶ Exécuter.');
+  Logger.log(texte);
+  return texte;
+}
+
+/** Mise en service : à lancer depuis l'éditeur Apps Script, une seule fois. */
+function miseEnService() {
+  controleInstallation_(true);
+  var res = avecVerrou_(function () {
+    var ss = classeur_();
+    if (estCopieTest_(ss)) throw new Error('Ce classeur est une copie de test : la mise en service se fait dans le classeur de l\'outil.');
+    var ctx = contexte_(ss);
+    var e = etatMiseEnService_(ss, ctx);
+    if (e.bloquants.length) throw new Error('Mise en service annulée, rien n\'a été modifié :\n- ' + e.bloquants.join('\n- '));
+    // 1. Sauvegarde complète de l'état de fin de test (jamais supprimée par la rotation)
+    var avant = effectuerSauvegarde_('Avant mise en service (fin de la période de test)', SUFFIXE_SAUVEGARDE_TEST);
+    // 2. Retrait des données de test
+    var bilan = [];
+    e.aVider.forEach(function (x) {
+      var f = ss.getSheetByName(x.table);
+      if (f && f.getLastRow() > 1) f.getRange(2, 1, f.getLastRow() - 1, Math.max(f.getLastColumn(), 1)).clearContent();
+      bilan.push(x.table + ' ' + x.n);
+    });
+    assurerPrestataireAutre_(ss, ctx, []);
+    // 3. Journal remis à zéro
+    var j = ss.getSheetByName('Journal');
+    if (j && j.getLastRow() > 1) j.getRange(2, 1, j.getLastRow() - 1, Math.max(j.getLastColumn(), 1)).clearContent();   // (supprimer toutes les lignes non figées est refusé par Google)
+    var tz = ctx.tz, maintenant = new Date();
+    var info = { date: Utilities.formatDate(maintenant, tz, 'yyyy-MM-dd HH:mm'), par: emailUtilisateur_(), sauvegardeTest: avant.nom };
+    PropertiesService.getScriptProperties().setProperty('MISE_EN_SERVICE', JSON.stringify(info));
+    SpreadsheetApp.flush();
+    journaliser_(ss, 'Mise en service', 'Classeur', '', 'Version opérationnelle (' + VERSION_OUTIL + ') — données de test retirées (' + bilan.join(', ') +
+      ') ; conservés : ' + e.nbAdherents + ' adhérent(s), ' + e.nbPrestataires + ' prestataire(s), catégories et paramètres ; état de fin de test dans « ' + avant.nom + ' »');
+    // 4. Sauvegarde de l'état de départ (point de retour, jamais supprimée par la rotation)
+    var depart = effectuerSauvegarde_('État de départ de la version opérationnelle', SUFFIXE_SAUVEGARDE_DEPART);
+    info.sauvegardeDepart = depart.nom;
+    PropertiesService.getScriptProperties().setProperty('MISE_EN_SERVICE', JSON.stringify(info));
+    var texte = 'Mise en service terminée : l\'outil est en version opérationnelle.\n- ' +
+      'Données de test retirées : ' + bilan.join(', ') + '.\n- ' +
+      'Conservés : ' + e.nbAdherents + ' adhérent(s), ' + e.nbPrestataires + ' prestataire(s), les catégories et les paramètres.\n- ' +
+      'Journal remis à zéro.\n- ' +
+      'Sauvegardes permanentes (Outil_Brunants/Sauvegardes) : « ' + avant.nom + ' » (fin des tests) et « ' + depart.nom + ' » (état de départ).\n- ' +
+      'Mode entraînement : ' + (ctx.params.MODE_ENTRAINEMENT ? 'toujours Oui (les e-mails vont encore à l\'adresse de test ; passez-le à Non dans Administration > Paramètres le moment venu).' : 'Non (les e-mails partent aux adhérents).') +
+      (e.remarques.length ? '\n- Remarque : ' + e.remarques.join('\n- Remarque : ') : '');
+    return { message: texte };
+  });
+  Logger.log(res.message);
+  try { classeur_().toast('Mise en service terminée — détail dans le journal d\'exécution.', 'Brunants', 10); } catch (e) { /* sans gravité */ }
+  return res.message;
+}
+var EMPREINTE_CODE_GS = '6fc8e834';   // Fin du fichier Code.gs : rien après cette ligne.

@@ -43,7 +43,7 @@ let d = appel('chargerTout');
 const auj = d.aujourdhui;
 
 console.log('\n1. Installation');
-verif(/Lot 11/.test(d.version), 'version : ' + d.version);
+verif(/Lot (11|12)/.test(d.version), 'version : ' + d.version);
 const eA = entetes('Adherents');
 verif(['Maillon par mail', 'Maillon par papier', 'Maillon : rien envoyer'].every(t => eA.includes(t)) && !eA.includes('Souhaite recevoir le Maillon papier'),
   'onglet Adherents : « Maillon par mail », « Maillon par papier » (ancien « Souhaite recevoir le Maillon papier »), « Maillon : rien envoyer »');
@@ -76,7 +76,7 @@ console.log('\n3. Mise à jour d\'un classeur du lot 10');
   charger(c10, ICI);
   const rap = vm.runInContext('setup()', c10);
   const ap = JSON.parse(JSON.stringify(c10.chargerTout()));
-  verif(ap.avertissements.length === 0 && /Lot 11/.test(ap.version), 'setup du lot 11 sur un classeur du lot 10 : aucun avertissement');
+  verif(ap.avertissements.length === 0 && /Lot (11|12)/.test(ap.version), 'setup du lot 11 sur un classeur du lot 10 : aucun avertissement');
   verif(ap.tables.Adherents.every(a => a.maillonMail === true && a.maillonRien === false), '« Par Mail » coché pour tous les adhérents (' + ap.tables.Adherents.length + '), archives comprises');
   verif(JSON.stringify(ap.tables.Adherents.filter(a => a.recoitMaillon).map(a => a.id).sort()) === JSON.stringify(papierAvant), '« Par Papier » gardé pour les ' + papierAvant.length + ' fiches qui recevaient le Maillon papier');
   verif(new RegExp('Maillon « Par Mail » coché pour ' + ap.tables.Adherents.length + ' fiche').test(rap), 'journal de setup : « ' + (rap.match(/Adhérents : Maillon[^\n]*/) || [''])[0] + ' »');

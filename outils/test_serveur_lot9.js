@@ -44,7 +44,7 @@ let d = appel('chargerTout');
 const EMAIL_TEST = d.parametres.EMAIL_TEST;
 
 console.log('\n1. Installation du lot 9');
-verif(/Lot (9|10|11)/.test(d.version), 'version : ' + d.version);
+verif(/Lot (9|10|11|12)/.test(d.version), 'version : ' + d.version);
 const entetes = (t) => Array.from(G("(function(){ var f = classeur_().getSheetByName('" + t + "'); return f.getRange(1, 1, 1, f.getLastColumn()).getValues()[0]; })()"));
 verif(['Notes internes du bureau (jamais envoyées)', 'Envoyer la fiche d\'inscription à l\'organisateur', 'Dossier de l\'activité (Drive)', 'Point des paiements envoyé à l\'organisateur le']
   .every(t => entetes('Activites').includes(t)), 'onglet Activites : 4 nouvelles colonnes');

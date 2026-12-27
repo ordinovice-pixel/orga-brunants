@@ -281,3 +281,13 @@ Les réglages de l'outil, une ligne par paramètre. Modifiez-les dans **9. Admin
 ## Journal
 
 Toutes les opérations faites par l'outil, de la plus récente à la plus ancienne : Date et heure, Utilisateur, Action, Table, ID, Résumé. **Ne jamais modifier** : c'est la trace de qui a fait quoi.
+
+Le journal a été **remis à zéro à la mise en service** (lot 12). Sa première ligne est « Mise en service ». Le journal de la période de test reste dans la sauvegarde permanente `Sauvegarde_Brunants_…_FIN_DES_TESTS`.
+
+## Mise en service (lot 12)
+
+La propriété du script `MISE_EN_SERVICE` (Paramètres du projet → Propriétés du script) garde la date, l'auteur et le nom des deux sauvegardes permanentes. Tant qu'elle existe :
+- `setup` ne charge plus aucune donnée d'entraînement ;
+- « Réinitialiser les données d'entraînement » refuse d'agir.
+
+**Ne jamais supprimer cette propriété.**

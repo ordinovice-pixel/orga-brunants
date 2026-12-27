@@ -1,6 +1,6 @@
 # 04 — Architecture technique
 
-Mise à jour : 21/12/2026
+Mise à jour : 27/12/2026
 
 ## Vue d'ensemble
 
@@ -71,6 +71,7 @@ Classeur Google Sheets « Brunants_Donnees » (13 onglets depuis le lot 11)
 | `setup` du lot 10 | `miseAJourLot10_` : sens « Dépenses » sur les budgets existants ; aides mobil-home recalculées une fois (propriété `LOT10_MIGRE`) ; 8.4 ajoutée par `completerCategoriesBureau_` |
 | Envoi du Maillon (lot 11) | `deposerFichierMaillon` (dossier `Outil_Brunants/Maillon`, sans doublon) ; `lancerEnvoiMaillon` → liste de diffusion (un mail) ou `envoyerLotMaillon_` (≤ 90, quota − `MAILLON_MARGE_QUOTA`) ; `envoisProgrammes` démarre les Maillons programmés et envoie les lots suivants ; `arreterEnvoiMaillon` / `reprendreEnvoiMaillon` |
 | `setup` du lot 11 | `miseAJourLot11_` : « Par Mail » pour toutes les fiches, « Par Papier » gardé (une fois, `LOT11_MIGRE`, sauvegarde avant si adhérents réels) |
+| Mise en service (lot 12) | `verifierMiseEnService` (simulation) / `miseEnService` (une fois) : `etatMiseEnService_` (refus sans vrais adhérents ou si déjà faite), sauvegarde `…_FIN_DES_TESTS`, vidage des tables hors `TABLES_CONSERVEES_MISE_EN_SERVICE` (Adherents, Prestataires, Categories), journal vidé, propriété `MISE_EN_SERVICE` (date, auteur, sauvegardes), sauvegarde `…_MISE_EN_SERVICE`. `estSauvegardePermanente_` : ces deux sauvegardes sont exclues de la rotation. `miseEnServiceFaite_()` bloque le jeu d'entraînement dans `chargerDonneesDeDepart_`, `reinitialiserDonnees` et le relinkage des prestataires à l'import |
 | Listing de publipostage (lot 11) | Côté interface : `maiFoyers` (une ligne par foyer), exports du composant Liste |
 | Boutons 📊 Excel et 🖨️ PDF des listes (lot 10) | Côté interface seulement : `exporterExcel` (SheetJS chargé à la demande depuis cdnjs) et `exporterPdf` (page imprimable dans un nouvel onglet) |
 | Assistant d'import (ajouter / remplacer) | Sauvegarde avant écriture ; « Remplacer » vide aussi les tables dépendantes ; import d'adhérents → outil marqué « adhérents réels » (DEC-084, 089) |

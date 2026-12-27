@@ -21,6 +21,15 @@ SORTIE = RACINE / f'Assistant_mise_a_jour_Lot{LOT}.html'
 
 # Étapes propres à certains lots (insérées dans la partie « Quand les fichiers sont remplacés »)
 ETAPES_LOT = {
+    '12': {
+        'setup': '''
+        <div class="attention" style="margin-top:8px"><b>4 fichiers à recopier</b> (mise en service : Code.gs, Donnees.gs, Automatisations.gs, Import.gs). <b>Aucun écran ne change.</b> Lancez ensuite <code>setup</code> avec le compte des Brunants : le journal affiche « Contrôle des fichiers : 20 fichiers complets et à jour ». <code>setup</code> ne modifie aucune donnée.</div>''',
+        'fin': '''
+      <li><b>Notez le numéro de la version</b> que vous venez de publier (Déployer → Gérer les déploiements, ligne « Version ») : c'est le point de retour du code (voir <code>LISEZMOI_Lot12.md</code>, « Revenir en arrière »).</li>
+      <li><b>Simulation</b> (ne modifie rien) : dans Apps Script, choisissez <b>verifierMiseEnService</b> à côté de « Débogage », puis <b>▷ Exécuter</b>. Le journal d'exécution liste ce qui sera conservé (Adherents, Prestataires, Categories, paramètres) et ce qui sera retiré, puis « Tout est prêt ». S'il affiche ⛔, ne lancez rien et prévenez Claude.</li>
+      <li><b>Mise en service</b> (une seule fois) : choisissez <b>miseEnService</b>, puis <b>▷ Exécuter</b> (1 à 2 minutes). Attendez « Mise en service terminée » : les deux sauvegardes permanentes sont nommées dans le journal d'exécution.</li>
+      <li>Dans l'outil : <b>⟳ Actualiser</b>, puis faites les contrôles du fichier <code>LISEZMOI_Lot12.md</code> (10 minutes) : nombre d'adhérents et de prestataires inchangé, rubriques Activités et Budget vides, journal remis à zéro, deux sauvegardes permanentes.</li>'''
+    },
     '11': {
         'setup': '''
         <div class="attention" style="margin-top:8px"><b>9 fichiers à recopier</b> (le Maillon : fiche adhérent Par Mail / Par Papier / Rien envoyer, envoi du Maillon par mail, listing de publipostage). Lancez ensuite <code>setup</code> avec le compte des Brunants : le journal affiche « Contrôle des fichiers : 20 fichiers complets et à jour », la colonne « Maillon par papier » (renommée), les colonnes « Maillon par mail » et « Maillon : rien envoyer », « Onglet « Maillons » créé », un paramètre ajouté et « Adhérents : Maillon « Par Mail » coché pour N fiche(s) ; « Par Papier » gardé pour M fiche(s) ». Aucune réinitialisation : vos données ne sont pas touchées.</div>''',
@@ -144,7 +153,11 @@ def main():
                         'taille': max(1, round(len(texte.encode('utf-8')) / 1024))})
     json_securise = json.dumps(donnees, ensure_ascii=False).replace('</', '<\\/')
     extra = ETAPES_LOT.get(LOT, {})
-    page = (MODELE.replace('__EXTRA_SETUP__', extra.get('setup', '')).replace('__EXTRA_FIN__', extra.get('fin', ''))
+    # depuis le lot 12 (mise en service), setup ne charge plus jamais de données d'entraînement
+    num = int(''.join(ch for ch in LOT if ch.isdigit()) or 0)
+    phrase = ("Il vérifie les fichiers et met les onglets à jour sans toucher aux données (l'outil est en service : aucune donnée d'entraînement n'est chargée)."
+              if num >= 12 else "Il charge les nouvelles données d'entraînement dans les onglets encore vides, sans toucher au reste.")
+    page = (MODELE.replace('__PHRASE_SETUP__', phrase).replace('__EXTRA_SETUP__', extra.get('setup', '')).replace('__EXTRA_FIN__', extra.get('fin', ''))
             .replace('__DONNEES__', json_securise).replace('__NB__', str(len(donnees)))
             .replace('__LOT__', LOT).replace('__LOTPREC__', LOTPREC))
     SORTIE.write_text(page, encoding='utf-8')
@@ -241,7 +254,7 @@ MODELE = r'''<!DOCTYPE html>
           <li>dans la liste déroulante à côté de « Débogage », choisissez <b>setup</b> — <u>ni</u> <code>doGet</code>, <u>ni</u> <code>menuSetup</code> ;</li>
           <li>cliquez sur <b>▷ Exécuter</b> et attendez « Installation terminée » dans le journal d'exécution (30 secondes à 1 minute).</li>
         </ul>
-        Il charge les nouvelles données d'entraînement dans les onglets encore vides, sans toucher au reste.__EXTRA_SETUP__</li>
+        __PHRASE_SETUP____EXTRA_SETUP__</li>
       <li><b>Publiez la nouvelle version</b> du déploiement <b>existant</b> : <b>Déployer → Gérer les déploiements</b> → sélectionnez le déploiement actif → icône ✏️ (modifier) → <b>Version : Nouvelle version</b> → <b>Déployer</b>.
         <br>⚠️ N'utilisez <u>pas</u> « Nouveau déploiement » : cela créerait une deuxième adresse. L'adresse de l'outil ne doit jamais changer.</li>
       <li>Rechargez l'outil dans le navigateur (<kbd>F5</kbd>) : le bas de la barre latérale doit afficher « Lot __LOT__ ».</li>__EXTRA_FIN__

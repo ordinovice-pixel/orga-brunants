@@ -19,6 +19,12 @@
  */
 
 var PREFIXE_SAUVEGARDE = 'Sauvegarde_Brunants_';
+// lot 12 : les deux sauvegardes de la mise en service ne sont jamais supprimées par la rotation
+var SUFFIXE_SAUVEGARDE_TEST = 'FIN_DES_TESTS';
+var SUFFIXE_SAUVEGARDE_DEPART = 'MISE_EN_SERVICE';
+function estSauvegardePermanente_(nom) {
+  return new RegExp('_(' + SUFFIXE_SAUVEGARDE_TEST + '|' + SUFFIXE_SAUVEGARDE_DEPART + ')(\\.xlsx)?$').test(String(nom));
+}
 var TAILLE_LOT_EMAILS = 50;   // destinataires par message (en copie cachée)
 
 /* =====================================================================
@@ -61,7 +67,7 @@ function dossierSauvegardes_() {
  * Copie complète du classeur + export .xlsx dans Outil_Brunants/Sauvegardes/,
  * puis ne garde que les N dernières sauvegardes (paramètre NB_SAUVEGARDES).
  */
-function effectuerSauvegarde_(origine) {
+function effectuerSauvegarde_(origine, suffixe) {
   var ss = classeur_();
   var ctx = contexte_(ss);
   var dossier = dossierSauvegardes_();
@@ -69,7 +75,8 @@ function effectuerSauvegarde_(origine) {
 
   var maintenant = new Date();
   var nom = PREFIXE_SAUVEGARDE + Utilities.formatDate(maintenant, ctx.tz, 'yyyy-MM-dd');
-  if (dossier.getFilesByName(nom).hasNext()) {   // deuxième sauvegarde le même jour
+  if (suffixe) nom += '_' + suffixe;   // lot 12 : sauvegarde permanente (mise en service)
+  else if (dossier.getFilesByName(nom).hasNext()) {   // deuxième sauvegarde le même jour
     nom += '_' + Utilities.formatDate(maintenant, ctx.tz, "HH'h'mm");
     var base = nom;
     for (var n = 2; dossier.getFilesByName(nom).hasNext(); n++) nom = base + '_' + n;   // même minute
@@ -121,6 +128,7 @@ function purgerSauvegardes_(dossier, nb) {
     var f = it.next();
     var n = f.getName();
     if (n.indexOf(PREFIXE_SAUVEGARDE) !== 0 || f.isTrashed()) continue;
+    if (estSauvegardePermanente_(n)) continue;   // lot 12 : jamais mises à la corbeille
     if (/\.xlsx$/i.test(n)) {
       var base = n.replace(/\.xlsx$/i, '');
       (xlsx[base] = xlsx[base] || []).push(f);
@@ -1656,6 +1664,9 @@ function reinitialiserDonnees() {
   var res = avecVerrou_(function () {
     var ss = classeur_();
     var ctx = contexte_(ss);
+    var enService = miseEnServiceFaite_();
+    if (enService) throw new Error('L\'outil est en service depuis le ' + enService.dateFr + ' : la réinitialisation n\'est plus possible (elle effacerait les vraies données).' +
+      '\nPour revenir à l\'état de départ de la version opérationnelle : Administration > Sauvegardes > « ' + (enService.sauvegardeDepart || 'Sauvegarde_Brunants_…_MISE_EN_SERVICE') + ' » > Restaurer.');
     if (!ctx.params.MODE_ENTRAINEMENT) throw new Error('La réinitialisation n\'est possible qu\'en mode entraînement (Administration > Paramètres).');
     var sauvegarde = effectuerSauvegarde_('Avant réinitialisation');
     var reels = adherentsReels_(ss, ctx);
@@ -2094,4 +2105,4 @@ function reprendreEnvoiMaillon(id) {
   });
   return reponse_(res, id);
 }
-var EMPREINTE_AUTOMATISATIONS_GS = '33c2f65e';   // Fin du fichier Automatisations.gs : rien après cette ligne.
+var EMPREINTE_AUTOMATISATIONS_GS = 'dc433a15';   // Fin du fichier Automatisations.gs : rien après cette ligne.
