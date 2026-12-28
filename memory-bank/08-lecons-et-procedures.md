@@ -1,6 +1,6 @@
 # 08 — Leçons apprises et procédures
 
-Mise à jour : 27/12/2026
+Mise à jour : 28/12/2026
 
 ## Procédure : mettre à jour l'outil après un nouveau lot
 
@@ -76,3 +76,5 @@ Mise à jour : 27/12/2026
 - **Assistant de mise à jour, même modèle à chaque lot** (21/12) : Jeff a trouvé la v11 « pas construite comme les autres ». Elle sortait pourtant du même générateur que la v10 (seuls le titre, le nombre de fichiers et les textes de début et de fin changeaient). La demande réelle : pouvoir tester le collage avant, et ne jamais trouver « Fait » coché sans test. Le générateur (`construire_assistant_mise_a_jour.py`) l'impose maintenant pour tous les lots, et `test_assistant_mise_a_jour.py` le vérifie. Ne jamais livrer un assistant construit à la main ou par un autre script.
 - **Base vierge sans changer l'interface** (27/12) : la mise en service est une fonction de l'éditeur, comme `setup`, avec une simulation d'abord. On garde l'interface intacte, on évite un bouton dangereux dans l'outil et on suit la même routine qu'une mise à jour. Toute opération irréversible sur les vraies données suit ce schéma : simulation → sauvegarde nommée et permanente → opération → sauvegarde de l'état obtenu → verrou (propriété) contre une seconde exécution et contre le rechargement de données fictives.
 - **Après la mise en service, la recopie de données fictives est un risque permanent** : tout chemin qui chargeait le jeu d'entraînement (`setup`, réinitialisation, import des prestataires) doit d'abord tester `miseEnServiceFaite_()`. Un nouveau chemin de ce genre doit faire de même, avec un test dans `test_serveur_lot12.js`.
+- **Une balise en trop casse tout ce qui suit** (guide, 28/12) : au lot 11, un `</div>` de trop dans une rubrique a vidé l'affichage des 7 rubriques suivantes. Les contrôles d'alors (ancres, liens, recherche) passaient tous. Désormais, `construire_guide.py` compte les balises de chaque fichier source et refuse de construire s'il y a un déséquilibre. `verifier_guide.py` clique sur chaque entrée du menu et exige une rubrique visible, dans `<main>`. Leçon : vérifier ce que **voit** l'utilisateur (chaque rubrique ouverte), pas seulement que les ancres existent.
+- **Avant de conclure « tout fonctionne »** : inventaire automatique du lot de référence contre la version actuelle (fonctions serveur, éléments d'écran, libellés de boutons, appels serveur depuis l'interface), puis la régression complète. Le script de régression copie l'aperçu et le modèle d'import depuis `livrables/`.

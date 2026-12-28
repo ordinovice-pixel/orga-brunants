@@ -99,6 +99,8 @@
     deces: ['decede'],
     revenir: ['reinscri', 'revenir en arriere'],
     arriere: ['revenir en arriere', 'restaurer', 'mise en service'],
+    prevenir: ['prevenir informer', 'rappel'],
+    informer: ['prevenir informer'],
     operationnelle: ['version operationnelle', 'mise en service'],
     service: ['mise en service'],
     retour: ['reinscri'],

@@ -121,7 +121,7 @@
         <dt>Champs vides</dt><dd>Les cases vides montrent des croix (<span class="exemple">xxxxxx</span>) à la place d'exemples de noms ou d'adresses : rien n'est pré-rempli, il n'y a pas d'exemple à effacer par erreur.</dd>
         <dt>Contrôles</dt><dd>Code postal à 5 chiffres, e-mails et téléphones valides ; pas de date de naissance ou de décès dans le futur ; date d'inscription après la naissance ; date de fin après l'inscription ; sortie JMB après l'entrée JMB ; pas de <strong>doublon</strong> (même nom, prénom et date de naissance qu'une autre fiche).</dd>
       </dl>
-      <div class="encadre auto"><strong>Ce que l'outil fait tout seul</strong>Il écrit le nom en MAJUSCULES, calcule la région, attribue le numéro ADH-…, et fait passer la fiche dans les archives si « Désinscrit » ou « Décès » est coché. Avec « Cotisation réglée » cochée, il crée aussi la recette « Cotisation 2026 — NOM Prénom » (montant de la cotisation, 8.2 Adhésion, rattachée à la fiche) : on ne la ressaisit pas dans Budget &amp; Compta.</div>
+      <div class="encadre auto"><strong>Ce que l'outil fait tout seul</strong>Il écrit le nom en MAJUSCULES, calcule la région, attribue le numéro ADH-…, et fait passer la fiche dans les archives si « Désinscrit » ou « Décès » est coché. Avec « Cotisation réglée » cochée, il crée aussi la recette « Cotisation 2027 — NOM Prénom » (l'année de cotisation choisie) (montant de la cotisation, 8.2 Adhésion, rattachée à la fiche) : on ne la ressaisit pas dans Budget &amp; Compta.</div>
     </article>
 
     <article class="fiche" id="adh-fin" data-mots="depart desinscription desinscrire quitter fin adhesion motif demenagement non renouvellement sante deces archives">
@@ -196,11 +196,22 @@
         <dt>Ce qu'il affiche</dt><dd>Les adhérents de l'effectif, avec l'état de leur cotisation pour l'année choisie : « ✅ Réglée » (date, mode, n° de recette), « ⏳ À régler », « 🎁 Offerte » (inscription en fin d'année : ni réglée, ni à régler, pas de rappel) ou « Exonéré (0 €) ».</dd>
         <dt>Critères</dt><dd>Cotisation de l'année (année précédente, en cours ou suivante), recherche par nom, état (À régler / Réglées / Tous), type (titulaires, sympathisants).</dd>
         <dt>Ce qu'on peut faire</dt><dd>Cocher les personnes qui ont payé — <span class="bouton">+ conjoint</span> coche aussi le conjoint, <span class="bouton">☑ Cocher les personnes affichées</span> coche toute la sélection — puis, dans la barre orange, choisir la date et le mode (<em>Virement</em> par défaut) et cliquer sur <span class="bouton plein">Enregistrer les N renouvellement(s)</span>. Voir le <a href="#tuto-renouveler">tuto</a>.</dd>
-        <dt>Rappel par mail</dt><dd><span class="bouton">✉️ Rappel par mail aux non réglés</span> ouvre un message modifiable, envoyé en copie cachée aux personnes « À régler » qui ont un e-mail (en mode entraînement : à l'adresse de test seulement). Les personnes sans e-mail sont comptées à part, pour un appel ou un courrier.</dd>
+        <dt>Rappel par mail</dt><dd><span class="bouton">✉️ Rappel par mail aux non réglés</span> ouvre un message modifiable, envoyé en copie cachée aux personnes « À régler » qui ont un e-mail (en mode entraînement : à l'adresse de test seulement). Les personnes sans e-mail sont comptées à part, pour un appel ou un courrier. <strong>Rien n'est automatique</strong> : c'est le bureau qui l'envoie, et pas plus d'une centaine de personnes à la fois (voir <a href="#adh-prevenir-renouvellement">prévenir les adhérents</a>).</dd>
       </dl>
       <div class="encadre auto"><strong>Ce que l'outil fait tout seul</strong>Une recette <strong>8.2 Adhésion</strong> par personne, du montant de la cotisation de sa fiche, rattachée à l'adhérent, en une seule écriture. Une personne déjà à jour, aux archives, à 0 € ou dont la cotisation est offerte cette année est signalée et ignorée : pas de double saisie.</div>
       <div class="encadre info"><strong>Cotisation de l'année suivante payée en décembre</strong>(CR du 09/12/2026) Notez le paiement dans le commentaire de la fiche en décembre, puis cochez la personne dans le renouvellement de la nouvelle année en janvier.</div>
       <div class="encadre info">La recette est datée du jour du paiement : une cotisation 2027 payée en décembre 2026 compte dans le budget 2026. Un paramètre permet de la dater du 1er janvier de l'année cotisée (choix à faire avec la trésorière).</div>
+    </article>
+
+    <article class="fiche" id="adh-prevenir-renouvellement" data-mots="prevenir informer adherents renouveler renouvellement cotisation appel a cotisation rappel relance automatique mail tous quota 100">
+      <h4>Prévenir les adhérents qu'il faut renouveler <span class="ou">rien n'est automatique</span></h4>
+      <p>L'outil <strong>n'envoie jamais tout seul</strong> de mail sur les cotisations. Seul automatisme : après la date limite (31/03 par défaut, réglage « Date limite des cotisations » dans Administration → Paramètres), le <a href="#tdb-alertes">tableau de bord</a> affiche une alerte avec le nombre de cotisations de l'année non réglées. Il n'écrit à personne.</p>
+      <dl class="grille">
+        <dt>L'annonce à tous (janvier)</dt><dd>Passez par le <a href="#adh-maillon-envoi">Maillon par mail</a> : le texte du renouvellement dans le mail ou dans le Maillon. Il part à tous les adhérents « Par Mail », par lots ou par le groupe Google, sans souci de quota. Pour ceux qui reçoivent le Maillon papier, l'information est dans le journal.</dd>
+        <dt>La relance des retardataires</dt><dd>Rubrique Adhérents → panneau <a href="#adh-renouvellement">Renouvellement des adhésions</a> → choisissez l'année → <span class="bouton">✉️ Rappel par mail aux non réglés</span>. Relisez ou réécrivez l'objet et le texte proposés, puis <span class="bouton plein">Envoyer le rappel</span>. Le message part en copie cachée aux adhérents actifs qui n'ont pas encore réglé cette année et qui ont un e-mail. Il ne va pas aux cotisations offertes, aux cotisations à 0 €, ni aux fiches « Ne plus rien envoyer ».</dd>
+        <dt>La limite de Gmail</dt><dd>Le rappel part <strong>en un seul envoi</strong>, pas par lots : avec le compte Gmail gratuit, <strong>au-delà d'une centaine de destinataires dans la journée</strong>, l'outil refuse (« Quota d'envoi d'e-mails insuffisant »). Le rappel sert donc aux <strong>relances</strong>, quand il reste moins d'une centaine de personnes à régler ; pour l'annonce à tout le monde, utilisez le Maillon.</dd>
+        <dt>Les personnes sans e-mail</dt><dd>L'outil les compte à part : à prévenir par téléphone ou par courrier (filtre « À régler » du panneau).</dd>
+      </dl>
     </article>
 
     <article class="fiche" id="adh-maillon-explications" data-mots="maillon comment ca marche envoi groupe google liste de diffusion lots quota 100 jours patrice drive dossier maillon copie piece jointe image corps du mail destinataires couple cci questions">
@@ -218,7 +229,7 @@
           <tr><td>« Ne plus rien envoyer » (Communications)</td><td>— (l'emporte sur tout)</td><td>—</td></tr>
         </tbody>
       </table>
-      <p>Les adhérents partis (archives : décès, désinscription) ne reçoivent jamais le Maillon. À la mise à jour du lot 11, <strong>tout le monde a été mis « Par Mail »</strong> et ceux qui recevaient le papier l'ont gardé : Guy ajuste ensuite selon les demandes. Une personne « Par Mail » <strong>sans adresse e-mail</strong> ne reçoit rien : filtre Maillon « Mail — sans e-mail » de la liste des adhérents, pour compléter l'e-mail ou cocher « Par Papier ».</p>
+      <p>Les adhérents partis (archives : décès, désinscription) ne reçoivent jamais le Maillon. « Par Mail » est coché par défaut sur toutes les fiches ; <strong>Guy coche « Par Papier »</strong> (ou « Rien envoyer ») selon ce que chaque adhérent demande. Une personne « Par Mail » <strong>sans adresse e-mail</strong> ne reçoit rien : filtre Maillon « Mail — sans e-mail » de la liste des adhérents, pour compléter l'e-mail ou cocher « Par Papier ».</p>
 
       <h5 class="sous-partie">2. Ce qui se passe quand Patrice envoie le Maillon</h5>
       <ol class="etapes">
@@ -238,7 +249,7 @@
       <table class="comparatif">
         <thead><tr><th></th><th>📧 Par groupe Google (liste de diffusion)</th><th>📦 Par lots (sans groupe)</th></tr></thead>
         <tbody>
-          <tr><td>Quand ?</td><td>Si l'adresse d'un groupe est renseignée dans <a href="#adm-bureau">Administration → Paramètres</a> (« Adresse de la liste de diffusion »)</td><td>Si cette adresse est vide (c'est le cas aujourd'hui)</td></tr>
+          <tr><td>Quand ?</td><td>Si l'adresse d'un groupe est renseignée dans <a href="#adm-bureau">Administration → Paramètres</a> (« Adresse de la liste de diffusion »)</td><td>Si cette adresse est vide (réglage par défaut)</td></tr>
           <tr><td>Comment il part</td><td><strong>Un seul mail</strong>, envoyé au groupe ; Google le redistribue à tous les membres</td><td>Environ <strong>90 adresses tout de suite</strong>, puis l'outil reprend <strong>tout seul</strong>, tous les quarts d'heure, dès que Gmail le permet, jusqu'au dernier destinataire</td></tr>
           <tr><td>Délai</td><td>Tout le monde le reçoit <strong>le même jour</strong></td><td>Environ <strong>3 jours</strong> pour 230 adresses (90 par jour)</td></tr>
           <tr><td>Qui le reçoit</td><td>Les <strong>membres du groupe</strong> : les cases « Par Mail » ne trient plus, c'est la composition du groupe qui compte (à tenir à jour par le bureau)</td><td>Exactement les adhérents <strong>« Par Mail »</strong> avec une adresse e-mail ; une personne qui décoche « Par Mail » pendant l'envoi n'est plus servie</td></tr>
@@ -381,6 +392,7 @@
         <li>Dans la barre orange : vérifiez le nombre de personnes et le total, la date et le mode (<em>Virement</em>).</li>
         <li>Cliquez sur <span class="bouton plein">Enregistrer les N renouvellement(s)</span>.</li>
       </ol>
+      <div class="encadre info">Pour <strong>prévenir</strong> les adhérents qu'il faut renouveler (annonce de janvier, relance des retardataires) : voir <a href="#adh-prevenir-renouvellement">prévenir les adhérents</a>.</div>
       <div class="resultat"><strong>Résultat :</strong> les personnes passent en « ✅ Réglée », une recette par personne apparaît dans Budget &amp; Compta (8.2 Adhésion), et l'indicateur « Cotisations réglées » augmente.</div>
       <div class="encadre astuce">Tous les sympathisants ont payé ? Filtre « Sympathisants », puis <span class="bouton">☑ Cocher les personnes affichées</span> : un seul clic pour toute la liste.</div>
     </div>
@@ -407,7 +419,6 @@
       </ol>
       <div class="resultat"><strong>Résultat :</strong> le premier lot part aussitôt ; la liste des envois montre « En cours » et le nombre d'envoyés. L'outil termine tout seul les jours suivants.</div>
     </div>
-  </div>
   </div>
   <p class="haut"><a href="#accueil">↑ Retour à l'accueil</a></p>
 </section>

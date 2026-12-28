@@ -22,6 +22,25 @@ LOGO = '\n'.join(l for l in pathlib.Path(sys.argv[2]).read_text(encoding='utf-8'
 SORTIE = pathlib.Path(sys.argv[3])
 
 src = DOSSIER / 'source'
+
+# Contrôle des balises (28/12/2026) : au lot 11, un </div> en trop dans rub_2_adh.html a fait sortir
+# toutes les rubriques suivantes de <main> (Budget, Activités… affichaient une page vide). On refuse de construire.
+desequilibres = []
+for p in [src / 'guide_source.html'] + sorted(src.glob('rub_*.html')):
+    t = re.sub(r'<!--.*?-->', '', p.read_text(encoding='utf-8'), flags=re.S)
+    for balise in ('div', 'article', 'section', 'details', 'ul', 'ol', 'table', 'dl', 'figure'):
+        prof, ligne_neg = 0, None
+        for m in re.finditer(r'<(/?)' + balise + r'\b[^>]*>', t):
+            prof += -1 if m.group(1) else 1
+            if prof < 0 and ligne_neg is None:
+                ligne_neg = t[:m.start()].count('\n') + 1
+        if prof != 0 or ligne_neg:
+            desequilibres.append(f'{p.name} : <{balise}> ouvertes − fermées = {prof}' + (f', fermeture en trop vers la ligne {ligne_neg}' if ligne_neg else ''))
+if desequilibres:
+    print('Balises déséquilibrées, guide non construit :')
+    for d in desequilibres:
+        print('  ! ' + d)
+    sys.exit(1)
 html = (src / 'guide_source.html').read_text(encoding='utf-8')
 rubriques = ''.join(p.read_text(encoding='utf-8') + '\n' for p in sorted(src.glob('rub_*.html')))
 html = html.replace('<!--SUITE-->', rubriques)
